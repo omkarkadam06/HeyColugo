@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Apply global text color for elegant alternative to black */
+body {
+  @apply text-neutral bg-base-100;
+}
