@@ -1,9 +1,10 @@
 import React from 'react';
-import { ChevronLeft, User, Mail, Gift, ArrowRight, Leaf } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, Mail, Lock, ArrowRight, Leaf } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+
 export default function Login() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+
   return (
     <div className="min-h-screen bg-base-100 relative overflow-hidden flex flex-col font-sans">
       
@@ -18,7 +19,7 @@ export default function Login() {
           <ChevronLeft className="w-6 h-6 text-neutral" />
         </button>
 
-{/* Logo Area */}
+        {/* Logo Area */}
         <div className="absolute top-8 w-full flex flex-col items-center justify-center z-10">
           {/* Increased container size and added padding so the logo breathes */}
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-accent flex items-center justify-center bg-base-100/80 backdrop-blur-sm mb-2 p-2 shadow-lg transition-all duration-300">
@@ -34,7 +35,7 @@ export default function Login() {
 
         {/* Animated Baby Seed Character */}
         {/* Replace 'baby-seed.png' with your actual extracted character image */}
-    <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 md:bottom-10 md:left-10 z-10 animate-float">
+        <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 md:bottom-10 md:left-10 z-10 animate-float">
           <img 
             src="/src/assets/Caracters/ReadingSeed.png" 
             alt="HeyColugo Mascot" 
@@ -57,18 +58,6 @@ export default function Login() {
         {/* Form Inputs */}
         <form className="w-full max-w-md space-y-4">
           
-          {/* Full Name */}
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <User className="h-5 w-5 text-neutral/40" />
-            </div>
-            <input 
-              type="text" 
-              placeholder="Full Name" 
-              className="w-full pl-11 pr-4 py-3.5 bg-transparent border border-mist-green rounded-2xl text-neutral placeholder:text-neutral/40 focus:outline-none focus:border-primary transition-colors"
-            />
-          </div>
-
           {/* Email ID */}
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -81,29 +70,26 @@ export default function Login() {
             />
           </div>
 
-          {/* Reference Code */}
+          {/* Password */}
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Gift className="h-5 w-5 text-neutral/40" />
+              <Lock className="h-5 w-5 text-neutral/40" />
             </div>
             <input 
-              type="text" 
-              placeholder="Reference Code (if any)" 
-              className="w-full pl-11 pr-20 py-3.5 bg-transparent border border-mist-green rounded-2xl text-neutral placeholder:text-neutral/40 focus:outline-none focus:border-primary transition-colors"
+              type="password" 
+              placeholder="Password" 
+              className="w-full pl-11 pr-4 py-3.5 bg-transparent border border-mist-green rounded-2xl text-neutral placeholder:text-neutral/40 focus:outline-none focus:border-primary transition-colors"
             />
-            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-xs text-neutral/40">
-              Optional
-            </div>
           </div>
 
-          {/* Continue Button */}
-      <button 
-  type="button" 
-  onClick={() => navigate('/onboarding')}
-  className="w-full mt-6 bg-primary text-pale-cream py-4 rounded-2xl font-medium hover:bg-soft-moss hover:scale-[1.02] transition-all duration-300 shadow-md"
->
-  Continue
-</button>
+          {/* Login Button */}
+          <button 
+            type="button" 
+            onClick={() => navigate('/onboarding')}
+            className="w-full mt-6 bg-primary text-pale-cream py-4 rounded-2xl font-medium hover:bg-soft-moss hover:scale-[1.02] transition-all duration-300 shadow-md"
+          >
+            Login
+          </button>
         </form>
 
         {/* Social Login Divider */}
@@ -113,7 +99,7 @@ export default function Login() {
           <div className="flex-grow border-t border-mist-green"></div>
         </div>
 
-    {/* Social Buttons */}
+        {/* Social Buttons */}
         <div className="w-full max-w-md flex justify-between gap-4">
           
           {/* Google */}
@@ -141,55 +127,56 @@ export default function Login() {
             <svg className="w-6 h-6 mb-1" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="24" height="24" rx="5.33" fill="url(#ig-grad)"/>
               <path fillRule="evenodd" clipRule="evenodd" d="M12 7.73c-2.36 0-4.27 1.91-4.27 4.27S9.64 16.27 12 16.27 16.27 14.36 16.27 12 14.36 7.73 12 7.73zm0 7.01c-1.51 0-2.74-1.23-2.74-2.74S10.49 9.26 12 9.26s2.74 1.23 2.74 2.74-1.23 2.74-2.74 2.74zM16.53 7.47c0-.56.45-1.02 1.01-1.02.56 0 1.02.45 1.02 1.02s-.46 1.02-1.02 1.02c-.56 0-1.01-.46-1.01-1.02z" fill="#ffffff"/>
-              <path fillRule="evenodd" clipRule="evenodd" d="M7.74 3.01C9.17 2.94 9.61 2.93 12 2.93s2.83.02 4.26.08c1.32.06 2.05.28 2.53.46.63.25 1.09.54 1.55 1.01.47.46.76.92 1.01 1.55.18.48.4 1.21.46 2.53.06 1.43.08 1.87.08 4.26 0 2.4-.02 2.83-.08 4.26-.06 1.32-.28 2.05-.46 2.53-.25.63-.54 1.09-1.01 1.55-.46.47-.92.76-1.55 1.01-.48.18-1.21.4-2.53.46-1.43.06-1.87.08-4.26.08s-2.83-.02-4.26-.08c-1.32-.06-2.05-.28-2.53-.46-.63-.25-1.09-.54-1.55-1.01-.47-.46-.76-.92-1.01-1.55-.18-.48-.4-1.21-.46-2.53-.06-1.43-.08-1.87-.08-4.26 0-2.4.02-2.83.08-4.26.06-1.32.28-2.05.46-2.53.25-.63.54-1.09 1.01-1.55.46-.47.92-.76 1.55-1.01.48-.18 1.21-.4 2.53-.46zM12 4.46c-2.36 0-2.65.01-3.58.05-1.12.05-1.72.23-2.12.38-.54.21-.92.46-1.3.84-.38.38-.63.76-.84 1.3-.15.4-.33 1-.38 2.12-.04.93-.05 1.22-.05 3.58s.01 2.65.05 3.58c.05 1.12.23 1.72.38 2.12.21.54.46.92.84 1.3.38.38.76.63 1.3.84.4.15 1 .33 2.12.38.93.04 1.22.05 3.58.05s2.65-.01 3.58-.05c1.12-.05 1.72-.23 2.12-.38.54-.21.92-.46 1.3-.84.38-.38.63-.76.84-1.3.15-.4.33-1 .38-2.12.04-.93.05-1.22.05-3.58s-.01-2.65-.05-3.58c-.05-1.12-.23-1.72-.38-2.12-.21-.54-.46-.92-.84-1.3-.38-.38-.76-.63-1.3-.84-.4-.15-1-.33-2.12-.38-.93-.04-1.22-.05-3.58-.05z" fill="#ffffff"/>
-              <defs>
-                <linearGradient id="ig-grad" x1="4.08" y1="21.5" x2="20.89" y2="4.1" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#FEE411"/>
-                  <stop offset="0.05" stopColor="#FEDB16"/>
-                  <stop offset="0.14" stopColor="#FEC125"/>
-                  <stop offset="0.25" stopColor="#FE983D"/>
-                  <stop offset="0.36" stopColor="#FE5F5E"/>
-                  <stop offset="0.4" stopColor="#FE4A6D"/>
-                  <stop offset="0.6" stopColor="#CB2770"/>
-                  <stop offset="0.84" stopColor="#5B4FE9"/>
-                  <stop offset="1" stopColor="#4A65EC"/>
-                </linearGradient>
-              </defs>
-            </svg>
-            <span className="text-[10px] text-neutral/80 font-medium">Instagram</span>
-          </button>
+              <path fillRule="evenodd" clipRule="evenodd" d="M7.74 3.01C9.17 2.94 9.61 2.93 12 2.93s2.83.02 4.26.08c1.32.06 2.05.28 2.53.46.63.25 1.09.54 1.55 1.01.47.46.76.92 1.01 1.55.18.48.4 1.21.46 2.53.06 1.43.08 1.87.08 4.26 0 2.4-.02 2.83-.08 4.26-.06 1.32-.28 2.05-.46 2.53-.25.63-.54 1.09-1.01 1.55-.46.47-.92.76-1.55 1.01-.48.18-1.21.4-2.53.46-1.43.06-1.87.08-4.26.08s-2.83-.02-4.26-.08c-1.32-.06-2.05-.28-2.53-.46-.63-.25-1.09-.54-1.55-1.01-.47-.46-.76-.92-1.01-1.55-.18-.48-.4-1.21-.46-2.53-.06-1.43-.08-1.87-.08-4.26 0-2.4.02-2.83.08-4.26.06-1.32.28-2.05.46-2.53.25-.63.54-1.09 1.01-1.55.46-.47.92-.76 1.55-1.01.48-.18 1.21-.4 2.53-.46zM12 4.46c-2.36 0-2.65.01-3.58.05-1.12.05-1.72.23-2.12.38-.54.21-.92.46-1.3.84-.38.38-.63.76-.84 1.3-.15.4-.33 1-.38 2.12-.04.93-.05 1.22-.05 3.58s.01 2.65.05 3.58c.05 1.12.23 1.72.38 2.12.21.54.46.92.84 1.3.38.38.76.63 1.3.84.4.15 1 .33 2.12.38.93.04 1.22.05 3.58.05s2.65-.01 3.58-.05c1.12-.05 1.72-.23 2.12-.38.54-.21.92-.46 1.3-.84.38-.38-.63-.76.84-1.3.15-.4.33-1 .38-2.12.04-.93.05-1.22.05-3.58s-.01-2.65-.05-3.58c-.05-1.12-.23-1.72-.38-2.12-.21-.54-.46-.92-.84-1.3-.38-.38-.76-.63-1.3-.84-.4-.15-1-.33-2.12-.38-.93-.04-1.22-.05-3.58-.05z" fill="#ffffff"/>
+                  <defs>
+                    <linearGradient id="ig-grad" x1="4.08" y1="21.5" x2="20.89" y2="4.1" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#FEE411"/>
+                      <stop offset="0.05" stopColor="#FEDB16"/>
+                      <stop offset="0.14" stopColor="#FEC125"/>
+                      <stop offset="0.25" stopColor="#FE983D"/>
+                      <stop offset="0.36" stopColor="#FE5F5E"/>
+                      <stop offset="0.4" stopColor="#FE4A6D"/>
+                      <stop offset="0.6" stopColor="#CB2770"/>
+                      <stop offset="0.84" stopColor="#5B4FE9"/>
+                      <stop offset="1" stopColor="#4A65EC"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span className="text-[10px] text-neutral/80 font-medium">Instagram</span>
+              </button>
 
-          {/* Apple */}
-          <button type="button" className="flex-1 py-3 flex flex-col items-center justify-center border border-mist-green rounded-2xl hover:bg-mist-green/30 transition-colors text-neutral">
-            <svg className="w-6 h-6 mb-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M16.5 10.97c-.02-3.13 2.56-4.66 2.68-4.73-1.46-2.13-3.71-2.42-4.52-2.46-1.92-.19-3.75 1.13-4.72 1.13-.98 0-2.48-1.1-4.07-1.07-2.07.03-3.98 1.2-5.04 3.05-2.15 3.73-.55 9.24 1.54 12.27 1.02 1.48 2.22 3.12 3.82 3.06 1.54-.06 2.13-1.01 4-1.01 1.86 0 2.39 1.01 3.98.98 1.63-.03 2.65-1.48 3.65-2.95 1.16-1.69 1.64-3.32 1.67-3.41-.03-.01-3.21-1.23-3.21-4.86zM13.62 3.26c.85-1.03 1.41-2.46 1.26-3.89-1.22.05-2.73.81-3.6 1.85-.7.88-1.36 2.34-1.18 3.74 1.36.1 2.67-.67 3.52-1.7z" fill="currentColor"/>
-            </svg>
-            <span className="text-[10px] text-neutral/80 font-medium">Apple</span>
-          </button>
+              {/* Apple */}
+              <button type="button" className="flex-1 py-3 flex flex-col items-center justify-center border border-mist-green rounded-2xl hover:bg-mist-green/30 transition-colors text-neutral">
+                <svg className="w-6 h-6 mb-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16.5 10.97c-.02-3.13 2.56-4.66 2.68-4.73-1.46-2.13-3.71-2.42-4.52-2.46-1.92-.19-3.75 1.13-4.72 1.13-.98 0-2.48-1.1-4.07-1.07-2.07.03-3.98 1.2-5.04 3.05-2.15 3.73-.55 9.24 1.54 12.27 1.02 1.48 2.22 3.12 3.82 3.06 1.54-.06 2.13-1.01 4-1.01 1.86 0 2.39 1.01 3.98.98 1.63-.03 2.65-1.48 3.65-2.95 1.16-1.69 1.64-3.32 1.67-3.41-.03-.01-3.21-1.23-3.21-4.86zM13.62 3.26c.85-1.03 1.41-2.46 1.26-3.89-1.22.05-2.73.81-3.6 1.85-.7.88-1.36 2.34-1.18 3.74 1.36.1 2.67-.67 3.52-1.7z" fill="currentColor"/>
+                </svg>
+                <span className="text-[10px] text-neutral/80 font-medium">Apple</span>
+              </button>
 
-        </div>
-
-        {/* Explore First Banner */}
-        <Link to="/explore" className="w-full max-w-md mt-8 p-4 border border-accent/30 rounded-2xl flex items-center justify-between hover:bg-accent/5 transition-colors group cursor-pointer">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-accent/10 rounded-lg text-accent">
-              <Leaf className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-neutral">Explore HeyColugo First</h3>
-              <p className="text-xs text-neutral/60">Take a quick tour of the app</p>
-            </div>
+
+            {/* Explore First Banner */}
+            <Link to="/explore" className="w-full max-w-md mt-8 p-4 border border-accent/30 rounded-2xl flex items-center justify-between hover:bg-accent/5 transition-colors group cursor-pointer">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-accent/10 rounded-lg text-accent">
+                  <Leaf className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-neutral">Explore HeyColugo First</h3>
+                  <p className="text-xs text-neutral/60">Take a quick tour of the app</p>
+                </div>
+              </div>
+              <ArrowRight className="w-5 h-5 text-neutral/40 group-hover:text-primary transition-colors group-hover:translate-x-1" />
+            </Link>
+
+            {/* Footer Terms */}
+            <p className="mt-auto pt-6 text-xs text-neutral/50 text-center">
+              By continuing, you agree to our <br/>
+              <a href="#" className="underline hover:text-primary">Terms of Use</a> and <a href="#" className="underline hover:text-primary">Privacy Policy</a>
+            </p>
+
           </div>
-          <ArrowRight className="w-5 h-5 text-neutral/40 group-hover:text-primary transition-colors group-hover:translate-x-1" />
-        </Link>
-
-        {/* Footer Terms */}
-        <p className="mt-auto pt-6 text-xs text-neutral/50 text-center">
-          By continuing, you agree to our <br/>
-          <a href="#" className="underline hover:text-primary">Terms of Use</a> and <a href="#" className="underline hover:text-primary">Privacy Policy</a>
-        </p>
-
-      </div>
-    </div>
+        </div>
+      // </div>
   );
 }
