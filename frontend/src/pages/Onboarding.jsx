@@ -270,7 +270,7 @@ const handleFinish = () => {
             className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-xl transition-all duration-300 absolute left-0"
           />
            <img 
-              src="/src/assets/PlantGrowth/plant10.png" 
+              src="/src/assets/Caracters/FullTree.png" 
               alt="Sneak Peek Space" 
               className="w-full h-full object-contain animate-float"
            />

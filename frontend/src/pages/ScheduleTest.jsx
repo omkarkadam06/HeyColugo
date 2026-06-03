@@ -22,6 +22,40 @@ export default function ScheduleTest() {
   const [step, setStep] = useState(1);
   const [isFading, setIsFading] = useState(false);
 
+
+  // --- PRINT & DOWNLOAD HANDLERS ---
+  const handlePrint = () => {
+    window.print(); // Opens the browser's native print dialog
+  };
+
+  const handleDownload = () => {
+    // Creates a simple formatted text file with the user's schedule
+    const scheduleSummary = `
+HeyColugo - Your Test Schedule
+-----------------------------------
+Frequency  : ${formData.frequency} times a week
+Days       : ${formData.days.join(', ')}
+Time       : ${formData.time}
+Subjects   : ${formData.subjects.join(', ')}
+Test Type  : ${formData.testType}
+Difficulty : ${formData.difficulty}
+Format     : ${formData.format}
+Focus      : ${formData.chapter}
+Topics     : ${formData.focusType === 'Select Topics' ? formData.topics.join(', ') : 'All topics'}
+-----------------------------------
+Keep believing in yourself. We're with you!
+    `;
+
+    const blob = new Blob([scheduleSummary], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'HeyColugo_Test_Schedule.txt'; // Downloads as a text file
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
   // --- FORM STATE ---
   const [formData, setFormData] = useState({
     frequency: 2,
@@ -75,9 +109,9 @@ export default function ScheduleTest() {
     <div className="w-full max-w-5xl mx-auto mb-10 hidden md:block">
       <div className="flex items-center justify-between relative">
         {/* Connecting Line */}
-        <div className="absolute left-0 top-5 w-full h-[2px] bg-neutral-200 -z-10"></div>
+        <div className="absolute left-0 top-5 w-full h-[2px] bg-neutral-200 z-0"></div>
         <div 
-          className="absolute left-0 top-5 h-[2px] bg-[#5B7B5B] transition-all duration-700 -z-10" 
+          className="absolute left-0 top-5 h-[2px] bg-[#5B7B5B] transition-all duration-700 z-0" 
           style={{ width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }}
         ></div>
 
@@ -102,9 +136,46 @@ export default function ScheduleTest() {
     </div>
   );
 
+
+  const printStyles = `
+    @media print {
+      /* Hide everything in the app by default */
+      body * {
+        visibility: hidden;
+      }
+      
+      /* Make ONLY the summary section visible */
+      #printable-summary, #printable-summary * {
+        visibility: visible;
+      }
+      
+      /* Move the summary to the very top of the printed page */
+      #printable-summary {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 20px;
+      }
+
+      /* Destroy the scrollbars and fixed heights that cause clipping */
+      html, body, #root, .h-screen, .overflow-hidden, .overflow-y-auto {
+        height: auto !important;
+        overflow: visible !important;
+        background-color: white !important;
+      }
+
+      /* Hide the action buttons so they don't show on the paper/PDF */
+      .no-print {
+        display: none !important;
+      }
+    }
+  `;
   return (
     <div className="flex-1 h-screen overflow-y-auto bg-[#FDFBF7] font-sans scrollbar-hide flex flex-col relative">
-      
+      {/* 1. INJECT STYLES HERE */}
+      <style>{printStyles}</style>
       {/* Decorative Hanging Plant */}
       <img src="/src/assets/Caracters/HangingPlant.png" alt="Decoration" className="absolute top-0 right-10 w-24  pointer-events-none hidden lg:block" />
 
@@ -122,9 +193,9 @@ export default function ScheduleTest() {
               <p className="text-sm text-neutral-500 mt-1">Let's plan your test in a way that suits you best.</p>
             </div>
           </div>
-          <button onClick={() => navigate('/dashboard')} className="p-2 border border-neutral-200 rounded-full hover:bg-neutral-100 transition-colors bg-white shadow-sm hidden sm:block">
+          {/* <button onClick={() => navigate('/dashboard')} className="p-2 border border-neutral-200 rounded-full hover:bg-neutral-100 transition-colors bg-white shadow-sm hidden sm:block">
             <X className="w-5 h-5 text-neutral-600" />
-          </button>
+          </button> */}
         </div>
 
         {renderProgressBar()}
@@ -434,8 +505,8 @@ export default function ScheduleTest() {
 
         {/* ================= STEP 7: Review ================= */}
         {step === 7 && (
-          <div className="max-w-5xl mx-auto flex flex-col gap-6">
-            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
+        <div className="max-w-5xl mx-auto flex flex-col gap-6" id="printable-summary">
+           <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">7</div>
               Review & Schedule
             </h2>
@@ -506,7 +577,7 @@ export default function ScheduleTest() {
                    <Sprout className="w-5 h-5 text-[#7C9A7B] mt-4" />
                 </div>
                 
-                <div className="w-full flex items-center gap-4 mt-auto">
+                <div className="w-full flex items-center gap-4 mt-auto no-print">
                   <button onClick={handleBack} className="px-6 py-4 rounded-xl border border-neutral-200 text-neutral-600 font-semibold hover:bg-neutral-50 transition-colors">
                     Back
                   </button>
@@ -560,18 +631,31 @@ export default function ScheduleTest() {
         <div className="w-full bg-[#FAF8F3] border-t border-[#7C9A7B]/20 py-4 px-6 mt-10 shrink-0">
           <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="p-2 bg-white rounded-lg border border-[#7C9A7B]/30"><Sprout className="w-5 h-5 text-[#5B7B5B]" /></div>
+              <div className="p-2 bg-white rounded-lg border border-[#7C9A7B]/30">
+              {/* <Sprout className="w-5 h-5 text-[#5B7B5B]" /> */}
+                          <img 
+  src="/src/assets/Caracters/ColugoBadge.png" 
+  alt="Motivational Plant" 
+  className="w-16 h-16 object-contain mx-auto  group-hover:scale-110 transition-transform opacity-70" 
+/>
+              </div>
               <div>
-                <p className="font-semibold text-sm text-neutral-800">Sahaj Bookmark</p>
+                <p className="font-semibold text-sm text-neutral-800">HeyColugo Bookmark</p>
                 <p className="text-xs text-neutral-500">Your trust. Our promise.</p>
               </div>
             </div>
             <p className="text-xs font-medium text-center text-[#5B7B5B]">Every test you take is a step toward your goal.<br/>Keep believing in yourself. We're with you!</p>
-            <div className="flex items-center gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 hover:bg-neutral-50 transition-colors">
-                <Download className="w-4 h-4" /> Download PDF
+         <div className="flex items-center gap-3 no-print">
+              <button 
+                onClick={handleDownload}
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 hover:bg-neutral-50 transition-colors"
+              >
+                <Download className="w-4 h-4" /> Download Details
               </button>
-              <button className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 hover:bg-neutral-50 transition-colors">
+              <button 
+                onClick={handlePrint}
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 hover:bg-neutral-50 transition-colors"
+              >
                 <Printer className="w-4 h-4" /> Print
               </button>
             </div>
