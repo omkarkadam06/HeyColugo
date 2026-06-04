@@ -237,7 +237,7 @@ Keep believing in yourself. We're with you!
                 </div>
 
                 {/* Toolbar */}
-                <div className="flex flex-wrap items-center gap-3 px-2">
+                <div className="flex flex-wrap items-center gap-3 justify-center px-2">
                   <button 
                     onClick={() => toggleTool('highlight')}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${activeTool === 'highlight' ? 'bg-[#F0F5F0] border-[#5B7B5B]/30 text-[#5B7B5B]' : 'bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50'}`}
@@ -330,8 +330,96 @@ Keep believing in yourself. We're with you!
                    </div>
                 </div>
 
-                {/* Submit Modes Area */}
-                <div className="mt-6 space-y-4">
+             
+              </div>
+
+              {/* RIGHT COLUMN: NAVIGATOR & WIDGETS */}
+              <div className="flex flex-col gap-6">
+                
+                {/* Question Navigator */}
+                <div className="bg-white rounded-3xl p-6 border border-mist-green/40 shadow-sm">
+                  <h3 className="font-serif text-[#5B7B5B] font-bold flex items-center gap-2 mb-1 text-lg">
+                    Question Navigator <Leaf className="w-4 h-4"/>
+                  </h3>
+                  <p className="text-xs text-neutral-500 mb-6 font-medium">Tap a number to go to that question</p>
+                  
+                  <div className="grid grid-cols-5 gap-2.5">
+                    {[...Array(totalQuestions)].map((_, i) => {
+                      const num = i + 1;
+                      const isActive = num === activeQuestion;
+                      const isAnswered = answeredQuestions.includes(num);
+                      
+                      let stateClass = "bg-white border-neutral-200 text-neutral-600 hover:border-[#5B7B5B]/50";
+                      if (isActive) stateClass = "bg-[#5B7B5B] border-[#5B7B5B] text-white shadow-md shadow-[#5B7B5B]/20";
+                      else if (isAnswered) stateClass = "bg-[#F0F5F0] border-[#5B7B5B] text-[#5B7B5B] font-bold";
+
+                      return (
+                        <button 
+                          key={num}
+                          onClick={() => setActiveQuestion(num)}
+                          className={`w-full aspect-square rounded-xl border flex items-center justify-center text-sm font-semibold transition-all ${stateClass}`}
+                        >
+                          {num}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex justify-center mt-4 text-neutral-400">
+                    <MoreVertical className="w-5 h-5 rotate-90" />
+                  </div>
+                </div>
+
+                {/* Encouragement Card */}
+                <div className="bg-[#F6F8F6] rounded-3xl p-6 border border-[#5B7B5B]/10 flex flex-col items-center text-center relative overflow-hidden shadow-inner">
+                  <Sparkles className="absolute top-4 right-4 w-5 h-5 text-amber-400 opacity-60" />
+                  <Sparkles className="absolute top-10 left-4 w-3 h-3 text-amber-400 opacity-40" />
+                  <img src="/src/assets/Caracters/TestPlant2.png" alt="Mascot" className="w-32 h-32 object-contain mb-4 drop-shadow-md animate-float" />
+                  <h3 className="font-serif text-[#5B7B5B] font-bold text-lg mb-1">You're doing great!</h3>
+                  <p className="text-xs text-neutral-600 font-medium">Stay calm and do your best. <span className="text-[#5B7B5B]">♡</span></p>
+                </div>
+
+                {/* Download / Print Card */}
+                <div className="bg-white rounded-3xl p-6 border border-mist-green/40 shadow-sm flex items-center gap-4">
+                  <div className="flex-1 space-y-4">
+                     <div>
+                       <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2 mb-1">
+                         <FileText className="w-4 h-4 text-[#5B7B5B]" /> Download / Print
+                       </h3>
+                       <p className="text-[10px] text-neutral-500 font-medium leading-relaxed">Save a copy of your test with HeyColugo bookmark.</p>
+                     </div>
+                     <div className="space-y-2">
+                       <button 
+                         onClick={handleDownload}
+                         className="w-full flex items-center justify-center gap-2 py-2 bg-[#F9FBF9] border border-[#5B7B5B]/20 rounded-xl text-xs font-bold text-[#5B7B5B] hover:bg-[#F0F5F0] transition-colors"
+                       >
+                         <Download className="w-3.5 h-3.5"/> Download PDF
+                       </button>
+                       <button 
+                         onClick={handlePrint}
+                         className="w-full flex items-center justify-center gap-2 py-2 bg-white border border-neutral-200 rounded-xl text-xs font-bold text-neutral-600 hover:bg-neutral-50 transition-colors"
+                       >
+                         <Printer className="w-3.5 h-3.5"/> Print
+                       </button>
+                     </div>
+                  </div>
+                  <div className="w-24 shrink-0 bg-[#FDFBF7] rounded-xl border border-neutral-200 p-2 flex flex-col items-center justify-center shadow-inner rotate-3">
+                     <Leaf className="w-6 h-6 text-[#5B7B5B] mb-1 opacity-80" />
+                     <p className="text-[8px] font-bold text-[#5B7B5B] uppercase">HeyColugo</p>
+                     <p className="text-[6px] text-neutral-400 mt-1">AI Generated Test</p>
+                     <div className="w-full h-px bg-neutral-200 my-2"></div>
+                     <div className="w-full space-y-1">
+                       <div className="w-full h-1 bg-neutral-200 rounded-full"></div>
+                       <div className="w-3/4 h-1 bg-neutral-200 rounded-full"></div>
+                       <div className="w-full h-1 bg-neutral-200 rounded-full"></div>
+                     </div>
+                  </div>
+                </div>
+
+              </div>
+              
+            </div>
+               {/* Submit Modes Area */}
+                <div className="mt-6 space-y-4 mb-10 ">
                   <h3 className="text-lg font-serif text-neutral-900 font-bold px-2">Submit Your Test</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <button 
@@ -438,92 +526,7 @@ Keep believing in yourself. We're with you!
                   {/* --- END DYNAMIC ACTION AREA --- */}
 
                 </div>
-              </div>
-
-              {/* RIGHT COLUMN: NAVIGATOR & WIDGETS */}
-              <div className="flex flex-col gap-6">
-                
-                {/* Question Navigator */}
-                <div className="bg-white rounded-3xl p-6 border border-mist-green/40 shadow-sm">
-                  <h3 className="font-serif text-[#5B7B5B] font-bold flex items-center gap-2 mb-1 text-lg">
-                    Question Navigator <Leaf className="w-4 h-4"/>
-                  </h3>
-                  <p className="text-xs text-neutral-500 mb-6 font-medium">Tap a number to go to that question</p>
-                  
-                  <div className="grid grid-cols-5 gap-2.5">
-                    {[...Array(totalQuestions)].map((_, i) => {
-                      const num = i + 1;
-                      const isActive = num === activeQuestion;
-                      const isAnswered = answeredQuestions.includes(num);
-                      
-                      let stateClass = "bg-white border-neutral-200 text-neutral-600 hover:border-[#5B7B5B]/50";
-                      if (isActive) stateClass = "bg-[#5B7B5B] border-[#5B7B5B] text-white shadow-md shadow-[#5B7B5B]/20";
-                      else if (isAnswered) stateClass = "bg-[#F0F5F0] border-[#5B7B5B] text-[#5B7B5B] font-bold";
-
-                      return (
-                        <button 
-                          key={num}
-                          onClick={() => setActiveQuestion(num)}
-                          className={`w-full aspect-square rounded-xl border flex items-center justify-center text-sm font-semibold transition-all ${stateClass}`}
-                        >
-                          {num}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="flex justify-center mt-4 text-neutral-400">
-                    <MoreVertical className="w-5 h-5 rotate-90" />
-                  </div>
-                </div>
-
-                {/* Encouragement Card */}
-                <div className="bg-[#F6F8F6] rounded-3xl p-6 border border-[#5B7B5B]/10 flex flex-col items-center text-center relative overflow-hidden shadow-inner">
-                  <Sparkles className="absolute top-4 right-4 w-5 h-5 text-amber-400 opacity-60" />
-                  <Sparkles className="absolute top-10 left-4 w-3 h-3 text-amber-400 opacity-40" />
-                  <img src="/src/assets/Caracters/TestPlant2.png" alt="Mascot" className="w-32 h-32 object-contain mb-4 drop-shadow-md animate-float" />
-                  <h3 className="font-serif text-[#5B7B5B] font-bold text-lg mb-1">You're doing great!</h3>
-                  <p className="text-xs text-neutral-600 font-medium">Stay calm and do your best. <span className="text-[#5B7B5B]">♡</span></p>
-                </div>
-
-                {/* Download / Print Card */}
-                <div className="bg-white rounded-3xl p-6 border border-mist-green/40 shadow-sm flex items-center gap-4">
-                  <div className="flex-1 space-y-4">
-                     <div>
-                       <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2 mb-1">
-                         <FileText className="w-4 h-4 text-[#5B7B5B]" /> Download / Print
-                       </h3>
-                       <p className="text-[10px] text-neutral-500 font-medium leading-relaxed">Save a copy of your test with HeyColugo bookmark.</p>
-                     </div>
-                     <div className="space-y-2">
-                       <button 
-                         onClick={handleDownload}
-                         className="w-full flex items-center justify-center gap-2 py-2 bg-[#F9FBF9] border border-[#5B7B5B]/20 rounded-xl text-xs font-bold text-[#5B7B5B] hover:bg-[#F0F5F0] transition-colors"
-                       >
-                         <Download className="w-3.5 h-3.5"/> Download PDF
-                       </button>
-                       <button 
-                         onClick={handlePrint}
-                         className="w-full flex items-center justify-center gap-2 py-2 bg-white border border-neutral-200 rounded-xl text-xs font-bold text-neutral-600 hover:bg-neutral-50 transition-colors"
-                       >
-                         <Printer className="w-3.5 h-3.5"/> Print
-                       </button>
-                     </div>
-                  </div>
-                  <div className="w-24 shrink-0 bg-[#FDFBF7] rounded-xl border border-neutral-200 p-2 flex flex-col items-center justify-center shadow-inner rotate-3">
-                     <Leaf className="w-6 h-6 text-[#5B7B5B] mb-1 opacity-80" />
-                     <p className="text-[8px] font-bold text-[#5B7B5B] uppercase">HeyColugo</p>
-                     <p className="text-[6px] text-neutral-400 mt-1">AI Generated Test</p>
-                     <div className="w-full h-px bg-neutral-200 my-2"></div>
-                     <div className="w-full space-y-1">
-                       <div className="w-full h-1 bg-neutral-200 rounded-full"></div>
-                       <div className="w-3/4 h-1 bg-neutral-200 rounded-full"></div>
-                       <div className="w-full h-1 bg-neutral-200 rounded-full"></div>
-                     </div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
+                <br></br>   <br></br>
           </div>
         </div>
 
@@ -551,7 +554,14 @@ Keep believing in yourself. We're with you!
           </div>
           <div className="max-w-[1400px] mx-auto w-full flex items-center justify-between mt-4 pt-4 border-t border-neutral-100">
              <div className="flex items-center gap-2 opacity-60">
-               <Leaf className="w-5 h-5 text-[#5B7B5B]" />
+               {/* <Leaf className="w-5 h-5 text-[#5B7B5B]" /> */}
+  <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-full flex items-center justify-center mb-2 shadow-sm border border-mist-green/50">
+              <img 
+                src="/src/assets/Logos/HeyColugoLogo.png" 
+                alt="HeyColugo Logo" 
+                className="w-full h-full object-contain rounded-full drop-shadow-sm"
+              />
+            </div>
                <div>
                  <p className="font-serif text-[#5B7B5B] font-bold leading-none text-sm">HeyColugo</p>
                  <p className="text-[9px] text-[#5B7B5B] font-medium tracking-wide">Your learning. Our mission.</p>
