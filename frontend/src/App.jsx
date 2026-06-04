@@ -5,6 +5,7 @@ import UserLayout from './components/UserLayout'; // The new layout file!
 import Dashboard from './pages/Dashboard';
 import ScheduleTest from './pages/ScheduleTest'; // The 7-step test scheduler
 import TestPaper from './pages/TestPaper'; 
+import ResultPage from './pages/ResultPage'; 
 
 export default function App() {
   return (
@@ -19,7 +20,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/tests" element={<ScheduleTest />} />
             {/* <Route path="/testspaper" element={<TestPaper />} /> */}
-          
+              <Route path="/resultpage" element={<ResultPage />} />
           {/* Add future pages here! */}
           {/* <Route path="/journey" element={<JourneyPage />} /> */}
           {/* <Route path="/insights" element={<InsightsPage />} /> */}

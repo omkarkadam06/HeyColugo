@@ -512,12 +512,15 @@ Keep believing in yourself. We're with you!
                           </div>
 
                           {uploadedFile && (
-                            <button 
-                              onClick={() => alert(`Submitting ${uploadedFile.name} for ${selectedCheckMode === 'ai' ? 'AI Check' : 'Expert Check'}...`)}
-                              className="px-8 py-3 bg-[#5B7B5B] text-white font-bold rounded-xl hover:bg-[#4A644A] transition-colors shadow-sm flex items-center gap-2"
-                            >
-                              Submit Document <ArrowRight className="w-4 h-4" />
-                            </button>
+                        <button 
+  onClick={() => {
+    alert(`Submitting ${uploadedFile.name} for ${selectedCheckMode === 'ai' ? 'AI Check' : 'Expert Check'}...`);
+    navigate('/resultpage'); // Change this to '/testspaper' if you prefer going back there!
+  }}
+  className="px-8 py-3 bg-[#5B7B5B] text-white font-bold rounded-xl hover:bg-[#4A644A] transition-colors shadow-sm flex items-center gap-2"
+>
+  Submit Document <ArrowRight className="w-4 h-4" />
+</button>
                           )}
                         </div>
                       )}

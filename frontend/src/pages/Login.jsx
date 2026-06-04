@@ -49,6 +49,7 @@ export default function Login() {
         
         {/* Header */}
         <div className="text-center mb-8 w-full">
+          
           <h2 className="text-2xl font-semibold text-neutral flex items-center justify-center gap-2">
             Welcome to HeyColugo <Leaf className="w-5 h-5 text-secondary" />
           </h2>
