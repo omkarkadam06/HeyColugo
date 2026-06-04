@@ -94,7 +94,7 @@ export default function Dashboard() {
                     <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto">
                       <span className="flex items-center gap-1.5 text-xs font-medium text-amber-600"><BarChart2 className="w-4 h-4"/> Medium</span>
                       <span className="flex items-center gap-1.5 text-xs font-medium text-neutral/60"><Calendar className="w-4 h-4"/> Today</span>
-                      <button className="bg-[#7C9A7B] text-white px-5 py-2 rounded-xl text-xs font-medium hover:bg-[#6A8569] transition-colors">Start Test</button>
+                      <button className="bg-[#7C9A7B] text-white px-5 py-2 rounded-xl text-xs font-medium hover:bg-[#6A8569] transition-colors" onClick={() => navigate('/testspaper')}>Start Test</button>
                     </div>
                   </div>
                   
@@ -112,7 +112,7 @@ export default function Dashboard() {
                     <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto">
                       <span className="flex items-center gap-1.5 text-xs font-medium text-red-500"><BarChart2 className="w-4 h-4"/> Hard</span>
                       <span className="flex items-center gap-1.5 text-xs font-medium text-neutral/60"><Calendar className="w-4 h-4"/> Tomorrow</span>
-                      <button className="bg-[#7C9A7B] text-white px-5 py-2 rounded-xl text-xs font-medium hover:bg-[#6A8569] transition-colors">Start Test</button>
+                      <button className="bg-[#7C9A7B] text-white px-5 py-2 rounded-xl text-xs font-medium hover:bg-[#6A8569] transition-colors" onClick={() => navigate('/testspaper')}>Start Test</button>
                     </div>
                   </div>
                 </div>

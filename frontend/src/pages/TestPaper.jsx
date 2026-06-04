@@ -138,7 +138,15 @@ Keep believing in yourself. We're with you!
               <ChevronLeft className="w-5 h-5 text-neutral-600" />
             </button>
             <div className="flex items-center gap-2">
-              <Leaf className="w-6 h-6 text-[#5B7B5B]" />
+              {/* <Leaf className="w-6 h-6 text-[#5B7B5B]" /> */}
+          <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-full flex items-center justify-center mb-2 shadow-sm border border-mist-green/50">
+              <img 
+                src="/src/assets/Logos/HeyColugoLogo.png" 
+                alt="HeyColugo Logo" 
+                className="w-full h-full object-contain rounded-full drop-shadow-sm"
+              />
+            </div>
+              
               <h1 className="text-xl font-serif text-[#5B7B5B] font-bold hidden sm:block">HeyColugo</h1>
             </div>
           </div>

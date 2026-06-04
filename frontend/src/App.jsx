@@ -12,12 +12,13 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/testspaper" element={<TestPaper />} />
 
         {/* EVERYTHING INSIDE THIS BLOCK WILL HAVE THE SIDEBAR! */}
         <Route element={<UserLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/tests" element={<ScheduleTest />} />
-            <Route path="/testspaper" element={<TestPaper />} />
+            {/* <Route path="/testspaper" element={<TestPaper />} /> */}
           
           {/* Add future pages here! */}
           {/* <Route path="/journey" element={<JourneyPage />} /> */}
