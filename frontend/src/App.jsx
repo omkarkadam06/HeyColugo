@@ -15,7 +15,7 @@ export default function App() {
         <Route path="/" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/register" element={<Register />} />
-
+  <Route path="/testspaper" element={<TestPaper />} />
         {/* EVERYTHING INSIDE THIS BLOCK WILL HAVE THE SIDEBAR! */}
         <Route element={<UserLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />

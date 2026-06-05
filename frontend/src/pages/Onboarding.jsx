@@ -289,8 +289,8 @@ const handleFinish = () => {
               <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
                 <Heart className="w-6 h-6" />
               </div>
-              <h4 className="font-semibold text-neutral text-sm mb-1">1. You answer gently</h4>
-              <p className="text-xs text-neutral/60 leading-relaxed">Each answer nurtures your seed.</p>
+              <h4 className="font-semibold text-neutral text-sm mb-1 text-white">1. You answer gently</h4>
+              <p className="text-xs text-neutral/60 leading-relaxed ">Each answer nurtures your seed.</p>
             </div>
 
             <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
@@ -300,7 +300,7 @@ const handleFinish = () => {
               <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
                 <Eye className="w-6 h-6" />
               </div>
-              <h4 className="font-semibold text-neutral text-sm mb-1">2. We watch it grow</h4>
+              <h4 className="font-semibold text-neutral text-sm mb-1 text-white">2. We watch it grow</h4>
               <p className="text-xs text-neutral/60 leading-relaxed">Your preferences help your plant become stronger.</p>
             </div>
 
@@ -311,7 +311,7 @@ const handleFinish = () => {
               <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
                 <ClipboardList className="w-6 h-6" />
               </div>
-              <h4 className="font-semibold text-neutral text-sm mb-1">3. We personalize everything</h4>
+              <h4 className="font-semibold text-neutral text-sm mb-1 text-white">3. We personalize everything</h4>
               <p className="text-xs text-neutral/60 leading-relaxed">Tests, plans & insights made just for you.</p>
             </div>
 
@@ -322,7 +322,7 @@ const handleFinish = () => {
               <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
                 <TrendingUp className="w-6 h-6" />
               </div>
-              <h4 className="font-semibold text-neutral text-sm mb-1">4. You grow with confidence</h4>
+              <h4 className="font-semibold text-neutral text-sm mb-1 text-white">4. You grow with confidence</h4>
               <p className="text-xs text-neutral/60 leading-relaxed">Consistency today, excellence tomorrow.</p>
             </div>
 
