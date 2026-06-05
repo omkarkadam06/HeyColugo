@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
+import Register from './pages/Register';
 import Onboarding from './pages/Onboarding';
 import UserLayout from './components/UserLayout'; // The new layout file!
 import Dashboard from './pages/Dashboard';
@@ -13,7 +14,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/testspaper" element={<TestPaper />} />
+          <Route path="/register" element={<Register />} />
 
         {/* EVERYTHING INSIDE THIS BLOCK WILL HAVE THE SIDEBAR! */}
         <Route element={<UserLayout />}>

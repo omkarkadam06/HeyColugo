@@ -112,7 +112,7 @@ export default function Dashboard() {
                     <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto">
                       <span className="flex items-center gap-1.5 text-xs font-medium text-red-500"><BarChart2 className="w-4 h-4"/> Hard</span>
                       <span className="flex items-center gap-1.5 text-xs font-medium text-neutral/60"><Calendar className="w-4 h-4"/> Tomorrow</span>
-                      <button className="bg-[#7C9A7B] text-white px-5 py-2 rounded-xl text-xs font-medium hover:bg-[#6A8569] transition-colors" onClick={() => navigate('/testspaper')}>Start Test</button>
+                      <button className="bg-[#7C9A7B] text-white px-3 py-2 rounded-xl text-xs font-medium hover:bg-[#6A8569] transition-colors" onClick={() => navigate('/testspaper')}>Start Test</button>
                     </div>
                   </div>
                 </div>
@@ -219,7 +219,7 @@ export default function Dashboard() {
                      <div className="absolute top-10 left-1/3 w-2 h-2 bg-yellow-200 rounded-full shadow-[0_0_10px_4px_rgba(253,224,71,0.6)] animate-pulse"></div>
                      <div className="absolute top-20 right-1/3 w-2 h-2 bg-yellow-200 rounded-full shadow-[0_0_10px_4px_rgba(253,224,71,0.6)] animate-pulse delay-150"></div>
                      
-                     <img src="/src/assets/Caracters/FullTree.png" alt="Growth Tree" className="w-48 h-48 md:w-56 md:h-56 object-contain animate-float drop-shadow-xl z-10" />
+                     <img src="/src/assets/Caracters/FullTree.webp" alt="Growth Tree" className="w-48 h-48 md:w-56 md:h-56 object-contain animate-float drop-shadow-xl z-10" />
                      <div className="absolute bottom-4 w-48 h-8 bg-[#5B7B5B]/10 rounded-[100%] blur-xl"></div>
                   </div>
                 </div>
@@ -299,7 +299,7 @@ export default function Dashboard() {
                   {/* Plant 1 */}
                   <div className="flex flex-col items-center text-center group cursor-pointer">
                     <div className="h-24 w-full flex items-end justify-center mb-3">
-                      <img src="/src/assets/PlantGrowth/Thriving.png" alt="Thriving" className="h-[90%] object-contain group-hover:scale-110 transition-transform origin-bottom" />
+                      <img src="/src/assets/PlantGrowth/Thriving.webp" alt="Thriving" className="h-[90%] object-contain group-hover:scale-110 transition-transform origin-bottom" />
                     </div>
                     <p className="font-semibold text-neutral-800 text-sm">Biology</p>
                     <p className="text-[11px] font-medium text-[#5B7B5B]">Thriving</p>
@@ -307,7 +307,7 @@ export default function Dashboard() {
                   {/* Plant 2 */}
                   <div className="flex flex-col items-center text-center group cursor-pointer">
                     <div className="h-24 w-full flex items-end justify-center mb-3">
-                      <img src="/src/assets/PlantGrowth/GrowingSteady.png" alt="Growing Steady" className="h-[80%] object-contain group-hover:scale-110 transition-transform origin-bottom" />
+                      <img src="/src/assets/PlantGrowth/GrowingSteady.webp" alt="Growing Steady" className="h-[80%] object-contain group-hover:scale-110 transition-transform origin-bottom" />
                     </div>
                     <p className="font-semibold text-neutral-800 text-sm">Algebra</p>
                     <p className="text-[11px] font-medium text-[#7C9A7B]">Growing Steady</p>
@@ -315,7 +315,7 @@ export default function Dashboard() {
                   {/* Plant 3 */}
                   <div className="flex flex-col items-center text-center group cursor-pointer">
                     <div className="h-24 w-full flex items-end justify-center mb-3">
-                      <img src="/src/assets/PlantGrowth/NeedCares.png" alt="Needs Care" className="h-[75%] object-contain group-hover:scale-110 transition-transform origin-bottom opacity-80" />
+                      <img src="/src/assets/PlantGrowth/NeedCares.webp" alt="Needs Care" className="h-[75%] object-contain group-hover:scale-110 transition-transform origin-bottom opacity-80" />
                     </div>
                     <p className="font-semibold text-neutral-800 text-sm">History</p>
                     <p className="text-[11px] font-medium text-amber-500">Needs Care</p>
@@ -323,7 +323,7 @@ export default function Dashboard() {
                   {/* Plant 4 */}
                   <div className="flex flex-col items-center text-center group cursor-pointer">
                     <div className="h-24 w-full flex items-end justify-center mb-3">
-                      <img src="/src/assets/PlantGrowth/RevisionNeeded.png" alt="Revision Needed" className="h-[70%] object-contain group-hover:scale-110 transition-transform origin-bottom opacity-60 grayscale-[30%]" />
+                      <img src="/src/assets/PlantGrowth/RevisionNeeded.webp" alt="Revision Needed" className="h-[70%] object-contain group-hover:scale-110 transition-transform origin-bottom opacity-60 grayscale-[30%]" />
                     </div>
                     <p className="font-semibold text-neutral-800 text-sm">Physics</p>
                     <p className="text-[11px] font-medium text-red-400">Revision Needed</p>
@@ -380,7 +380,7 @@ export default function Dashboard() {
               
               {/* Left Character */}
               <div className="w-32 h-32 md:w-40 md:h-40 shrink-0 relative flex items-center justify-center">
-                <img src="/src/assets/Caracters/GirlMeditation.png" alt="Wellbeing" className="w-full h-full object-contain relative z-10" />
+                <img src="/src/assets/Caracters/GirlMeditation.webp" alt="Wellbeing" className="w-full h-full object-contain relative z-10" />
                 <Leaf className="w-12 h-12 text-[#7C9A7B] opacity-10 absolute left-0 bottom-4" />
                 <Leaf className="w-8 h-8 text-[#7C9A7B] opacity-10 absolute right-0 top-4 scale-x-[-1]" />
               </div>

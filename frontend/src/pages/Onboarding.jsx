@@ -15,13 +15,13 @@ const QUESTIONS = [
     subtitle: "This helps us personalize your experience.",
     type: 'single',
     options: [
-      { id: 'student', label: "I'm a Student", image: '/src/assets/Caracters/Student.png' },
-      { id: 'parent', label: "I'm a Parent", image: '/src/assets/Caracters/Parent.png' },
-      { id: 'teacher', label: "I'm a Teacher", image: '/src/assets/Caracters/Teacher.png' },
+      { id: 'student', label: "I'm a Student", image: '/src/assets/Caracters/Student.webp' },
+      { id: 'parent', label: "I'm a Parent", image: '/src/assets/Caracters/Parent.webp' },
+      { id: 'teacher', label: "I'm a Teacher", image: '/src/assets/Caracters/Teacher.webp' },
     ],
     mascotText: "Great! You're taking the first step.",
-    mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant1.png'
+    mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant1.webp'
   },
   {
     id: 2,
@@ -39,8 +39,8 @@ const QUESTIONS = [
       { id: 'other_class', label: "Other", icon: Sparkles },
     ],
     mascotText: "Nice! Every class is a new chapter of growth.",
-    mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant2.png'
+    mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant2.webp'
   },
   {
     id: 3,
@@ -56,8 +56,8 @@ const QUESTIONS = [
       { id: 'other_board', label: "Other", icon: Shapes },
     ],
     mascotText: "Got it! We'll customize things just for you.",
-   mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant3.png'
+   mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant3.webp'
   },
   {
     id: 4,
@@ -73,8 +73,8 @@ const QUESTIONS = [
       { id: 'other_goal', label: "Other", icon: Star },
     ],
     mascotText: "Amazing goals! We'll help you get there.",
-    mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant4.png'
+    mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant4.webp'
   },
   {
     id: 5,
@@ -88,8 +88,8 @@ const QUESTIONS = [
       { id: 'overwhelming', label: "Overwhelming Sometimes", icon: Wind },
     ],
     mascotText: "Small steps make a big difference.",
-   mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant5.png'
+   mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant5.webp'
   },
   {
     id: 6,
@@ -97,12 +97,12 @@ const QUESTIONS = [
     subtitle: "We'll schedule your tests around it.",
     type: 'single',
     options: [
-      { id: 'morning', label: "Morning Person", bgImage: '/src/assets/Backgrounds/morning.png' },
-      { id: 'evening', label: "Evening Person", bgImage: '/src/assets/Backgrounds/evening.png' },
+      { id: 'morning', label: "Morning Person", bgImage: '/src/assets/Backgrounds/morning.webp' },
+      { id: 'evening', label: "Evening Person", bgImage: '/src/assets/Backgrounds/evening.webp' },
     ],
     mascotText: "Morning energy is beautiful!",
-    mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant6.png'
+    mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant6.webp'
   },
   {
     id: 7,
@@ -116,8 +116,8 @@ const QUESTIONS = [
       { id: 'mixed', label: "Mixed Approach", icon: Layout },
     ],
     mascotText: "Perfect blend! We'll design tests that fit you.",
-      mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant7.png'
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant7.webp'
   },
   {
     id: 8,
@@ -133,8 +133,8 @@ const QUESTIONS = [
       { id: 'other_sub', label: "Other", icon: MoreHorizontal },
     ],
     mascotText: "Great choices! Let's make them your strength.",
-   mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant8.png'
+   mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant8.webp'
   },
   {
     id: 9,
@@ -147,8 +147,8 @@ const QUESTIONS = [
       { id: 'long', label: "Long & Deep", desc: "I like to go deep.", icon: Hourglass },
     ],
     mascotText: "Short & frequent keeps growth steady! 🌱",
-   mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant9.png'
+   mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant9.webp'
   },
   {
     id: 10,
@@ -156,8 +156,8 @@ const QUESTIONS = [
     subtitle: "Share anything that matters.",
     type: 'text',
     mascotText: "Thanks! This will help us support you better.",
-    mascotImage: '/src/assets/Caracters/HappySeed.png',
-    plantImage: '/src/assets/PlantGrowth/plant10.png'
+    mascotImage: '/src/assets/Caracters/HappySeed.webp',
+    plantImage: '/src/assets/PlantGrowth/plant10.webp'
   }
 ];
 
@@ -211,12 +211,12 @@ const handleFinish = () => {
   // 1. Welcome Intro View
   if (step === 0) {
     return (
-      <div className="min-h-screen relative flex flex-col items-center justify-center p-6 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.png')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.png')]">
+      <div className="min-h-screen relative flex flex-col items-center justify-center p-6 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
         <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-md">
           
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-accent flex items-center justify-center bg-base-100/80 backdrop-blur-sm p-2 shadow-lg mb-6">
             <img 
-              src="/src/assets/Logos/HeyColugoLogo.png" 
+              src="/src/assets/Logos/HeyColugoLogo.webp" 
               alt="HeyColugo Logo" 
               className="w-full h-full object-contain drop-shadow-sm rounded-full"
             />
@@ -227,7 +227,7 @@ const handleFinish = () => {
           
           <div className="relative w-64 h-64 mb-0">
              <img 
-                src="/src/assets/Caracters/BowingSeed.png" 
+                src="/src/assets/Caracters/BowingSeed.webp" 
                 alt="Welcome Mascot" 
                 className="w-full h-full object-contain animate-float drop-shadow-xl"
               />
@@ -254,7 +254,7 @@ const handleFinish = () => {
 // 2. Sneak Peek / How it Works View (The new transitional screen)
   if (step === 11) {
     return (
-      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.png')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.png')]">
+      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
         
         <h1 className="text-3xl md:text-4xl font-serif text-primary mb-2 flex items-center justify-center gap-2">
           Your seed is growing! <Sprout className="w-8 h-8 text-success" />
@@ -265,12 +265,12 @@ const handleFinish = () => {
   
         <div className="relative w-full max-w-2xl h-64 md:h-96 mb-12  rounded-3xl overflow-hidden  flex items-center justify-center ">
              <img 
-            src="/src/assets/Caracters/HappySeed.png" 
+            src="/src/assets/Caracters/HappySeed.webp" 
             alt="HeyColugo Mascot" 
             className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-xl transition-all duration-300 absolute left-0"
           />
            <img 
-              src="/src/assets/Caracters/FullTree.png" 
+              src="/src/assets/Caracters/FullTree.webp" 
               alt="Sneak Peek Space" 
               className="w-full h-full object-contain animate-float"
            />
@@ -342,7 +342,7 @@ const handleFinish = () => {
   // 3. Final Success View (Moved to step 12)
   if (step === 12) {
     return (
-      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.png')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.png')]">
+      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
         <h2 className="text-3xl font-serif text-primary mb-2 flex justify-center gap-2">All set! <Sparkles className="w-6 h-6 text-accent"/></h2>
         <h1 className="text-4xl font-serif text-neutral mb-8">Your HeyColugo space is ready!</h1>
                 <h5 className="text-2xl font-serif text-neutral mb-8">We cant't wait to be a part of your journey.</h5>
@@ -369,7 +369,7 @@ const handleFinish = () => {
 
   // 3. Main Questionnaire View (Steps 1-10)
   return (
-    <div className="min-h-screen relative flex flex-col items-center justify-start p-4 md:p-6 pb-36 md:pb-44 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background3.png')] lg:bg-[url('/src/assets/Backgrounds/DeskBG3.png')]">
+    <div className="min-h-screen relative flex flex-col items-center justify-start p-4 md:p-6 pb-36 md:pb-44 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background3.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG3.webp')]">
       <div className="w-full max-w-2xl flex-1 flex flex-col pt-4 sm:pt-8">
         
         {/* Progress Bar */}
@@ -504,7 +504,7 @@ const handleFinish = () => {
             {/* Dynamic Mascot Image from QUESTIONS array */}
             <div className="w-16 h-16 sm:w-28 sm:h-28 relative z-10 shrink-0 mb-1">
                <img 
-                  src={currentQuestion.mascotImage || '/src/assets/Caracters/ReadingSeed.png'} 
+                  src={currentQuestion.mascotImage || '/src/assets/Caracters/ReadingSeed.webp'} 
                   alt="HeyColugo Mascot" 
                   className="w-full h-full object-contain drop-shadow-sm"
                 />
@@ -522,7 +522,7 @@ const handleFinish = () => {
             {/* Dynamic Plant Image from QUESTIONS array */}
             <div className="w-16 h-16 sm:w-28 sm:h-28 relative shrink-0 mb-1">
                <img 
-                  src={currentQuestion.plantImage || '/src/assets/Caracters/plant1.png'} 
+                  src={currentQuestion.plantImage || '/src/assets/Caracters/plant1.webp'} 
                   alt="Plant Growth" 
                   className="w-full h-full object-contain animate-float drop-shadow-md"
                 />

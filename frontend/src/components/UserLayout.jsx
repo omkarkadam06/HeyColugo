@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, FileText, Map, Sprout, Lightbulb, Heart, 
-  Trophy, User, Settings, X, Menu, Calendar, Bell, ChevronDown, Leaf 
+  Trophy, User, Settings, X, Menu, Calendar, Bell, ChevronDown, Leaf , AlertCircle
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'tests', label: 'Tests', icon: FileText, subtitle: 'Topic / Chapter / Full' },
   { id: 'journey', label: 'My Journey', icon: Map },
-  { id: 'tree', label: 'Growth Tree', icon: Sprout },
+  { id: 'resultpage', label: 'Growth Tree', icon: Sprout },
   { id: 'insights', label: 'Insights', icon: Lightbulb },
   { id: 'wellbeing', label: 'Wellbeing', icon: Heart },
   { id: 'achievements', label: 'Achievements', icon: Trophy },
@@ -20,7 +20,8 @@ const NAV_ITEMS = [
 export default function UserLayout() {
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -50,7 +51,7 @@ export default function UserLayout() {
           <div className={`flex flex-col items-center justify-center w-full transition-all duration-300 ${isDesktopCollapsed ? 'scale-75' : 'scale-100'}`}>
             <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-full flex items-center justify-center mb-2 shadow-sm border border-mist-green/50">
               <img 
-                src="/src/assets/Logos/HeyColugoLogo.png" 
+                src="/src/assets/Logos/HeyColugoLogo.webp" 
                 alt="HeyColugo Logo" 
                 className="w-full h-full object-contain rounded-full drop-shadow-sm"
               />
@@ -111,7 +112,7 @@ export default function UserLayout() {
           <div className="bg-[#F5F2EA] border border-mist-green/50 rounded-3xl p-6 text-center relative overflow-hidden group">
             {/* <Sprout className="w-8 h-8 text-primary/40 mx-auto mb-3 group-hover:scale-110 transition-transform" /> */}
             <img 
-  src="/src/assets/Caracters/MiniPlant.png" 
+  src="/src/assets/Caracters/MiniPlant.webp" 
   alt="Motivational Plant" 
   className="w-16 h-16 object-contain mx-auto mb-3 group-hover:scale-110 transition-transform opacity-70" 
 />
@@ -156,14 +157,126 @@ export default function UserLayout() {
             <div className="hidden lg:flex items-center gap-2 bg-white border border-mist-green/40 px-4 py-2 rounded-full shadow-sm text-sm text-neutral/80 font-medium">
               <Calendar className="w-4 h-4 text-primary" /> May 24, 2026
             </div>
-            <button className="relative p-2.5 bg-white rounded-full shadow-sm border border-mist-green/40 text-neutral hover:text-primary transition-colors">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-400 rounded-full border-2 border-white"></span>
-            </button>
-            <button className="flex items-center gap-2 p-1.5 pr-3 bg-white rounded-full shadow-sm border border-mist-green/40 hover:bg-mist-green/10 transition-colors">
-              <div className="w-8 h-8 rounded-full bg-mist-green/50 flex items-center justify-center text-primary font-bold">O</div>
-              <ChevronDown className="w-4 h-4 text-neutral/60" />
-            </button>
+          <div className="relative">
+  {/* Notification Bell Button */}
+  <button 
+    onClick={() => setIsNotifOpen(!isNotifOpen)}
+    className="relative p-2.5 bg-white rounded-full shadow-sm border border-mist-green/40 text-neutral-600 hover:text-[#5B7B5B] transition-colors focus:outline-none"
+  >
+    <Bell className="w-5 h-5" />
+    {/* Red Notification Dot */}
+    <span className="absolute top-1.5 right-2 w-2 h-2 bg-red-400 rounded-full border border-white"></span>
+  </button>
+
+{/* Notification Dropdown Menu */}
+  {isNotifOpen && (
+    <div className="fixed top-20 left-1/2 -translate-x-1/2 w-[90vw] sm:absolute sm:top-full sm:left-auto sm:-translate-x-0 sm:right-0 sm:mt-2 sm:w-96 bg-white border border-mist-green/40 rounded-3xl shadow-2xl z-[100] overflow-hidden animate-in fade-in sm:slide-in-from-top-2 zoom-in-95 sm:zoom-in-100">
+      
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-100 bg-neutral-50/50">
+        <h3 className="font-bold text-neutral-900">Notifications</h3>
+        <button className="text-[10px] font-bold uppercase tracking-wider text-[#5B7B5B] hover:text-[#4A644A] transition-colors">
+          Mark all as read
+        </button>
+      </div>
+
+      {/* Scrollable Notification List */}
+      <div className="max-h-[60vh] sm:max-h-[350px] overflow-y-auto scrollbar-hide flex flex-col">
+        
+        {/* ... (Keep all your notification list items exactly the same here) ... */}
+        {/* Unread Notification 1 */}
+        <div className="flex items-start gap-4 p-4 border-b border-neutral-50 bg-[#F4F0F9]/50 hover:bg-neutral-50 transition-colors cursor-pointer group">
+          <div className="w-10 h-10 shrink-0 bg-[#F4F0F9] border border-[#7E57C2]/10 rounded-full flex items-center justify-center text-[#7E57C2] group-hover:scale-110 transition-transform">
+            <FileText className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <h4 className="text-sm font-bold text-neutral-900">AI Test Evaluated!</h4>
+            <p className="text-xs text-neutral-600 mt-1 leading-relaxed">Your Physics (Class 11) test results are ready. Click to see your growth tree.</p>
+            <span className="text-[10px] font-bold text-neutral-400 mt-2 block">Just now</span>
+          </div>
+          <div className="w-2 h-2 rounded-full bg-[#7E57C2] mt-1.5 shrink-0"></div>
+        </div>
+
+        {/* Unread Notification 2 */}
+        <div className="flex items-start gap-4 p-4 border-b border-neutral-50 bg-[#FFF9E6]/50 hover:bg-neutral-50 transition-colors cursor-pointer group">
+          <div className="w-10 h-10 shrink-0 bg-[#FFF9E6] border border-amber-200 rounded-full flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
+            <Trophy className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <h4 className="text-sm font-bold text-neutral-900">New Badge Unlocked 🏆</h4>
+            <p className="text-xs text-neutral-600 mt-1 leading-relaxed">You earned the 'Steady Learner' badge for your consistency today.</p>
+            <span className="text-[10px] font-bold text-neutral-400 mt-2 block">2 hours ago</span>
+          </div>
+          <div className="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0"></div>
+        </div>
+
+        {/* Read Notification 3 */}
+        <div className="flex items-start gap-4 p-4 hover:bg-neutral-50 transition-colors cursor-pointer opacity-70 group">
+          <div className="w-10 h-10 shrink-0 bg-[#F0F5F0] border border-[#5B7B5B]/20 rounded-full flex items-center justify-center text-[#5B7B5B] group-hover:scale-110 transition-transform">
+            <AlertCircle className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <h4 className="text-sm font-bold text-neutral-900">Revision Reminder</h4>
+            <p className="text-xs text-neutral-500 mt-1 leading-relaxed">Don't forget to spend 15 mins revising 'Laws of Motion' before your next test.</p>
+            <span className="text-[10px] font-bold text-neutral-400 mt-2 block">Yesterday</span>
+          </div>
+        </div>
+
+      </div>
+
+      {/* Footer View All */}
+      <div className="p-3 bg-neutral-50 border-t border-neutral-100 text-center">
+        <button 
+          onClick={() => setIsNotifOpen(false)}
+          className="text-xs font-bold text-neutral-500 hover:text-[#5B7B5B] transition-colors"
+        >
+          View all notifications
+        </button>
+      </div>
+
+    </div>
+  )}
+</div>
+          <div className="relative">
+  {/* Profile Button */}
+  <button 
+    onClick={() => setIsProfileOpen(!isProfileOpen)}
+    className="flex items-center gap-2 p-1.5 pr-3 bg-white rounded-full shadow-sm border border-mist-green/40 hover:bg-mist-green/10 transition-colors"
+  >
+    <div className="w-8 h-8 rounded-full bg-mist-green/50 flex items-center justify-center text-primary font-bold">
+      O
+    </div>
+    {/* Optional: Added a rotation animation to the chevron when open */}
+    <ChevronDown className={`w-4 h-4 text-neutral-600 transition-transform ${isProfileOpen ? 'rotate-180' : ''}`} />
+  </button>
+
+  {/* Dropdown Menu */}
+  {isProfileOpen && (
+    <div className="absolute right-0 mt-2 w-40 bg-white border border-mist-green/40 rounded-2xl shadow-lg z-50 py-2 animate-in fade-in slide-in-from-top-2">
+      <button 
+        onClick={() => {
+          // Add your navigation logic here, e.g., navigate('/profile')
+          setIsProfileOpen(false);
+        }}
+        className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors"
+      >
+        My Profile
+      </button>
+      
+      <div className="w-full h-px bg-neutral-100 my-1"></div>
+      
+      <button 
+        onClick={() => {
+          // Add your logout logic here
+          setIsProfileOpen(false);
+        }}
+        className="w-full text-left px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
+      >
+        Logout
+      </button>
+    </div>
+  )}
+</div>
           </div>
         </header>
 

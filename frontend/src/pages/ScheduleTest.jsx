@@ -177,7 +177,7 @@ Keep believing in yourself. We're with you!
       {/* 1. INJECT STYLES HERE */}
       <style>{printStyles}</style>
       {/* Decorative Hanging Plant */}
-      <img src="/src/assets/Caracters/HangingPlant.png" alt="Decoration" className="absolute top-0 right-10 w-24  pointer-events-none hidden lg:block" />
+      <img src="/src/assets/Caracters/HangingPlant.webp" alt="Decoration" className="absolute top-0 right-10 w-24  pointer-events-none hidden lg:block" />
 
       {/* --- HEADER --- */}
       <div className="p-6 md:px-10 md:pt-10 max-w-7xl mx-auto w-full shrink-0">
@@ -279,7 +279,7 @@ Keep believing in yourself. We're with you!
 
             {/* Right Side Mascot/Graphic */}
             <div className="hidden lg:flex lg:col-span-5 flex-col items-center justify-center relative">
-              <img src="/src/assets/Caracters/Schedulebanner.png" alt="Mascot with Calendar" className="w-72 h-auto drop-shadow-xl z-10 animate-float" />
+              <img src="/src/assets/Caracters/Schedulebanner.webp" alt="Mascot with Calendar" className="w-72 h-auto drop-shadow-xl z-10 animate-float" />
               <div className="bg-[#F6F8F6] p-6 rounded-3xl mt-6 text-center border border-[#5B7B5B]/20 shadow-sm w-full max-w-sm">
                 <p className="font-serif text-[#4A644A] font-medium leading-relaxed">
                   "A well-planned test today builds a stronger tomorrow."
@@ -570,7 +570,7 @@ Keep believing in yourself. We're with you!
                 <div className="bg-[#F9FBF9] w-full rounded-3xl p-8 border border-[#5B7B5B]/20 flex flex-col items-center text-center relative overflow-hidden">
                    <div className="absolute top-0 right-0 w-32 h-32 bg-white rounded-bl-[100px] opacity-40 mix-blend-overlay"></div>
                    
-                   <img src="/src/assets/Caracters/ScheduleFinish.png" alt="Success Mascot" className="w-40 h-40 object-contain drop-shadow-lg mb-6 animate-float" />
+                   <img src="/src/assets/Caracters/ScheduleFinish.webp" alt="Success Mascot" className="w-40 h-40 object-contain drop-shadow-lg mb-6 animate-float" />
                    
                    <h3 className="text-2xl font-serif text-[#4A644A] mb-2">You're all set!</h3>
                    <p className="text-sm text-neutral-600 font-medium">Your test will be scheduled as per your preferences. Stay consistent and keep growing.</p>
@@ -634,7 +634,7 @@ Keep believing in yourself. We're with you!
               <div className="p-2 bg-white rounded-lg border border-[#7C9A7B]/30">
               {/* <Sprout className="w-5 h-5 text-[#5B7B5B]" /> */}
                           <img 
-  src="/src/assets/Caracters/ColugoBadge.png" 
+  src="/src/assets/Caracters/ColugoBadge.webp" 
   alt="Motivational Plant" 
   className="w-16 h-16 object-contain mx-auto  group-hover:scale-110 transition-transform opacity-70" 
 />

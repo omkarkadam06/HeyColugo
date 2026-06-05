@@ -141,7 +141,7 @@ Keep believing in yourself. We're with you!
               {/* <Leaf className="w-6 h-6 text-[#5B7B5B]" /> */}
           <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-full flex items-center justify-center mb-2 shadow-sm border border-mist-green/50">
               <img 
-                src="/src/assets/Logos/HeyColugoLogo.png" 
+                src="/src/assets/Logos/HeyColugoLogo.webp" 
                 alt="HeyColugo Logo" 
                 className="w-full h-full object-contain rounded-full drop-shadow-sm"
               />
@@ -156,7 +156,7 @@ Keep believing in yourself. We're with you!
               <Clock className="w-4 h-4" />
               {formatTime(timeLeft)}
             </div>
-            <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-semibold mt-1">Time Left</span>
+            {/* <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-semibold mt-1">Time Left</span> */}
           </div>
 
           <div className="flex items-center gap-2">
@@ -179,7 +179,7 @@ Keep believing in yourself. We're with you!
             
             {/* --- TEST INFO CARD --- */}
             <div className="bg-white rounded-3xl p-6 border border-mist-green/40 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center relative overflow-hidden gap-6">
-              <img src="/src/assets/Caracters/Plantss.png" alt="Decorative leaf" className="absolute -right-4 -bottom-4 w-32 h-32 object-contain opacity-1 pointer-events-none" />
+              <img src="/src/assets/Caracters/Plantss.webp" alt="Decorative leaf" className="absolute -right-4 -bottom-4 w-32 h-32 object-contain opacity-1 pointer-events-none" />
               
               <div className="flex items-center gap-4 relative z-10">
                 <div className="w-14 h-14 bg-[#F4F0F9] rounded-2xl flex items-center justify-center text-[#7E57C2] border border-[#7E57C2]/10">
@@ -222,7 +222,7 @@ Keep believing in yourself. We're with you!
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-mist-green/30 pb-4 px-2 gap-4">
                   <div className="flex items-center gap-4">
                     <div className="w-16 h-16 shrink-0 relative">
-                      <img src="/src/assets/Caracters/TestPlant.png" alt="Mascot" className="w-full h-full object-contain animate-float" />
+                      <img src="/src/assets/Caracters/TestPlant.webp" alt="Mascot" className="w-full h-full object-contain animate-float" />
                     </div>
                     <div className="bg-[#F0F5F0] border border-[#5B7B5B]/20 px-4 py-3 rounded-2xl rounded-tl-none relative">
                       <h3 className="text-[#5B7B5B] font-semibold flex items-center gap-2 text-sm">
@@ -373,7 +373,7 @@ Keep believing in yourself. We're with you!
                 <div className="bg-[#F6F8F6] rounded-3xl p-6 border border-[#5B7B5B]/10 flex flex-col items-center text-center relative overflow-hidden shadow-inner">
                   <Sparkles className="absolute top-4 right-4 w-5 h-5 text-amber-400 opacity-60" />
                   <Sparkles className="absolute top-10 left-4 w-3 h-3 text-amber-400 opacity-40" />
-                  <img src="/src/assets/Caracters/TestPlant2.png" alt="Mascot" className="w-32 h-32 object-contain mb-4 drop-shadow-md animate-float" />
+                  <img src="/src/assets/Caracters/TestPlant2.webp" alt="Mascot" className="w-32 h-32 object-contain mb-4 drop-shadow-md animate-float" />
                   <h3 className="font-serif text-[#5B7B5B] font-bold text-lg mb-1">You're doing great!</h3>
                   <p className="text-xs text-neutral-600 font-medium">Stay calm and do your best. <span className="text-[#5B7B5B]">♡</span></p>
                 </div>
@@ -529,7 +529,7 @@ Keep believing in yourself. We're with you!
                   {/* --- END DYNAMIC ACTION AREA --- */}
 
                 </div>
-                <br></br>   <br></br>
+                <br></br>   <br></br>   <br></br>   <br></br>
           </div>
         </div>
 
@@ -560,7 +560,7 @@ Keep believing in yourself. We're with you!
                {/* <Leaf className="w-5 h-5 text-[#5B7B5B]" /> */}
   <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-full flex items-center justify-center mb-2 shadow-sm border border-mist-green/50">
               <img 
-                src="/src/assets/Logos/HeyColugoLogo.png" 
+                src="/src/assets/Logos/HeyColugoLogo.webp" 
                 alt="HeyColugo Logo" 
                 className="w-full h-full object-contain rounded-full drop-shadow-sm"
               />

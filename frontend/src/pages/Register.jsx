@@ -11,7 +11,7 @@ export default function Register() {
       {/* Replace 'bg-scenery.jpg' with your actual background landscape image */}
       <div 
         className="h-[45vh] w-full relative bg-cover bg-bottom"
-        style={{ backgroundImage: "url('/src/assets/Backgrounds/background1.png')" }} 
+        style={{ backgroundImage: "url('/src/assets/Backgrounds/background1.webp')" }} 
       >
         {/* Back Button */}
         <button className="absolute top-6 left-6 p-2 rounded-full hover:bg-white/20 transition-colors z-20">
@@ -23,7 +23,7 @@ export default function Register() {
           {/* Increased container size and added padding so the logo breathes */}
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-accent flex items-center justify-center bg-base-100/80 backdrop-blur-sm mb-2 p-2 shadow-lg transition-all duration-300">
             <img 
-              src="/src/assets/Logos/HeyColugoLogo.png" 
+              src="/src/assets/Logos/HeyColugoLogo.webp" 
               alt="HeyColugo Logo" 
               className="w-full h-full object-contain rounded-full drop-shadow-sm"
             />
@@ -33,10 +33,10 @@ export default function Register() {
         </div>
 
         {/* Animated Baby Seed Character */}
-        {/* Replace 'baby-seed.png' with your actual extracted character image */}
+        {/* Replace 'baby-seed.webp' with your actual extracted character image */}
     <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 md:bottom-10 md:left-10 z-10 animate-float">
           <img 
-            src="/src/assets/Caracters/ReadingSeed.png" 
+            src="/src/assets/Caracters/ReadingSeed.webp" 
             alt="HeyColugo Mascot" 
             className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-xl transition-all duration-300"
           />
@@ -104,6 +104,19 @@ export default function Register() {
 >
   Continue
 </button>
+
+ {/* --- ADD THIS NEW SECTION BELOW --- */}
+          <div className="mt-6 text-center text-sm text-neutral/80">
+            Already registered?{' '}
+            <button 
+              type="button"
+              onClick={() => navigate('/login')}
+              className="font-bold text-primary hover:text-soft-moss transition-colors underline-offset-4 hover:underline"
+            >
+              Login now
+            </button>
+          </div>
+          {/* -------------------------------- */}
         </form>
 
         {/* Social Login Divider */}

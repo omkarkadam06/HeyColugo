@@ -89,7 +89,7 @@ export default function ResultPage() {
           </div>
 
           <div className="absolute right-0 top-0 bottom-0 w-48 opacity-30 md:opacity-100 md:w-64 flex items-end justify-end pointer-events-none">
-             <img src="/src/assets/Caracters/ResultSeed1.png" alt="Mascot" className="w-32 h-32 object-contain mr-6 mb-0" />
+             <img src="/src/assets/Caracters/ResultSeed1.webp" alt="Mascot" className="w-32 h-32 object-contain mr-6 mb-0" />
           </div>
         </div>
 
@@ -102,7 +102,7 @@ export default function ResultPage() {
             {/* Before Tree */}
             <div className="flex flex-col items-center p-6 bg-[#F9FBF9] border border-mist-green/30 rounded-3xl w-full lg:w-72 relative">
                <p className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-4">Before this test</p>
-               <img src="/src/assets/PlantGrowth/NeedCares.png" alt="Level 3" className="w-32 h-32 object-contain mb-4" />
+               <img src="/src/assets/PlantGrowth/NeedCares.webp" alt="Level 3" className="w-32 h-32 object-contain mb-4" />
                <div className="flex items-center justify-between w-full mt-2">
                  <span className="text-sm font-bold text-[#5B7B5B]">Level 3</span>
                  <span className="text-xs font-semibold text-neutral-500">Young Sapling</span>
@@ -116,7 +116,7 @@ export default function ResultPage() {
             <div className="flex flex-col items-center p-6 bg-[#F0F5F0] border-2 border-[#5B7B5B]/20 rounded-3xl w-full lg:w-72 relative shadow-md shadow-[#5B7B5B]/5">
                <Sparkles className="absolute top-4 right-4 w-5 h-5 text-amber-500 animate-pulse" />
                <p className="text-xs font-bold text-[#5B7B5B] uppercase tracking-wider mb-4">After this test</p>
-               <img src="/src/assets/PlantGrowth/GrowingSteady.png" alt="Level 4" className="w-32 h-32 object-contain mb-4 scale-110 drop-shadow-md" />
+               <img src="/src/assets/PlantGrowth/GrowingSteady.webp" alt="Level 4" className="w-32 h-32 object-contain mb-4 scale-110 drop-shadow-md" />
                <div className="flex items-center justify-between w-full mt-2">
                  <span className="text-sm font-bold text-[#5B7B5B]">Level 4</span>
                  <span className="text-xs font-semibold text-[#5B7B5B]">Growing Steady</span>
@@ -176,7 +176,7 @@ export default function ResultPage() {
               <Sparkles className="absolute top-4 right-4 w-4 h-4 text-amber-400" />
               <h4 className="font-bold text-neutral-900 mb-2 flex items-center gap-2"><Lightbulb className="w-4 h-4 text-amber-500"/> What this score means</h4>
               <p className="text-xs text-neutral-600 font-medium leading-relaxed mb-4">You're understanding the concepts well. With a little more practice, you can reach the next level!</p>
-              <img src="/src/assets/Caracters/ResultSeed2.png" alt="Happy Mascot" className="w-32 h-32 object-contain mt-auto" />
+              <img src="/src/assets/Caracters/ResultSeed2.webp" alt="Happy Mascot" className="w-32 h-32 object-contain mt-auto" />
             </div>
 
             {/* Quick Stats Grid */}
@@ -310,7 +310,7 @@ export default function ResultPage() {
                 <li className="flex items-start gap-2 text-xs font-semibold text-neutral-700"><CheckCircle2 className="w-4 h-4 text-[#5B7B5B] shrink-0"/> Improved accuracy in 2 topics</li>
                 <li className="flex items-start gap-2 text-xs font-semibold text-neutral-700"><CheckCircle2 className="w-4 h-4 text-[#5B7B5B] shrink-0"/> Staying consistent — keep it up!</li>
               </ul>
-              <img src="/src/assets/Caracters/ResultSeed3.png" alt="Mascot" className="absolute bottom-2 right-2 w-28 h-28 object-contain opacity-80 mix-blend-multiply" />
+              <img src="/src/assets/Caracters/ResultSeed3.webp" alt="Mascot" className="absolute bottom-2 right-2 w-28 h-28 object-contain opacity-80 mix-blend-multiply" />
             </div>
           </div>
         </div>
@@ -326,7 +326,7 @@ export default function ResultPage() {
               <li className="flex items-start gap-3"><div className="bg-green-100 p-1 rounded-full text-green-600 shrink-0"><CheckCircle2 className="w-4 h-4"/></div><p className="text-sm font-medium text-neutral-700">Strong accuracy in numerical questions.</p></li>
               <li className="flex items-start gap-3"><div className="bg-green-100 p-1 rounded-full text-green-600 shrink-0"><CheckCircle2 className="w-4 h-4"/></div><p className="text-sm font-medium text-neutral-700">Time management is improving!</p></li>
             </ul>
-            <img src="/src/assets/Caracters/ResultSeed4.png" alt="Strong Mascot" className="w-28 h-28 object-contain self-center mt-6" />
+            <img src="/src/assets/Caracters/ResultSeed4.webp" alt="Strong Mascot" className="w-28 h-28 object-contain self-center mt-6" />
           </div>
 
           {/* Areas to Care For */}
@@ -337,7 +337,7 @@ export default function ResultPage() {
               <li className="flex items-start gap-3"><div className="bg-orange-100 p-1 rounded-full text-orange-500 shrink-0"><MinusCircle className="w-4 h-4"/></div><p className="text-sm font-medium text-neutral-700">Improve accuracy in high difficulty questions.</p></li>
               <li className="flex items-start gap-3"><div className="bg-orange-100 p-1 rounded-full text-orange-500 shrink-0"><MinusCircle className="w-4 h-4"/></div><p className="text-sm font-medium text-neutral-700">Allocate more time to complex questions.</p></li>
             </ul>
-            <img src="/src/assets/Caracters/ResultSeed5.png" alt="Study Mascot" className="w-28 h-28 object-contain self-center mt-6" />
+            <img src="/src/assets/Caracters/ResultSeed5.webp" alt="Study Mascot" className="w-28 h-28 object-contain self-center mt-6" />
           </div>
 
           {/* Guidance */}
@@ -432,7 +432,7 @@ export default function ResultPage() {
         {/* --- BOTTOM BANNER --- */}
         <div className={`w-full bg-[#F0F5F0] border border-[#5B7B5B]/20 rounded-3xl p-6 md:p-8 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left relative overflow-hidden transition-all duration-700 delay-1000 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           <div className="w-20 h-20 shrink-0 z-10">
-            <img src="/src/assets/Caracters/ColugoBadge.png" alt="Mascot" className="w-full h-full object-contain animate-float" />
+            <img src="/src/assets/Caracters/ColugoBadge.webp" alt="Mascot" className="w-full h-full object-contain animate-float" />
           </div>
           <div className="z-10">
             <h3 className="font-serif text-[#5B7B5B] font-bold text-xl md:text-2xl mb-1 flex items-center justify-center sm:justify-start gap-2">
@@ -442,7 +442,7 @@ export default function ResultPage() {
           </div>
           {/* <Leaf className="absolute -right-10 -bottom-10 w-48 h-48 text-[#5B7B5B] opacity-5 pointer-events-none scale-x-[-1] rotate-12" /> */}
           <img 
-  src="/src/assets/Caracters/Plantss.png" 
+  src="/src/assets/Caracters/Plantss.webp" 
   alt="Decorative leaf" 
   className="absolute -right-10 -bottom-10 w-48 h-48 opacity-1 pointer-events-none scale-x-[-1] rotate-12 object-contain" 
 />
