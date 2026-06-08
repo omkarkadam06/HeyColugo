@@ -4,7 +4,7 @@ import {
   LayoutDashboard, FileText, Map, Sprout, Lightbulb, Heart, 
   Trophy, User, Settings, Menu, X, Bell, Calendar, ChevronDown, 
   Smile, Frown, Meh, BarChart2, MoreVertical, ArrowUpRight,
-  TrendingUp, CalendarCheck, Target, Cloud, BookOpen, Wind, Sparkles, Leaf
+  TrendingUp, CalendarCheck, Target, Cloud, BookOpen, Wind, Sparkles, Leaf, Brain, Star, Telescope, Compass, Rocket, Award, ArrowRight 
 } from 'lucide-react';
 
 
@@ -17,6 +17,21 @@ export default function Dashboard() {
     const navigate = useNavigate();
   const location = useLocation(); // Gets the current URL
   
+
+
+  // --- DYNAMIC TREE DATA FROM ONBOARDING ---
+  const [activeSeedId] = useState(() => localStorage.getItem('userTreeType') || 'mango');
+  const [customTreeName] = useState(() => localStorage.getItem('userTreeName') || 'My Wisdom Tree');
+
+  const treeTypes = {
+    mango: { species: "Mango Tree", emoji: "🥭", personality: "Steady & Reliable", message: "Great things take time.", themeColor: "text-amber-500", borderColor: "border-amber-500/20", imagePath: "/src/assets/TreeType/MangoTree.webp" },
+    cherry: { species: "Cherry Blossom Tree", emoji: "🌸", personality: "Creative & Curious", message: "Growth can be beautiful too.", themeColor: "text-pink-500", borderColor: "border-pink-500/20", imagePath: "/src/assets/TreeType/CherryBlossom.webp" },
+    apple: { species: "Apple Tree", emoji: "🍎", personality: "Explorer & Achiever", message: "Every effort bears fruit.", themeColor: "text-red-500", borderColor: "border-red-500/20", imagePath: "/src/assets/TreeType/AppleTree.webp" },
+    orange: { species: "Orange Tree", emoji: "🍊", personality: "Energetic & Optimistic", message: "Keep growing, keep shining.", themeColor: "text-orange-500", borderColor: "border-orange-500/20", imagePath: "/src/assets/TreeType/OrangeTree.webp" },
+    gulmohar: { species: "Gulmohar Tree", emoji: "🌺", personality: "Bold & Confident", message: "Stand out by growing.", themeColor: "text-red-600", borderColor: "border-red-600/20", imagePath: "/src/assets/TreeType/GulmoharTree.webp" }
+  };
+
+  const currentTree = treeTypes[activeSeedId] || treeTypes.mango;
   // ... your existing state ...
 
   return (
@@ -171,65 +186,177 @@ export default function Dashboard() {
               </div>
             </div>
 
+            {/* --- NEW: Achievements & Explore Section --- */}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-8 mt-8">
+              
+              {/* Achievements Card (Left) */}
+              <div className="xl:col-span-4 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] flex flex-col hover:shadow-md transition-shadow">
+                <div className="flex items-center justify-between mb-8">
+                  <h3 className="text-lg font-serif text-neutral-900">Achievements</h3>
+                  <button className="text-xs font-bold text-[#7C9A7B] hover:text-[#5B7B5B] transition-colors">View All</button>
+                </div>
+                
+                <div className="flex items-center justify-between gap-2 flex-1">
+                  
+                  {/* Badge 1 */}
+                  <div className="flex flex-col items-center text-center group cursor-pointer">
+                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-[40%] bg-gradient-to-br from-[#E8F5E9] to-[#C8E6C9] border-[5px] border-white shadow-[0_4px_10px_rgba(0,0,0,0.05)] flex items-center justify-center mb-3 group-hover:-translate-y-1 transition-transform">
+                      <Leaf className="w-7 h-7 md:w-8 md:h-8 text-green-700" />
+                    </div>
+                    <p className="font-semibold text-neutral-800 text-xs md:text-sm">Consistent<br/>Learner</p>
+                  </div>
+                  
+                  {/* Badge 2 */}
+                  <div className="flex flex-col items-center text-center group cursor-pointer">
+                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-[40%] bg-gradient-to-br from-[#F3E8FF] to-[#E9D5FF] border-[5px] border-white shadow-[0_4px_10px_rgba(0,0,0,0.05)] flex items-center justify-center mb-3 group-hover:-translate-y-1 transition-transform">
+                      <Brain className="w-7 h-7 md:w-8 md:h-8 text-purple-600" />
+                    </div>
+                    <p className="font-semibold text-neutral-800 text-xs md:text-sm">Problem<br/>Solver</p>
+                  </div>
+                  
+                  {/* Badge 3 */}
+                  <div className="flex flex-col items-center text-center group cursor-pointer">
+                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-[40%] bg-gradient-to-br from-[#FEF3C7] to-[#FDE68A] border-[5px] border-white shadow-[0_4px_10px_rgba(0,0,0,0.05)] flex items-center justify-center mb-3 group-hover:-translate-y-1 transition-transform">
+                      <Star className="w-7 h-7 md:w-8 md:h-8 text-amber-500 fill-amber-500" />
+                    </div>
+                    <p className="font-semibold text-neutral-800 text-xs md:text-sm">Curious<br/>Explorer</p>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* Explore & Excel Card (Right) */}
+              <div className="xl:col-span-8 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] flex flex-col hover:shadow-md transition-shadow">
+                <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-6">
+                  <h3 className="text-lg font-serif text-neutral-900">Explore & Excel</h3>
+                  <p className="text-sm text-neutral/60 font-medium">Shine brighter. Go deeper. Become your best.</p>
+                </div>
+                
+                {/* 5 Vertical Columns */}
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                  
+                  {/* Item 1 */}
+                  <div className="bg-gradient-to-b from-[#F9F5FF] to-[#FAF5FF] border border-purple-100 rounded-2xl p-4 flex flex-col items-center text-center group cursor-pointer hover:-translate-y-1 transition-transform shadow-sm hover:shadow">
+                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-purple-500 mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                      <Lightbulb className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-xs font-bold text-neutral-900 mb-2">Curiosity<br/>Labs</h4>
+                    <p className="text-[9px] text-neutral-500 leading-relaxed mb-4 flex-1">Explore intriguing questions and real world connections.</p>
+                    <button className="w-full bg-purple-100 text-purple-700 py-1.5 rounded-lg text-[10px] font-bold hover:bg-purple-200 transition-colors">Explore</button>
+                  </div>
+
+                  {/* Item 2 */}
+                  <div className="bg-gradient-to-b from-[#FFFBEB] to-[#FEF3C7] border border-amber-100 rounded-2xl p-4 flex flex-col items-center text-center group cursor-pointer hover:-translate-y-1 transition-transform shadow-sm hover:shadow">
+                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-amber-500 mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                      <Trophy className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-xs font-bold text-neutral-900 mb-2">Mastery<br/>Challenges</h4>
+                    <p className="text-[9px] text-neutral-500 leading-relaxed mb-4 flex-1">Challenge yourself with advanced problems.</p>
+                    <button className="w-full bg-amber-100 text-amber-700 py-1.5 rounded-lg text-[10px] font-bold hover:bg-amber-200 transition-colors">Start Challenge</button>
+                  </div>
+
+                  {/* Item 3 */}
+                  <div className="bg-gradient-to-b from-[#F0FDF4] to-[#ECFDF5] border border-green-100 rounded-2xl p-4 flex flex-col items-center text-center group cursor-pointer hover:-translate-y-1 transition-transform shadow-sm hover:shadow">
+                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-green-600 mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                      <Telescope className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-xs font-bold text-neutral-900 mb-2">Explore<br/>Beyond</h4>
+                    <p className="text-[9px] text-neutral-500 leading-relaxed mb-4 flex-1">Go beyond the syllabus and discover amazing topics.</p>
+                    <button className="w-full bg-green-100 text-green-700 py-1.5 rounded-lg text-[10px] font-bold hover:bg-green-200 transition-colors">Discover</button>
+                  </div>
+
+                  {/* Item 4 */}
+                  <div className="bg-gradient-to-b from-[#EFF6FF] to-[#EFF6FF] border border-blue-100 rounded-2xl p-4 flex flex-col items-center text-center group cursor-pointer hover:-translate-y-1 transition-transform shadow-sm hover:shadow">
+                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-blue-500 mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                      <Compass className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-xs font-bold text-neutral-900 mb-2">Deep Dive<br/>Mode</h4>
+                    <p className="text-[9px] text-neutral-500 leading-relaxed mb-4 flex-1">Understand concepts deeply and master them with clarity.</p>
+                    <button className="w-full bg-blue-100 text-blue-700 py-1.5 rounded-lg text-[10px] font-bold hover:bg-blue-200 transition-colors">Dive Deep</button>
+                  </div>
+
+                  {/* Item 5 */}
+                  <div className="relative bg-gradient-to-b from-[#FFF5F1] to-[#FFF5F1] border border-orange-100 rounded-2xl p-4 flex flex-col items-center text-center group cursor-pointer hover:-translate-y-1 transition-transform shadow-sm hover:shadow md:col-span-1 col-span-2">
+                    <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm">New</span>
+                    <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-orange-500 mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                      <Rocket className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-xs font-bold text-neutral-900 mb-2">Innovation<br/>Projects</h4>
+                    <p className="text-[9px] text-neutral-500 leading-relaxed mb-4 flex-1">Work on exciting projects and build your portfolio.</p>
+                    <button className="w-full bg-orange-100 text-orange-700 py-1.5 rounded-lg text-[10px] font-bold hover:bg-orange-200 transition-colors">Create</button>
+                  </div>
+                </div>
+
+                {/* Bottom Banner */}
+                <div className="bg-[#FDFBF7] border border-mist-green/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 relative overflow-hidden">
+                  <div className="flex items-center gap-4 relative z-10">
+                    <div className="w-12 h-12 bg-amber-50 rounded-full flex items-center justify-center shrink-0">
+                      <Award className="w-7 h-7 text-amber-500" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-neutral-900 text-sm">You're in the Excellence Path!</h4>
+                      <p className="text-xs text-neutral-600 mt-0.5">Level up your skills, earn badges and unlock new possibilities.</p>
+                    </div>
+                  </div>
+                  <button className="w-full sm:w-auto bg-white border border-mist-green/40 hover:bg-mist-green/10 text-neutral-800 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2 relative z-10">
+                    View My Journey <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <Leaf className="absolute -right-4 -bottom-4 w-16 h-16 text-[#7C9A7B] opacity-10 pointer-events-none" />
+                </div>
+              </div>
+
+            </div>
+            {/* --- END NEW SECTION --- */}
+
             {/* Middle Row: Growth Tree & Rhythm */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               
-              {/* Growth Tree */}
-              <div className="bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] relative overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                <h3 className="text-lg font-serif text-neutral-900 mb-1 flex items-center gap-2">Your Growth Tree <Leaf className="w-4 h-4 text-success" /></h3>
-                <p className="text-sm text-neutral/60 mb-6">Every test helps your tree grow.</p>
-                
-                <div className="flex-1 flex flex-col sm:flex-row relative z-10 pb-10">
-                  
-                  {/* Legend */}
-                  <div className="flex flex-col gap-4 sm:w-1/3 mb-6 sm:mb-0 justify-center">
-                    <div className="flex items-start gap-3">
-                      <Leaf className="w-5 h-5 text-[#5B7B5B] mt-0.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-neutral-800 text-sm">Strong</p>
-                        <p className="text-[11px] text-neutral/60">Well understood</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Leaf className="w-5 h-5 text-[#9CB99C] mt-0.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-neutral-800 text-sm">Growing</p>
-                        <p className="text-[11px] text-neutral/60">Making progress</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Leaf className="w-5 h-5 text-amber-500 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-neutral-800 text-sm">Needs Care</p>
-                        <p className="text-[11px] text-neutral/60">Needs more attention</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <Leaf className="w-5 h-5 text-red-400 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-neutral-800 text-sm">Revision Needed</p>
-                        <p className="text-[11px] text-neutral/60">Not revised recently</p>
-                      </div>
-                    </div>
-                  </div>
+         
+        {/* --- DYNAMIC GROWTH TREE SECTION --- */}
+<div className="bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] relative overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+  
+  {/* Header with Custom Name & Dynamic Badge */}
+  <div className="flex flex-col sm:flex-row sm:items-start justify-between mb-8 gap-4 relative z-10">
+    <div>
+      <div className="flex items-center gap-3 mb-1">
+        <h3 className="text-xl md:text-2xl font-serif text-neutral-900 font-bold capitalize">{customTreeName}</h3>
+        <span className={`bg-neutral-50 ${currentTree.themeColor} text-[10px] font-bold px-2.5 py-1 rounded-lg border ${currentTree.borderColor} shadow-sm flex items-center gap-1`}>
+          {currentTree.species} {currentTree.emoji}
+        </span>
+      </div>
+      <p className="text-sm font-medium text-neutral-600 italic">"{currentTree.message}"</p>
+    </div>
+  </div>
 
-                  {/* Tree Visualization */}
-                  <div className="flex-1 flex items-end justify-center relative min-h-[200px]">
-                     {/* Decorative glowing dots in tree */}
-                     <div className="absolute top-10 left-1/3 w-2 h-2 bg-yellow-200 rounded-full shadow-[0_0_10px_4px_rgba(253,224,71,0.6)] animate-pulse"></div>
-                     <div className="absolute top-20 right-1/3 w-2 h-2 bg-yellow-200 rounded-full shadow-[0_0_10px_4px_rgba(253,224,71,0.6)] animate-pulse delay-150"></div>
-                     
-                     <img src="/src/assets/Caracters/FullTree.webp" alt="Growth Tree" className="w-48 h-48 md:w-56 md:h-56 object-contain animate-float drop-shadow-xl z-10" />
-                     <div className="absolute bottom-4 w-48 h-8 bg-[#5B7B5B]/10 rounded-[100%] blur-xl"></div>
-                  </div>
-                </div>
-                
-                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-full flex justify-center z-20">
-                  <button className="bg-white border border-mist-green/50 text-neutral-800 px-6 py-2.5 rounded-full text-sm font-medium hover:bg-mist-green/10 transition-colors shadow-sm whitespace-nowrap flex items-center gap-2">
-                    Explore Your Tree <Leaf className="w-4 h-4 text-[#7C9A7B]" />
-                  </button>
-                </div>
-              </div>
+  <div className="flex-1 flex flex-col-reverse lg:flex-row relative z-10 gap-8 items-center">
+    
+    {/* Tree Stats */}
+    <div className="w-full lg:w-1/3 space-y-4">
+      <div className="bg-neutral-50 p-4 rounded-2xl border border-neutral-100">
+        <p className="text-[10px] font-bold text-neutral-400 uppercase">Personality</p>
+        <p className="text-sm font-bold text-neutral-800">{currentTree.personality}</p>
+      </div>
+      <div className="bg-neutral-50 p-4 rounded-2xl border border-neutral-100">
+        <p className="text-[10px] font-bold text-neutral-400 uppercase">Evolution Status</p>
+        <p className="text-sm font-bold text-neutral-800">Level 4: {currentTree.emoji} Stage</p>
+      </div>
+    </div>
+
+    {/* Visualization */}
+    <div className="flex-1 flex items-end justify-center relative min-h-[200px]">
+       <img 
+          src={currentTree.imagePath} 
+          alt={currentTree.species} 
+          className="h-48 md:h-56 object-contain animate-float drop-shadow-2xl z-10 hover:scale-105 transition-transform" 
+       />
+       <div className="absolute bottom-2 w-40 h-8 bg-black/10 rounded-[100%] blur-xl"></div>
+    </div>
+  </div>
+
+  <button className="mt-6 w-full bg-white border-2 border-mist-green/30 text-neutral-800 py-3 rounded-2xl text-sm font-bold hover:bg-mist-green/10 transition-colors flex items-center justify-center gap-2">
+    View Growth Timeline <ArrowRight className="w-4 h-4" />
+  </button>
+</div>
 
               {/* Learning Rhythm */}
               <div className="bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] flex flex-col justify-between hover:shadow-md transition-shadow">
@@ -274,7 +401,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Insight Box */}
+              
                 <div className="bg-[#F6F8F6] p-4 rounded-2xl flex items-center justify-between border border-[#7C9A7B]/20">
                   <p className="text-xs font-medium text-neutral-700 leading-relaxed pr-4">
                     You show the best performance in focused, short study sessions.

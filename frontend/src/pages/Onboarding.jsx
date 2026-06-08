@@ -160,13 +160,21 @@ const QUESTIONS = [
     plantImage: '/src/assets/PlantGrowth/plant10.webp'
   }
 ];
-
+// --- SEED OPTIONS ---
+const SEED_OPTIONS = [
+  { id: 'mango', name: 'Mango Tree', icon: '🥭', personality: 'Steady & Reliable', message: 'Great things take time.' },
+  { id: 'cherry', name: 'Cherry Blossom', icon: '🌸', personality: 'Creative & Curious', message: 'Growth can be beautiful too.' },
+  { id: 'apple', name: 'Apple Tree', icon: '🍎', personality: 'Explorer & Achiever', message: 'Every effort bears fruit.' },
+  { id: 'orange', name: 'Orange Tree', icon: '🍊', personality: 'Energetic & Optimistic', message: 'Keep growing, keep shining.' },
+  { id: 'gulmohar', name: 'Gulmohar Tree', icon: '🌺', personality: 'Bold & Confident', message: 'Stand out by growing.' },
+];
 export default function Onboarding() {
   const navigate = useNavigate();
   // step 0 is the welcome screen, 1-10 are questions, 11 is the final success screen
   const [step, setStep] = useState(0); 
   const [answers, setAnswers] = useState({});
-
+const [selectedSeed, setSelectedSeed] = useState(null); // Added state for the seed!
+const [treeName, setTreeName] = useState(""); // Add this line!
   const currentQuestion = QUESTIONS[step - 1];
 
   // --- HANDLERS ---
@@ -199,16 +207,71 @@ const handleNext = () => {
   };
 
 const handleFinish = () => {
-    // Here you would typically POST the 'answers' object to your database
-    console.log("Final User Data saved to database:", answers);
-    
-    // Send them to the dashboard!
-    navigate('/dashboard'); 
-  };
+  // Save the user's selected tree ID and the name they typed to localStorage
+  if (selectedSeed) {
+    localStorage.setItem('userTreeType', selectedSeed);
+  }
+  if (treeName) {
+    localStorage.setItem('userTreeName', treeName);
+  }
+  
+  console.log("Final User Data saved:", { ...answers, treeType: selectedSeed, treeName });
+  
+  // Navigate to Dashboard
+  navigate('/dashboard'); 
+};
 
   // --- VIEW RENDERERS ---
 
   // 1. Welcome Intro View
+  // if (step === 0) {
+  //   return (
+  //     <div className="min-h-screen relative flex flex-col items-center justify-center p-6 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
+  //       <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-md">
+          
+  //         <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-accent flex items-center justify-center bg-base-100/80 backdrop-blur-sm p-2 shadow-lg mb-6">
+  //           <img 
+  //             src="/src/assets/Logos/HeyColugoLogo.webp" 
+  //             alt="HeyColugo Logo" 
+  //             className="w-full h-full object-contain drop-shadow-sm rounded-full"
+  //           />
+  //         </div>
+
+  //         <h1 className="text-3xl font-serif text-primary mb-2">Welcome to HeyColugo</h1>
+  //         <p className="text-neutral-800 font-medium mb-10">Let's grow your learning journey.</p>
+          
+  //         <div className="relative w-64 h-64 mb-0">
+  //            <img 
+  //               src="/src/assets/Caracters/BowingSeed.webp" 
+  //               alt="Welcome Mascot" 
+  //               className="w-full h-full object-contain animate-float drop-shadow-xl"
+  //             />
+  //         </div>
+
+  //         <div className="relative bg-base-200 p-5 rounded-3xl shadow-sm border border-mist-green mb-10 w-full max-w-sm text-center">
+  //           <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 bg-base-200 border-l border-t border-mist-green transform rotate-45 rounded-tl-sm z-0"></div>
+  //           <p className="text-sm text-neutral font-medium relative z-10">
+  //             This is your seed of growth. Together, we'll help it become a strong tree. 🌱
+  //           </p>
+  //         </div>
+ 
+  //         <button 
+  //           onClick={() => setStep(1)}
+  //           className="w-full sm:w-auto bg-primary text-pale-cream px-10 py-4 rounded-full font-medium hover:bg-soft-moss transition-all duration-300 shadow-md flex items-center justify-center gap-2 group"
+  //         >
+  //           Let's Begin <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+  //         </button>
+  //       </div>
+  //     </div>
+  //   );
+  // }
+
+
+
+
+
+
+// 1. Welcome Intro View (MODIFIED)
   if (step === 0) {
     return (
       <div className="min-h-screen relative flex flex-col items-center justify-center p-6 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
@@ -223,33 +286,125 @@ const handleFinish = () => {
           </div>
 
           <h1 className="text-3xl font-serif text-primary mb-2">Welcome to HeyColugo</h1>
-          <p className="text-neutral-800 font-medium mb-10">Let's grow your learning journey.</p>
+          <p className="text-neutral-800 font-medium mb-6">Let's grow your learning journey.</p>
           
-          <div className="relative w-64 h-64 mb-0">
-             <img 
-                src="/src/assets/Caracters/BowingSeed.webp" 
-                alt="Welcome Mascot" 
-                className="w-full h-full object-contain animate-float drop-shadow-xl"
-              />
+          {/* Shrunk the mascot slightly so the seed options fit perfectly on screen */}
+{/* Mascot & Chat Bubble Wrapper */}
+          <div className="relative flex items-center justify-center gap-2 sm:gap-4 mb-8 w-full max-w-sm mx-auto">
+            
+            {/* Welcome Mascot */}
+            <div className="relative w-32 h-32 sm:w-40 sm:h-40 shrink-0 z-10">
+               <img 
+                  src="/src/assets/Caracters/BowingSeed.webp" 
+                  alt="Welcome Mascot" 
+                  className="w-full h-full object-contain animate-float drop-shadow-xl"
+                />
+            </div>
+
+            {/* Attractive Chat Bubble Beside Mascot */}
+            <div className="chat chat-start -ml-4 sm:-ml-6 max-w-[180px] sm:max-w-[220px] relative z-20">
+              <div className="chat-bubble bg-base-100/95 backdrop-blur-sm text-neutral text-xs sm:text-sm font-medium shadow-lg shadow-mist-green/10 border border-mist-green/40 px-4 py-3 leading-relaxed ">
+                This is your seed of growth. Together, we'll help it become a strong tree. 
+                <span className="inline-block animate-pulse ml-1 text-base">🌱</span>
+              </div>
+            </div>
+
           </div>
 
-          <div className="relative bg-base-200 p-5 rounded-3xl shadow-sm border border-mist-green mb-10 w-full max-w-sm text-center">
-            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 bg-base-200 border-l border-t border-mist-green transform rotate-45 rounded-tl-sm z-0"></div>
-            <p className="text-sm text-neutral font-medium relative z-10">
-              This is your seed of growth. Together, we'll help it become a strong tree. 🌱
-            </p>
+          {/* --- NEW SEED SELECTION UI --- */}
+       {/* --- NEW SEED SELECTION UI --- */}
+          <div className="relative w-full mb-6">
+
+            {/* Container for the choices */}
+            <div className="relative bgggg-gradient-to-b from-base-200/90 to-base-100/90 backdrop-blur-sm p-4 sm:p-6 rounded-3xl shadow-lg border border-mist-green/60 text-center overflow-hidden flex flex-col items-center gap-4">
+              
+              {/* Decorative background blurs */}
+              <div className="absolute -right-8 -top-8 w-32 h-32 bg-green-400/10 rounded-full blur-2xl z-0 pointer-events-none"></div>
+              <div className="absolute -left-8 -bottom-8 w-32 h-32 bg-emerald-400/10 rounded-full blur-2xl z-0 pointer-events-none"></div>
+
+              <div className="relative z-10 w-full">
+                <h2 className="text-lg sm:text-xl font-bold text-neutral mb-1">Select Your Seed</h2>
+                <p className="text-[11px] sm:text-xs text-neutral/70">Pick a tree that matches your personality.</p>
+              </div>
+
+              {/* Flex Layout for 5 options (centers the odd one nicely) */}
+              <div className="relative z-10 flex flex-wrap justify-center gap-2 sm:gap-3 w-full">
+                {SEED_OPTIONS.map((seed) => {
+                  const isSelected = selectedSeed === seed.id;
+                  return (
+                    <button
+                      key={seed.id}
+                      onClick={() => setSelectedSeed(seed.id)}
+                      className={`flex flex-col items-center justify-center p-2 sm:p-3 w-[30%] sm:w-[28%] min-w-[90px] rounded-2xl border-2 transition-all duration-300 group ${
+                        isSelected 
+                          ? 'border-primary bg-white shadow-sm scale-105' 
+                          : 'border-mist-green/30 bg-base-100/60 hover:border-mist-green/80 hover:bg-base-200'
+                      }`}
+                    >
+                      <span className={`text-3xl mb-1 transition-transform duration-300 ${isSelected ? 'scale-110' : 'group-hover:scale-110 group-hover:-rotate-6'}`}>
+                        {seed.icon}
+                      </span>
+                      <span className="text-[11px] sm:text-xs font-bold text-neutral leading-tight mb-0.5">
+                        {seed.name}
+                      </span>
+                      <span className="text-[9px] text-neutral/60 leading-tight">
+                        {seed.personality}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Name Your Tree Reveal */}
+              {selectedSeed && (
+                <div className="relative z-10 w-full mt-2 animate-slide-up bg-base-100/80 p-4 rounded-2xl border border-mist-green/50 shadow-inner">
+                  <p className="text-[11px] sm:text-xs font-medium text-primary italic mb-3">
+                    "{SEED_OPTIONS.find(s => s.id === selectedSeed)?.message}"
+                  </p>
+                  
+                  <div className="flex flex-col items-start w-full gap-1">
+                    <label className="text-[11px] sm:text-xs font-bold text-neutral pl-1">
+                      Give your tree a name:
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={20}
+                      value={treeName}
+                      onChange={(e) => setTreeName(e.target.value)}
+                      placeholder="e.g. Buddy, Growy, The Big Oak..."
+                      className="w-full px-4 py-2.5 rounded-xl border-2 border-mist-green focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none bg-base-100 text-sm font-medium transition-all text-neutral"
+                    />
+                  </div>
+                </div>
+              )}
+
+            </div>
           </div>
+          {/* --- END OF SEED SELECTION UI --- */}
+          {/* --- END OF SEED SELECTION UI --- */}
  
+          {/* Button is now dynamically disabled until a seed is selected */}
+       {/* Button is dynamically disabled until a seed is selected AND a name is given */}
           <button 
+            disabled={!selectedSeed || treeName.trim().length === 0}
             onClick={() => setStep(1)}
-            className="w-full sm:w-auto bg-primary text-pale-cream px-10 py-4 rounded-full font-medium hover:bg-soft-moss transition-all duration-300 shadow-md flex items-center justify-center gap-2 group"
+            className={`w-full sm:w-auto px-10 py-3.5 sm:py-4 rounded-full font-medium transition-all duration-300 shadow-md flex items-center justify-center gap-2 group ${
+              selectedSeed && treeName.trim().length > 0
+                ? 'bg-primary text-pale-cream hover:bg-soft-moss cursor-pointer hover:-translate-y-0.5 active:translate-y-0' 
+                : 'bg-neutral/20 text-neutral/50 cursor-not-allowed'
+            }`}
           >
-            Let's Begin <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            {selectedSeed && treeName.trim().length > 0 ? "Let's Begin" : "Select seed & enter a name"} 
+            <ChevronRight className={`w-5 h-5 ${selectedSeed && treeName.trim().length > 0 ? 'group-hover:translate-x-1 transition-transform' : ''}`} />
           </button>
         </div>
       </div>
     );
   }
+
+
+
+
 
 // 2. Sneak Peek / How it Works View (The new transitional screen)
   if (step === 11) {
@@ -357,12 +512,13 @@ const handleFinish = () => {
           </ul>
         </div>
 
-        <button 
-          onClick={handleFinish}
-          className="w-full max-w-md bg-primary text-pale-cream py-4 rounded-2xl font-medium hover:bg-soft-moss transition-all shadow-md flex items-center justify-center gap-2 group"
-        >
-          Enter My Space <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-        </button>
+       <button 
+  // Ensure this points to the new handleFinish function
+  onClick={handleFinish} 
+  className="w-full max-w-md bg-primary text-pale-cream py-4 rounded-2xl font-medium hover:bg-soft-moss transition-all shadow-md flex items-center justify-center gap-2 group"
+>
+  Enter My Space <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+</button>
       </div>
     );
   }
