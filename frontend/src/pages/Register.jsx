@@ -1,26 +1,80 @@
-import React from 'react';
-import { ChevronLeft, User, Mail, Gift, ArrowRight, Leaf } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { ChevronLeft, User, Mail, Gift, ArrowRight, Leaf, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+
 export default function Register() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+
+  // 1. Local state tracking for input fields
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    password: '', 
+    referenceCode: ''
+  });
+
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  // 2. Handle input text updates dynamically
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  // 3. Submit data to Node.js backend
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      // Hits your registration endpoint to create the unverified account and trigger the email OTP
+      const response = await fetch('http://localhost:5000/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Something went wrong');
+      }
+
+      // Success: Route to OTP verification page and pass the email down as route state
+      navigate('/verify-otp', { state: { email: formData.email } });
+      
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-base-100 relative overflow-hidden flex flex-col font-sans">
       
       {/* --- TOP SECTION: Scenery & Character --- */}
-      {/* Replace 'bg-scenery.jpg' with your actual background landscape image */}
       <div 
         className="h-[45vh] w-full relative bg-cover bg-bottom"
         style={{ backgroundImage: "url('/src/assets/Backgrounds/background1.webp')" }} 
       >
         {/* Back Button */}
-        <button className="absolute top-6 left-6 p-2 rounded-full hover:bg-white/20 transition-colors z-20">
+        <button 
+          type="button"
+          onClick={() => navigate(-1)}
+          className="absolute top-6 left-6 p-2 rounded-full hover:bg-white/20 transition-colors z-20"
+        >
           <ChevronLeft className="w-6 h-6 text-neutral" />
         </button>
 
-{/* Logo Area */}
+        {/* Logo Area */}
         <div className="absolute top-8 w-full flex flex-col items-center justify-center z-10">
-          {/* Increased container size and added padding so the logo breathes */}
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-accent flex items-center justify-center bg-base-100/80 backdrop-blur-sm mb-2 p-2 shadow-lg transition-all duration-300">
             <img 
               src="/src/assets/Logos/HeyColugoLogo.webp" 
@@ -33,8 +87,7 @@ export default function Register() {
         </div>
 
         {/* Animated Baby Seed Character */}
-        {/* Replace 'baby-seed.webp' with your actual extracted character image */}
-    <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 md:bottom-10 md:left-10 z-10 animate-float">
+        <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 md:bottom-10 md:left-10 z-10 animate-float">
           <img 
             src="/src/assets/Caracters/ReadingSeed.webp" 
             alt="HeyColugo Mascot" 
@@ -54,8 +107,15 @@ export default function Register() {
           <p className="text-sm text-neutral/60 mt-2">Your calm companion for consistent growth.</p>
         </div>
 
+        {/* Dynamic Error Message Display */}
+        {error && (
+          <div className="w-full max-w-md p-3 mb-4 text-sm text-red-600 bg-red-50 rounded-xl border border-red-200 text-center font-medium">
+            {error}
+          </div>
+        )}
+
         {/* Form Inputs */}
-        <form className="w-full max-w-md space-y-4">
+        <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4">
           
           {/* Full Name */}
           <div className="relative">
@@ -64,6 +124,10 @@ export default function Register() {
             </div>
             <input 
               type="text" 
+              name="fullName"
+              value={formData.fullName}
+              onChange={handleChange}
+              required
               placeholder="Full Name" 
               className="w-full pl-11 pr-4 py-3.5 bg-transparent border border-mist-green rounded-2xl text-neutral placeholder:text-neutral/40 focus:outline-none focus:border-primary transition-colors"
             />
@@ -76,7 +140,27 @@ export default function Register() {
             </div>
             <input 
               type="email" 
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
               placeholder="Email ID" 
+              className="w-full pl-11 pr-4 py-3.5 bg-transparent border border-mist-green rounded-2xl text-neutral placeholder:text-neutral/40 focus:outline-none focus:border-primary transition-colors"
+            />
+          </div>
+
+          {/* Password Field */}
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <Lock className="h-5 w-5 text-neutral/40" />
+            </div>
+            <input 
+              type="password" 
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+              placeholder="Password" 
               className="w-full pl-11 pr-4 py-3.5 bg-transparent border border-mist-green rounded-2xl text-neutral placeholder:text-neutral/40 focus:outline-none focus:border-primary transition-colors"
             />
           </div>
@@ -88,6 +172,9 @@ export default function Register() {
             </div>
             <input 
               type="text" 
+              name="referenceCode"
+              value={formData.referenceCode}
+              onChange={handleChange}
               placeholder="Reference Code (if any)" 
               className="w-full pl-11 pr-20 py-3.5 bg-transparent border border-mist-green rounded-2xl text-neutral placeholder:text-neutral/40 focus:outline-none focus:border-primary transition-colors"
             />
@@ -96,16 +183,16 @@ export default function Register() {
             </div>
           </div>
 
-          {/* Continue Button */}
-      <button 
-  type="button" 
-  onClick={() => navigate('/onboarding')}
-  className="w-full mt-6 bg-primary text-pale-cream py-4 rounded-2xl font-medium hover:bg-soft-moss hover:scale-[1.02] transition-all duration-300 shadow-md"
->
-  Continue
-</button>
+          {/* Form Submit Action Button */}
+          <button 
+            type="submit" 
+            disabled={loading}
+            className="w-full mt-6 bg-primary text-pale-cream py-4 rounded-2xl font-medium hover:bg-soft-moss hover:scale-[1.02] transition-all duration-300 shadow-md disabled:opacity-50"
+          >
+            {loading ? 'Sending OTP...' : 'Continue'}
+          </button>
 
- {/* --- ADD THIS NEW SECTION BELOW --- */}
+          {/* Login Switch Redirect Section */}
           <div className="mt-6 text-center text-sm text-neutral/80">
             Already registered?{' '}
             <button 
@@ -116,7 +203,6 @@ export default function Register() {
               Login now
             </button>
           </div>
-          {/* -------------------------------- */}
         </form>
 
         {/* Social Login Divider */}
@@ -126,9 +212,8 @@ export default function Register() {
           <div className="flex-grow border-t border-mist-green"></div>
         </div>
 
-    {/* Social Buttons */}
+        {/* Social Buttons */}
         <div className="w-full max-w-md flex justify-between gap-4">
-          
           {/* Google */}
           <button type="button" className="flex-1 py-3 flex flex-col items-center justify-center border border-mist-green rounded-2xl hover:bg-mist-green/30 transition-colors">
             <svg className="w-6 h-6 mb-1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -179,11 +264,13 @@ export default function Register() {
             </svg>
             <span className="text-[10px] text-neutral/80 font-medium">Apple</span>
           </button>
-
         </div>
 
         {/* Explore First Banner */}
-        <Link to="/explore" className="w-full max-w-md mt-8 p-4 border border-accent/30 rounded-2xl flex items-center justify-between hover:bg-accent/5 transition-colors group cursor-pointer">
+        <div 
+          onClick={() => navigate('/explore')} 
+          className="w-full max-w-md mt-8 p-4 border border-accent/30 rounded-2xl flex items-center justify-between hover:bg-accent/5 transition-colors group cursor-pointer"
+        >
           <div className="flex items-center gap-3">
             <div className="p-2 bg-accent/10 rounded-lg text-accent">
               <Leaf className="w-5 h-5" />
@@ -194,7 +281,7 @@ export default function Register() {
             </div>
           </div>
           <ArrowRight className="w-5 h-5 text-neutral/40 group-hover:text-primary transition-colors group-hover:translate-x-1" />
-        </Link>
+        </div>
 
         {/* Footer Terms */}
         <p className="mt-auto pt-6 text-xs text-neutral/50 text-center">

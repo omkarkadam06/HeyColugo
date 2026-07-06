@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState ,useEffect  } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, FileText, Map, Sprout, Lightbulb, Heart, 
@@ -24,6 +24,16 @@ export default function UserLayout() {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [user, setUser] = useState(null);
+
+useEffect(() => {
+  const storedUser = localStorage.getItem("user");
+
+  if (storedUser) {
+    setUser(JSON.parse(storedUser));
+  }
+}, []);
 
   return (
     <div className="flex h-screen bg-[#FDFBF7] font-sans overflow-hidden">
@@ -145,7 +155,7 @@ export default function UserLayout() {
             
             <div>
               <h1 className="text-xl lg:text-2xl font-serif text-neutral-900 flex items-center gap-2">
-                Hi, Omkar! <Leaf className="w-5 h-5 lg:w-6 lg:h-6 text-success" />
+                Hi,  {user?.fullName || "User"}!<Leaf className="w-5 h-5 lg:w-6 lg:h-6 text-success" />
               </h1>
               <p className="text-sm text-neutral/60 hidden sm:block mt-1">
                 Every test is a step forward. You're on your learning journey, and that matters.

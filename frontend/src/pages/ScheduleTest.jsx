@@ -1,11 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, X, Check, Sun, Sunrise, Sunset, Moon, 
   Atom, FlaskConical, Sprout, Pi, BookOpenText, Landmark, Shapes,
   FileText, Copy, Cpu, TrendingUp, Sparkles, Mountain, Pickaxe, 
-  CheckCircle2, Download, Printer, ChevronDown, Calendar, Target // <-- Added Calendar & Target here!
+  CheckCircle2, Download, Printer, ChevronDown, Calendar, Target,
+  Lock, Globe, Microscope, MoreHorizontal, Pencil, Star,
+  Calculator, Briefcase
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+
+// --- API CONFIGURATION ---
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const STEPS = [
   { id: 1, title: 'How often & when?' },
@@ -17,118 +22,317 @@ const STEPS = [
   { id: 7, title: 'Review' }
 ];
 
+// --- SUBJECT METADATA HELPER ---
+const SUBJECT_META = {
+  science: { label: "Science", icon: Microscope },
+  maths: { label: "Mathematics", icon: Pi },
+  english: { label: "English", icon: BookOpenText },
+  social: { label: "Social Science", icon: Globe },
+  physics: { label: "Physics", icon: Atom },
+  chemistry: { label: "Chemistry", icon: FlaskConical },
+  biology: { label: "Biology", icon: Sprout },
+  history: { label: "History", icon: Landmark },
+  accounts: { label: "Accountancy", icon: Calculator },
+  economics: { label: "Economics", icon: TrendingUp },
+  cs: { label: "Computer Science", icon: Cpu },
+  business: { label: "Business Mgmt", icon: Briefcase },
+  other_sub: { label: "Other", icon: MoreHorizontal }
+};
+
+// --- FULL CURRICULUM CATALOG ---
+const SUBJECT_MAP_COMBINED = {
+  '6th': ['science', 'maths', 'english', 'social', 'other_sub'],
+  '7th': ['science', 'maths', 'english', 'social', 'other_sub'],
+  '8th': ['science', 'maths', 'english', 'social', 'other_sub'],
+  '9th_cbse': ['science', 'maths', 'social', 'english', 'other_sub'],
+  '10th_cbse': ['science', 'maths', 'social', 'english', 'other_sub'],
+  '9th_icse': ['science', 'maths', 'social', 'english'],
+  '10th_icse': ['science', 'maths', 'social', 'english'],
+  '9th_state': ['science', 'maths', 'social', 'english'],
+  '10th_state': ['science', 'maths', 'social', 'english'],
+  '9th': ['science', 'maths', 'social', 'english', 'other_sub'],
+  '10th': ['science', 'maths', 'social', 'english', 'other_sub'],
+  '11th_cbse': ['physics', 'chemistry', 'maths', 'biology', 'english', 'cs'],
+  '12th_cbse': ['physics', 'chemistry', 'maths', 'biology', 'english', 'cs'],
+  '11th_state': ['physics', 'chemistry', 'maths', 'biology', 'accounts', 'economics'],
+  '12th_state': ['physics', 'chemistry', 'maths', 'biology', 'accounts', 'economics'],
+  '11th': ['physics', 'chemistry', 'maths', 'biology', 'english', 'other_sub'],
+  '12th': ['physics', 'chemistry', 'maths', 'biology', 'english', 'other_sub'],
+};
+
+// --- DYNAMIC SYLLABUS CHAPTERS ---
+const SYLLABUS_MAP = {
+  maths: [
+    { chapter: "Chapter 1: Integers", topics: ["Properties of Addition", "Multiplication of Integers", "Division of Integers"] },
+    { chapter: "Chapter 2: Fractions and Decimals", topics: ["Multiplication of Fractions", "Division of Fractions", "Multiplication of Decimals"] },
+    { chapter: "Chapter 4: Simple Equations", topics: ["Setting up an Equation", "Solving an Equation", "Applications of Simple Equations"] },
+    { chapter: "Chapter 12: Algebraic Expressions", topics: ["Terms of an Expression", "Like and Unlike Terms", "Addition and Subtraction of Algebraic Expressions"] }
+  ],
+  english: [
+    { chapter: "Grammar: Tenses", topics: ["Simple Present & Past", "Continuous Tenses", "Perfect Tenses"] },
+    { chapter: "Grammar: Active and Passive Voice", topics: ["Rules of Conversion", "Voice in Interrogative Sentences", "Passive Voice in Imperatives"] },
+    { chapter: "Reading: Comprehension & Vocabulary", topics: ["Unseen Passage Analysis", "Synonyms & Antonyms", "Contextual Meanings"] },
+    { chapter: "Literature: Honeycomb Prose", topics: ["Three Questions", "A Gift of Chappals", "Gopal and the Hilsa-Fish"] }
+  ],
+  science: [
+    { chapter: "Chapter 1: Nutrition in Plants", topics: ["Mode of Nutrition", "Photosynthesis", "Other Modes of Nutrition"] },
+    { chapter: "Chapter 4: Heat", topics: ["Measuring Temperature", "Transfer of Heat", "Conductors and Insulators"] },
+    { chapter: "Chapter 10: Respiration in Organisms", topics: ["Why do we Respire?", "Breathing in Humans", "Respiration in Plants"] }
+  ],
+  social: [
+    { chapter: "History: Tracing Changes Through a Thousand Years", topics: ["New and Old Terminologies", "Historians and their Sources", "New Social and Political Groups"] },
+    { chapter: "Geography: Our Environment", topics: ["Components of Environment", "Natural Environment", "Human Environment"] },
+    { chapter: "Civics: On Equality", topics: ["Equal Right to Vote", "Other Kinds of Equality", "Recognising Dignity"] }
+  ]
+};
+
 export default function ScheduleTest() {
   const navigate = useNavigate();
+  
   const [step, setStep] = useState(1);
   const [isFading, setIsFading] = useState(false);
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [hasExistingSchedule, setHasExistingSchedule] = useState(false);
 
+  const [activeSubject, setActiveSubject] = useState("");
+  const [availableSubjectsList, setAvailableSubjectsList] = useState(['science', 'maths', 'english', 'social']);
+  const [onboardingFocusSubjects, setOnboardingFocusSubjects] = useState([]);
 
-  // --- PRINT & DOWNLOAD HANDLERS ---
-  const handlePrint = () => {
-    window.print(); // Opens the browser's native print dialog
-  };
-
-  const handleDownload = () => {
-    // Creates a simple formatted text file with the user's schedule
-    const scheduleSummary = `
-HeyColugo - Your Test Schedule
------------------------------------
-Frequency  : ${formData.frequency} times a week
-Days       : ${formData.days.join(', ')}
-Time       : ${formData.time}
-Subjects   : ${formData.subjects.join(', ')}
-Test Type  : ${formData.testType}
-Difficulty : ${formData.difficulty}
-Format     : ${formData.format}
-Focus      : ${formData.chapter}
-Topics     : ${formData.focusType === 'Select Topics' ? formData.topics.join(', ') : 'All topics'}
------------------------------------
-Keep believing in yourself. We're with you!
-    `;
-
-    const blob = new Blob([scheduleSummary], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'HeyColugo_Test_Schedule.txt'; // Downloads as a text file
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
   // --- FORM STATE ---
   const [formData, setFormData] = useState({
-    frequency: 2,
-    days: ['Tue', 'Fri'],
+    frequency: 3,
+    days: ['Mon', 'Wed', 'Fri'],
     time: 'Evening',
-    subjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics'],
-    testType: 'AI Generated Paper',
-    difficulty: 'Moderate',
-    format: '40 Marks',
-    chapter: 'Physics - Mechanics',
-    focusType: 'Select Topics',
-    topics: ['Laws of Motion', 'Friction', 'Work, Power and Energy']
+    subjects: [],
+    dayAssignments: {},
+    subjectConfigs: {}
   });
 
+  const syncDayAssignments = (days, subjects, prevAssignments = {}) => {
+    const newAssignments = {};
+    const validSubjects = subjects.length > 0 ? subjects : ['maths'];
+    days.forEach((day, idx) => {
+      if (prevAssignments[day] && validSubjects.includes(prevAssignments[day])) {
+        newAssignments[day] = prevAssignments[day];
+      } else {
+        newAssignments[day] = validSubjects[idx % validSubjects.length];
+      }
+    });
+    return newAssignments;
+  };
+
+  // --- 1. FETCH PROFILE & EXISTING SCHEDULE ---
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return navigate('/login');
+
+        // Part A: Load Grade & Focus Subjects
+        let focusSubjects = ["maths", "english"];
+        let gradeKey = "7th";
+
+        const profileRes = await fetch(`${API_BASE_URL}/api/students/profile`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (profileRes.ok) {
+          const profileData = await profileRes.json();
+          if (profileData.focusSubjects?.length) focusSubjects = profileData.focusSubjects;
+          if (profileData.currentClass) {
+            gradeKey = profileData.educationBoard && profileData.educationBoard !== 'Not Specified' 
+              ? `${profileData.currentClass}_${profileData.educationBoard}` 
+              : profileData.currentClass;
+          }
+        }
+
+        const allSubjectsForGrade = SUBJECT_MAP_COMBINED[gradeKey] || 
+                                    SUBJECT_MAP_COMBINED[gradeKey.split('_')[0]] || 
+                                    ['science', 'maths', 'english', 'social', 'other_sub'];
+        
+        setAvailableSubjectsList(allSubjectsForGrade);
+        setOnboardingFocusSubjects(focusSubjects);
+
+        // Part B: Check for Existing Active Schedule!
+        const scheduleRes = await fetch(`${API_BASE_URL}/api/tests/schedule`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (scheduleRes.ok) {
+          const dbSchedule = await scheduleRes.json(); 
+          
+          if (dbSchedule && dbSchedule.days) {
+            setFormData({
+              frequency: dbSchedule.frequency,
+              days: dbSchedule.days,
+              time: dbSchedule.time,
+              subjects: dbSchedule.subjects,
+              dayAssignments: dbSchedule.dayAssignments || {},
+              subjectConfigs: dbSchedule.subjectConfigs || {}
+            });
+            setActiveSubject(dbSchedule.subjects[0] || allSubjectsForGrade[0]);
+            setHasExistingSchedule(true);
+            setStep(7); // Jump straight to Review Page
+            setLoadingProfile(false);
+            return;
+          }
+        }
+
+        // Part C: Fallback to defaults if no schedule exists
+        const initialConfigs = {};
+        allSubjectsForGrade.forEach(sub => {
+          const defaultSyllabus = SYLLABUS_MAP[sub] || [
+            { chapter: `${SUBJECT_META[sub]?.label || sub} - Core Concepts`, topics: ["Fundamental Principles", "Problem Solving", "Applied Practice"] }
+          ];
+          initialConfigs[sub] = {
+            testType: 'AI Generated Paper',
+            difficulty: 'Moderate',
+            format: '40 Marks',
+            chapter: defaultSyllabus[0].chapter,
+            focusType: 'Select Topics',
+            topics: defaultSyllabus[0].topics
+          };
+        });
+
+        const initialDays = ['Mon', 'Wed', 'Fri'];
+        setFormData(prev => ({
+          ...prev,
+          frequency: initialDays.length,
+          days: initialDays,
+          subjects: focusSubjects,
+          subjectConfigs: initialConfigs,
+          dayAssignments: syncDayAssignments(initialDays, focusSubjects, {})
+        }));
+        setActiveSubject(focusSubjects[0] || allSubjectsForGrade[0]);
+
+      } catch (error) {
+        console.error("Error loading profile or schedule:", error);
+      } finally {
+        setLoadingProfile(false);
+      }
+    };
+
+    loadData();
+  }, [navigate]);
+
   // --- HANDLERS ---
+  const handleFrequencyChange = (num) => {
+    if (num === 7) return alert("🌱 Please take at least one day off to rest and recharge! You can schedule a maximum of 6 tests a week.");
+    setFormData(prev => {
+      let newDays = [...prev.days];
+      if (newDays.length > num) newDays = newDays.slice(0, num);
+      return { ...prev, frequency: num, days: newDays, dayAssignments: syncDayAssignments(newDays, prev.subjects, prev.dayAssignments) };
+    });
+  };
+
+  const toggleDaySelection = (day) => {
+    setFormData(prev => {
+      const currentDays = prev.days || [];
+      let newDays;
+      if (currentDays.includes(day)) {
+        newDays = currentDays.filter(d => d !== day);
+      } else {
+        if (currentDays.length >= prev.frequency) {
+          alert(`You chose ${prev.frequency} times a week (1 paper per day). You can only pick ${prev.frequency} days! To change days, unselect one first.`);
+          return prev;
+        }
+        newDays = [...currentDays, day];
+      }
+      return { ...prev, days: newDays, dayAssignments: syncDayAssignments(newDays, prev.subjects, prev.dayAssignments) };
+    });
+  };
+
+  const toggleSubjectSelection = (subId) => {
+    setFormData(prev => {
+      const currentSubjects = prev.subjects || [];
+      let newSubjects;
+      if (currentSubjects.includes(subId)) {
+        if (currentSubjects.length === 1) {
+          alert("🌱 Please keep at least 1 subject selected for your test schedule!");
+          return prev;
+        }
+        newSubjects = currentSubjects.filter(s => s !== subId);
+      } else {
+        newSubjects = [...currentSubjects, subId];
+      }
+      return { ...prev, subjects: newSubjects, dayAssignments: syncDayAssignments(prev.days, newSubjects, prev.dayAssignments) };
+    });
+    if (activeSubject === subId && formData.subjects.length > 1) {
+      setActiveSubject(formData.subjects.filter(s => s !== subId)[0]);
+    }
+  };
+
+  const assignSubjectToDay = (day, subId) => {
+    setFormData(prev => ({ ...prev, dayAssignments: { ...prev.dayAssignments, [day]: subId } }));
+  };
+
+  const updateSubjectConfig = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      subjectConfigs: { ...prev.subjectConfigs, [activeSubject]: { ...prev.subjectConfigs[activeSubject], [field]: value } }
+    }));
+  };
+
+  const toggleTopicSelection = (topic) => {
+    const currentTopics = formData.subjectConfigs[activeSubject]?.topics || [];
+    const updatedTopics = currentTopics.includes(topic) ? currentTopics.filter(t => t !== topic) : [...currentTopics, topic];
+    updateSubjectConfig('topics', updatedTopics);
+  };
+
   const handleNext = () => {
+    if (step === 1 && formData.days.length !== formData.frequency) {
+      return alert(`🌱 You selected ${formData.frequency} times a week, but chose ${formData.days.length} day(s). Please select exactly ${formData.frequency} days.`);
+    }
+    if (step === 2 && formData.subjects.length === 0) {
+      return alert("🌱 Please select at least one subject to proceed!");
+    }
     if (step < 7) {
       setIsFading(true);
-      setTimeout(() => {
-        setStep(step + 1);
-        setIsFading(false);
-      }, 300);
+      setTimeout(() => { setStep(step + 1); setIsFading(false); }, 300);
     }
   };
 
   const handleBack = () => {
     if (step > 1) {
       setIsFading(true);
-      setTimeout(() => {
-        setStep(step - 1);
-        setIsFading(false);
-      }, 300);
+      setTimeout(() => { setStep(step - 1); setIsFading(false); }, 300);
     } else {
-      navigate('/dashboard'); // Go back to dashboard if on first step
+      navigate('/dashboard');
     }
   };
 
-  const toggleArrayItem = (field, item) => {
-    setFormData(prev => {
-      const array = prev[field];
-      if (array.includes(item)) {
-        return { ...prev, [field]: array.filter(i => i !== item) };
-      } else {
-        return { ...prev, [field]: [...array, item] };
-      }
+  const handlePrint = () => window.print();
+
+  const handleDownload = () => {
+    let scheduleSummary = `HeyColugo - Your Test Schedule\n==================================================\nFrequency  : ${formData.frequency} times a week\nDays       : ${formData.days.join(', ')}\nTime       : ${formData.time}\n==================================================\nSUBJECT-WISE CONFIGURATIONS:\n`;
+    formData.subjects.forEach(sub => {
+      const cfg = formData.subjectConfigs[sub];
+      const assignedDays = Object.entries(formData.dayAssignments || {}).filter(([_, assignedSub]) => assignedSub === sub).map(([day]) => day);
+      scheduleSummary += `\n[ ${SUBJECT_META[sub]?.label || sub.toUpperCase()} ]\n  * Assigned Days : ${assignedDays.join(', ') || 'None'}\n  * Test Type     : ${cfg?.testType}\n  * Difficulty    : ${cfg?.difficulty}\n  * Format        : ${cfg?.format}\n  * Chapter       : ${cfg?.chapter}\n  * Focus         : ${cfg?.focusType === 'Select Topics' ? cfg?.topics.join(', ') : 'All Topics in Chapter'}\n--------------------------------------------------`;
     });
+    scheduleSummary += `\nKeep believing in yourself. We're with you!`;
+    const blob = new Blob([scheduleSummary], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'HeyColugo_Test_Schedule.txt';
+    document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
   };
 
   // --- RENDER HELPERS ---
   const renderProgressBar = () => (
     <div className="w-full max-w-5xl mx-auto mb-10 hidden md:block">
       <div className="flex items-center justify-between relative">
-        {/* Connecting Line */}
         <div className="absolute left-0 top-5 w-full h-[2px] bg-neutral-200 z-0"></div>
-        <div 
-          className="absolute left-0 top-5 h-[2px] bg-[#5B7B5B] transition-all duration-700 z-0" 
-          style={{ width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }}
-        ></div>
-
+        <div className="absolute left-0 top-5 h-[2px] bg-[#5B7B5B] transition-all duration-700 z-0" style={{ width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }}></div>
         {STEPS.map((s) => {
           const isActive = s.id === step;
           const isCompleted = s.id < step;
           return (
             <div key={s.id} className="flex flex-col items-center gap-2 relative z-10 bg-[#FDFBF7] px-2">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all duration-300 ${
-                isActive ? 'bg-[#5B7B5B] border-[#5B7B5B] text-white shadow-md scale-110' : 
-                isCompleted ? 'bg-[#F0F5F0] border-[#5B7B5B] text-[#5B7B5B]' : 'bg-white border-neutral-200 text-neutral-400'
-              }`}>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-all duration-300 ${isActive ? 'bg-[#5B7B5B] border-[#5B7B5B] text-white shadow-md scale-110' : isCompleted ? 'bg-[#F0F5F0] border-[#5B7B5B] text-[#5B7B5B]' : 'bg-white border-neutral-200 text-neutral-400'}`}>
                 {isCompleted ? <Check className="w-5 h-5" /> : s.id}
               </div>
-              <p className={`text-[11px] max-w-[70px] text-center font-medium ${isActive ? 'text-neutral-900' : 'text-neutral-400'}`}>
-                {s.title}
-              </p>
+              <p className={`text-[11px] max-w-[70px] text-center font-medium ${isActive ? 'text-neutral-900' : 'text-neutral-400'}`}>{s.title}</p>
             </div>
           );
         })}
@@ -136,68 +340,55 @@ Keep believing in yourself. We're with you!
     </div>
   );
 
+  const renderSubjectSelector = () => (
+    <div className="flex items-center justify-center gap-2 mb-6 bg-white p-1.5 rounded-2xl border border-neutral-200 shadow-sm w-fit mx-auto animate-slide-up">
+      {formData.subjects.map(subId => {
+        const meta = SUBJECT_META[subId] || { label: subId, icon: Target };
+        const Icon = meta.icon;
+        const isSelected = activeSubject === subId;
+        return (
+          <button key={subId} type="button" onClick={() => setActiveSubject(subId)} className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 ${isSelected ? 'bg-[#5B7B5B] text-white shadow-md' : 'text-neutral-600 hover:bg-neutral-100'}`}>
+            <Icon className="w-4 h-4" />{meta.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 
-  const printStyles = `
-    @media print {
-      /* Hide everything in the app by default */
-      body * {
-        visibility: hidden;
-      }
-      
-      /* Make ONLY the summary section visible */
-      #printable-summary, #printable-summary * {
-        visibility: visible;
-      }
-      
-      /* Move the summary to the very top of the printed page */
-      #printable-summary {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        margin: 0;
-        padding: 20px;
-      }
+  const printStyles = `@media print { body * { visibility: hidden; } #printable-summary, #printable-summary * { visibility: visible; } #printable-summary { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; } html, body, #root, .h-screen, .overflow-hidden, .overflow-y-auto { height: auto !important; overflow: visible !important; background-color: white !important; } .no-print { display: none !important; } }`;
 
-      /* Destroy the scrollbars and fixed heights that cause clipping */
-      html, body, #root, .h-screen, .overflow-hidden, .overflow-y-auto {
-        height: auto !important;
-        overflow: visible !important;
-        background-color: white !important;
-      }
+  const currentConfig = formData.subjectConfigs[activeSubject] || {};
+  const currentSyllabus = SYLLABUS_MAP[activeSubject] || [{ chapter: `${SUBJECT_META[activeSubject]?.label || activeSubject} - Core Concepts`, topics: ["Fundamental Principles", "Problem Solving", "Applied Practice"] }];
 
-      /* Hide the action buttons so they don't show on the paper/PDF */
-      .no-print {
-        display: none !important;
-      }
-    }
-  `;
+  if (loadingProfile) {
+    return (
+      <div className="min-h-screen bg-[#FDFBF7] flex flex-col items-center justify-center gap-4">
+         <div className="w-8 h-8 border-4 border-[#5B7B5B] border-t-transparent rounded-full animate-spin"></div>
+         <p className="text-neutral-500 font-medium">Checking your active schedule...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 h-screen overflow-y-auto bg-[#FDFBF7] font-sans scrollbar-hide flex flex-col relative">
-      {/* 1. INJECT STYLES HERE */}
       <style>{printStyles}</style>
-      {/* Decorative Hanging Plant */}
-      <img src="/src/assets/Caracters/HangingPlant.webp" alt="Decoration" className="absolute top-0 right-10 w-24  pointer-events-none hidden lg:block" />
+      <img src="/src/assets/Caracters/HangingPlant.webp" alt="Decoration" className="absolute top-0 right-10 w-24 pointer-events-none hidden lg:block" />
 
       {/* --- HEADER --- */}
       <div className="p-6 md:px-10 md:pt-10 max-w-7xl mx-auto w-full shrink-0">
         <div className="flex items-start justify-between mb-8">
           <div className="flex items-center gap-4">
-            <button onClick={handleBack} className="p-2 border border-neutral-200 rounded-full hover:bg-neutral-100 transition-colors bg-white shadow-sm">
+            <button onClick={() => navigate('/dashboard')} className="p-2 border border-neutral-200 rounded-full hover:bg-neutral-100 transition-colors bg-white shadow-sm">
               <ArrowLeft className="w-5 h-5 text-neutral-600" />
             </button>
             <div>
               <h1 className="text-2xl md:text-3xl font-serif text-neutral-900 flex items-center gap-2">
-                Schedule Your Test <Sprout className="w-6 h-6 text-[#7C9A7B]" />
+                {hasExistingSchedule && step === 7 ? "Your Active Schedule" : "Schedule Your Test"} <Sprout className="w-6 h-6 text-[#7C9A7B]" />
               </h1>
               <p className="text-sm text-neutral-500 mt-1">Let's plan your test in a way that suits you best.</p>
             </div>
           </div>
-          {/* <button onClick={() => navigate('/dashboard')} className="p-2 border border-neutral-200 rounded-full hover:bg-neutral-100 transition-colors bg-white shadow-sm hidden sm:block">
-            <X className="w-5 h-5 text-neutral-600" />
-          </button> */}
         </div>
-
         {renderProgressBar()}
       </div>
 
@@ -213,265 +404,197 @@ Keep believing in yourself. We're with you!
                 How often and when?
               </h2>
 
-              {/* Times a week */}
               <div>
-                <p className="text-sm font-semibold text-neutral-800 mb-3">How many times a week?</p>
+                <p className="text-sm font-semibold text-neutral-800 mb-3">How many times a week? (Max 6 days)</p>
                 <div className="flex flex-wrap gap-2 sm:gap-3">
                   {[1, 2, 3, 4, 5, 6, 7].map(num => (
-                    <button 
-                      key={num}
-                      onClick={() => setFormData({...formData, frequency: num})}
-                      className={`w-12 h-10 rounded-xl font-medium transition-all ${formData.frequency === num ? 'bg-[#5B7B5B] text-white shadow-md' : 'bg-white border border-neutral-200 text-neutral-600 hover:border-[#7C9A7B]'}`}
-                    >
-                      {num}
-                    </button>
+                    <button key={num} onClick={() => handleFrequencyChange(num)} className={`w-12 h-10 rounded-xl font-medium transition-all ${formData.frequency === num ? 'bg-[#5B7B5B] text-white shadow-md' : 'bg-white border border-neutral-200 text-neutral-600 hover:border-[#7C9A7B]'}`}>{num}</button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-neutral-500 mt-2 italic">Rule: 1 paper per day. Select {formData.frequency} days below.</p>
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold text-neutral-800 mb-3">
+                  On which days? <span className="text-xs font-normal text-[#5B7B5B]">({formData.days.length} / {formData.frequency} selected)</span>
+                </p>
+                <div className="flex flex-wrap gap-2 sm:gap-3">
+                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+                    <button key={day} onClick={() => toggleDaySelection(day)} className={`px-5 py-2.5 rounded-xl font-medium text-sm transition-all ${formData.days.includes(day) ? 'bg-[#5B7B5B] text-white shadow-md' : 'bg-white border border-neutral-200 text-neutral-600 hover:border-[#7C9A7B]'}`}>{day}</button>
                   ))}
                 </div>
               </div>
 
-              {/* Days */}
-              <div>
-                <p className="text-sm font-semibold text-neutral-800 mb-3">On which days?</p>
-                <div className="flex flex-wrap gap-2 sm:gap-3">
-                  {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => {
-                    const isSelected = formData.days.includes(day);
-                    return (
-                      <button 
-                        key={day}
-                        onClick={() => toggleArrayItem('days', day)}
-                        className={`px-5 py-2.5 rounded-xl font-medium text-sm transition-all ${isSelected ? 'bg-[#5B7B5B] text-white shadow-md' : 'bg-white border border-neutral-200 text-neutral-600 hover:border-[#7C9A7B]'}`}
-                      >
-                        {day}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Preferred Time */}
               <div>
                 <p className="text-sm font-semibold text-neutral-800 mb-3">Preferred time</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {[
-                    { id: 'Morning', time: '6 AM - 12 PM', icon: Sunrise },
-                    { id: 'Afternoon', time: '12 PM - 5 PM', icon: Sun },
-                    { id: 'Evening', time: '5 PM - 9 PM', icon: Sunset },
-                    { id: 'Night', time: '9 PM - 12 AM', icon: Moon }
-                  ].map(t => {
-                    const isSelected = formData.time === t.id;
-                    const Icon = t.icon;
-                    return (
-                      <button 
-                        key={t.id}
-                        onClick={() => setFormData({...formData, time: t.id})}
-                        className={`flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all relative ${isSelected ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-sm' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}
-                      >
-                        {isSelected && <div className="absolute -top-2.5 -right-2.5 w-6 h-6 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center"><Check className="w-3.5 h-3.5" /></div>}
-                        <Icon className={`w-8 h-8 mb-2 ${isSelected ? 'text-[#5B7B5B]' : 'text-neutral-400'}`} />
-                        <span className="font-semibold text-neutral-800 text-sm">{t.id}</span>
-                        <span className="text-[10px] text-neutral-500 mt-1">{t.time}</span>
-                      </button>
-                    );
-                  })}
+                  {[{ id: 'Morning', time: '6 AM - 12 PM', icon: Sunrise }, { id: 'Afternoon', time: '12 PM - 5 PM', icon: Sun }, { id: 'Evening', time: '5 PM - 9 PM', icon: Sunset }, { id: 'Night', time: '9 PM - 12 AM', icon: Moon }].map(t => (
+                    <button key={t.id} onClick={() => setFormData({...formData, time: t.id})} className={`flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all relative ${formData.time === t.id ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-sm' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}>
+                      {formData.time === t.id && <div className="absolute -top-2.5 -right-2.5 w-6 h-6 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center"><Check className="w-3.5 h-3.5" /></div>}
+                      <t.icon className={`w-8 h-8 mb-2 ${formData.time === t.id ? 'text-[#5B7B5B]' : 'text-neutral-400'}`} />
+                      <span className="font-semibold text-neutral-800 text-sm">{t.id}</span>
+                      <span className="text-[10px] text-neutral-500 mt-1">{t.time}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* Right Side Mascot/Graphic */}
             <div className="hidden lg:flex lg:col-span-5 flex-col items-center justify-center relative">
               <img src="/src/assets/Caracters/Schedulebanner.webp" alt="Mascot with Calendar" className="w-72 h-auto drop-shadow-xl z-10 animate-float" />
               <div className="bg-[#F6F8F6] p-6 rounded-3xl mt-6 text-center border border-[#5B7B5B]/20 shadow-sm w-full max-w-sm">
-                <p className="font-serif text-[#4A644A] font-medium leading-relaxed">
-                  "A well-planned test today builds a stronger tomorrow."
-                </p>
+                <p className="font-serif text-[#4A644A] font-medium leading-relaxed">"A well-planned test today builds a stronger tomorrow."</p>
                 <Sprout className="w-5 h-5 text-[#7C9A7B] mx-auto mt-3" />
               </div>
             </div>
           </div>
         )}
 
-        {/* ================= STEP 2: Subjects ================= */}
+        {/* ================= STEP 2: Subjects & Decoupled Day Assignment ================= */}
         {step === 2 && (
-          <div className="max-w-3xl mx-auto flex flex-col gap-6">
-            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">2</div>
-              Select Subjects
-            </h2>
-            <p className="text-sm text-neutral-500 mb-2">Choose the subjects you want to include in your test.</p>
+          <div className="max-w-3xl mx-auto flex flex-col gap-8">
+            <div>
+              <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">2</div>
+                Select Test Subjects
+              </h2>
+              
+              <div className="flex items-start justify-between bg-[#F0F5F0] p-4 rounded-2xl border border-[#7C9A7B]/30 mt-3">
+                <p className="text-xs sm:text-sm text-[#4A644A] font-medium flex items-start gap-2.5 leading-relaxed">
+                  <Star className="w-4 h-4 shrink-0 text-[#5B7B5B] mt-0.5 fill-[#5B7B5B]" />
+                  <span>We have pre-selected your onboarding focus subjects! We gently encourage selecting at least two subjects for a balanced routine, but it's completely up to you. Even a single subject is a great step forward!</span>
+                </p>
+              </div>
+            </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {[
-                { id: 'Physics', icon: Atom }, { id: 'Chemistry', icon: FlaskConical }, { id: 'Biology', icon: Sprout },
-                { id: 'Mathematics', icon: Pi }, { id: 'English', icon: BookOpenText }, { id: 'History', icon: Landmark },
-                { id: 'Other', icon: Shapes }
-              ].map(sub => {
-                const isSelected = formData.subjects.includes(sub.id);
-                const Icon = sub.icon;
+              {availableSubjectsList.map(subId => {
+                const meta = SUBJECT_META[subId] || { label: subId, icon: Shapes };
+                const isSelected = formData.subjects.includes(subId);
+                const isOnboardingFocus = onboardingFocusSubjects.includes(subId);
+
                 return (
-                  <button 
-                    key={sub.id}
-                    onClick={() => toggleArrayItem('subjects', sub.id)}
-                    className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all relative text-left ${isSelected ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-sm' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}
-                  >
-                    {isSelected && <div className="absolute -top-2 -right-2 w-5 h-5 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center"><Check className="w-3 h-3" /></div>}
-                    <div className={`p-2 rounded-xl ${isSelected ? 'bg-white shadow-sm text-[#5B7B5B]' : 'bg-neutral-50 text-neutral-500'}`}>
-                      <Icon className="w-6 h-6" />
+                  <button key={subId} type="button" onClick={() => toggleSubjectSelection(subId)} className={`flex items-center justify-between p-4 rounded-2xl border-2 transition-all relative text-left ${isSelected ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-sm' : 'border-neutral-200 bg-white hover:border-[#7C9A7B]/60 opacity-80 hover:opacity-100'}`}>
+                    <div className="flex items-center gap-3.5">
+                      <div className={`p-2.5 rounded-xl ${isSelected ? 'bg-white shadow-sm text-[#5B7B5B]' : 'bg-neutral-100 text-neutral-500'}`}><meta.icon className="w-6 h-6" /></div>
+                      <div>
+                        <span className="font-bold text-neutral-800 text-sm block leading-tight">{meta.label}</span>
+                        {isOnboardingFocus ? (
+                          <span className="text-[10px] text-[#5B7B5B] font-bold tracking-wide uppercase flex items-center gap-1 mt-0.5">⭐ Onboarding Focus</span>
+                        ) : (
+                          <span className="text-[10px] text-neutral-400 font-medium tracking-wide uppercase block mt-0.5">Grade Option</span>
+                        )}
+                      </div>
                     </div>
-                    <span className="font-semibold text-neutral-800 text-sm">{sub.id}</span>
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-all ${isSelected ? 'bg-[#5B7B5B] border-[#5B7B5B] text-white' : 'border-neutral-300 bg-transparent'}`}>
+                      {isSelected && <Check className="w-3.5 h-3.5" />}
+                    </div>
                   </button>
                 );
               })}
+            </div>
+
+            <div className="pt-4 border-t border-neutral-200">
+              <h3 className="text-lg font-serif text-neutral-900 mb-1">Assign Test Days to Subjects</h3>
+              <p className="text-xs text-neutral-500 mb-4">Rule: 1 paper per day. Assign your {formData.days.length} test day(s) to any of your checked subjects below!</p>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {formData.days.map(day => (
+                  <div key={day} className="flex items-center justify-between p-3.5 bg-white rounded-2xl border border-neutral-200 shadow-sm">
+                    <div className="flex items-center gap-2.5 font-bold text-neutral-800 text-sm">
+                      <span className="w-8 h-8 rounded-xl bg-[#F0F5F0] text-[#5B7B5B] flex items-center justify-center font-bold text-xs">{day}</span><span>Test Day:</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 justify-end">
+                      {formData.subjects.map(subId => (
+                        <button key={subId} type="button" onClick={() => assignSubjectToDay(day, subId)} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${formData.dayAssignments[day] === subId ? 'bg-[#5B7B5B] text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}>
+                          {SUBJECT_META[subId]?.label || subId}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
 
         {/* ================= STEP 3: Test Type ================= */}
         {step === 3 && (
-          <div className="max-w-2xl mx-auto flex flex-col gap-6">
-            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">3</div>
-              Choose Test Type
-            </h2>
-            <p className="text-sm text-neutral-500 mb-2">Select the type of test you want to take.</p>
-            
-            <div className="flex flex-col gap-4">
-              {[
-                { id: 'Previous Papers', desc: 'Solve real exam papers from previous years.', icon: FileText },
-                { id: 'Sample Papers', desc: 'Practice with high-quality sample papers.', icon: Copy },
-                { id: 'AI Generated Paper', desc: 'Get a new test paper generated by AI.', icon: Cpu },
-                { id: 'Improvement Test', desc: 'Focus on your weak areas and improve.', icon: TrendingUp }
-              ].map(type => {
-                const isSelected = formData.testType === type.id;
-                const Icon = type.icon;
-                return (
-                  <button 
-                    key={type.id}
-                    onClick={() => setFormData({...formData, testType: type.id})}
-                    className={`flex items-center justify-between p-5 rounded-2xl border-2 transition-all text-left ${isSelected ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-sm' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className={`p-3 rounded-xl ${isSelected ? 'bg-white shadow-sm text-[#5B7B5B]' : 'bg-neutral-50 text-neutral-400'}`}>
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-neutral-800">{type.id}</h4>
-                        <p className="text-xs text-neutral-500 mt-1">{type.desc}</p>
-                      </div>
-                    </div>
-                    {isSelected && <div className="w-6 h-6 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center shrink-0"><Check className="w-3.5 h-3.5" /></div>}
-                  </button>
-                );
-              })}
+          <div className="max-w-2xl mx-auto flex flex-col gap-4">
+            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">3</div>Choose Test Type</h2>
+            <p className="text-sm text-neutral-500 text-center -mt-2">Configure test type independently for each subject:</p>
+            {renderSubjectSelector()}
+            <div className="flex flex-col gap-4 mt-2">
+              {[{ id: 'Previous Papers', desc: 'Solve real exam papers from previous years.', icon: FileText }, { id: 'Sample Papers', desc: 'Practice with high-quality sample papers.', icon: Copy }, { id: 'AI Generated Paper', desc: 'Get a new test paper generated by AI.', icon: Cpu }, { id: 'Improvement Test', desc: 'Focus on your weak areas and improve.', icon: TrendingUp }].map(type => (
+                <button key={type.id} onClick={() => updateSubjectConfig('testType', type.id)} className={`flex items-center justify-between p-5 rounded-2xl border-2 transition-all text-left ${currentConfig.testType === type.id ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-sm' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}>
+                  <div className="flex items-center gap-4">
+                    <div className={`p-3 rounded-xl ${currentConfig.testType === type.id ? 'bg-white shadow-sm text-[#5B7B5B]' : 'bg-neutral-50 text-neutral-400'}`}><type.icon className="w-6 h-6" /></div>
+                    <div><h4 className="font-semibold text-neutral-800">{type.id}</h4><p className="text-xs text-neutral-500 mt-1">{type.desc}</p></div>
+                  </div>
+                  {currentConfig.testType === type.id && <div className="w-6 h-6 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center shrink-0"><Check className="w-3.5 h-3.5" /></div>}
+                </button>
+              ))}
             </div>
           </div>
         )}
 
         {/* ================= STEP 4: Difficulty ================= */}
         {step === 4 && (
-          <div className="max-w-3xl mx-auto flex flex-col gap-6">
-            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">4</div>
-              Choose Difficulty Level
-            </h2>
-            <p className="text-sm text-neutral-500 mb-2">Select the difficulty level for your AI generated test.</p>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              {[
-                { id: 'Easy', desc: 'Build your basics', icon: Sparkles, color: 'text-green-500' },
-                { id: 'Moderate', desc: 'Strengthen your understanding', icon: Pickaxe, color: 'text-amber-500' },
-                { id: 'High', desc: 'Challenge yourself with advanced questions', icon: Mountain, color: 'text-red-500' }
-              ].map(diff => {
-                const isSelected = formData.difficulty === diff.id;
-                const Icon = diff.icon;
-                return (
-                  <button 
-                    key={diff.id}
-                    onClick={() => setFormData({...formData, difficulty: diff.id})}
-                    className={`flex flex-col items-center text-center p-8 rounded-3xl border-2 transition-all relative ${isSelected ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-md -translate-y-1' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}
-                  >
-                    {isSelected && <div className="absolute top-4 right-4 w-6 h-6 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center"><Check className="w-3.5 h-3.5" /></div>}
-                    <Icon className={`w-12 h-12 mb-4 ${diff.color}`} />
-                    <h4 className="font-semibold text-neutral-900 text-lg mb-2">{diff.id}</h4>
-                    <p className="text-xs text-neutral-500 px-2 leading-relaxed">{diff.desc}</p>
-                  </button>
-                );
-              })}
+          <div className="max-w-3xl mx-auto flex flex-col gap-4">
+            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">4</div>Choose Difficulty Level</h2>
+            {renderSubjectSelector()}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-2">
+              {[{ id: 'Easy', desc: 'Build your basics', icon: Sparkles, color: 'text-green-500' }, { id: 'Moderate', desc: 'Strengthen your understanding', icon: Pickaxe, color: 'text-amber-500' }, { id: 'High', desc: 'Challenge yourself with advanced questions', icon: Mountain, color: 'text-red-500' }].map(diff => (
+                <button key={diff.id} onClick={() => updateSubjectConfig('difficulty', diff.id)} className={`flex flex-col items-center text-center p-8 rounded-3xl border-2 transition-all relative ${currentConfig.difficulty === diff.id ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-md -translate-y-1' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}>
+                  {currentConfig.difficulty === diff.id && <div className="absolute top-4 right-4 w-6 h-6 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center"><Check className="w-3.5 h-3.5" /></div>}
+                  <diff.icon className={`w-12 h-12 mb-4 ${diff.color}`} />
+                  <h4 className="font-semibold text-neutral-900 text-lg mb-2">{diff.id}</h4>
+                  <p className="text-xs text-neutral-500 px-2 leading-relaxed">{diff.desc}</p>
+                </button>
+              ))}
             </div>
           </div>
         )}
 
         {/* ================= STEP 5: Format ================= */}
         {step === 5 && (
-          <div className="max-w-2xl mx-auto flex flex-col gap-6">
-            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">5</div>
-              Choose Test Format
-            </h2>
-            <p className="text-sm text-neutral-500 mb-2">Select the marks or format of your test.</p>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {['20 Marks', '40 Marks', '50 Marks', '80 Marks', 'MCQ Based Test\n(Multiple Choice Questions)'].map(format => {
-                const isSelected = formData.format === format;
-                const isWide = format.includes('MCQ');
-                return (
-                  <button 
-                    key={format}
-                    onClick={() => setFormData({...formData, format})}
-                    className={`flex items-center justify-center p-6 rounded-2xl border-2 transition-all relative whitespace-pre-wrap text-center ${isWide ? 'col-span-2 md:col-span-2' : ''} ${isSelected ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-sm' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}
-                  >
-                    {isSelected && <div className="absolute -top-2 -right-2 w-6 h-6 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center"><Check className="w-3.5 h-3.5" /></div>}
-                    <span className="font-semibold text-neutral-700 text-sm md:text-base leading-relaxed">{format}</span>
-                  </button>
-                );
-              })}
+          <div className="max-w-2xl mx-auto flex flex-col gap-4">
+            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">5</div>Choose Test Format</h2>
+            {renderSubjectSelector()}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-2">
+              {['20 Marks', '40 Marks', '50 Marks', '80 Marks', 'MCQ Based Test\n(Multiple Choice Questions)'].map(format => (
+                <button key={format} onClick={() => updateSubjectConfig('format', format)} className={`flex items-center justify-center p-6 rounded-2xl border-2 transition-all relative whitespace-pre-wrap text-center ${format.includes('MCQ') ? 'col-span-2 md:col-span-2' : ''} ${currentConfig.format === format ? 'border-[#5B7B5B] bg-[#F9FBF9] shadow-sm' : 'border-neutral-100 bg-white hover:border-[#7C9A7B]/50'}`}>
+                  {currentConfig.format === format && <div className="absolute -top-2 -right-2 w-6 h-6 bg-[#5B7B5B] text-white rounded-full flex items-center justify-center"><Check className="w-3.5 h-3.5" /></div>}
+                  <span className="font-semibold text-neutral-700 text-sm md:text-base leading-relaxed">{format}</span>
+                </button>
+              ))}
             </div>
           </div>
         )}
 
-        {/* ================= STEP 6: Focus ================= */}
+        {/* ================= STEP 6: Focus (DYNAMIC SYLLABUS) ================= */}
         {step === 6 && (
-          <div className="max-w-2xl mx-auto flex flex-col gap-6">
-            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">6</div>
-              Focus on What Matters
-            </h2>
-            <p className="text-sm text-neutral-500 mb-4">Select chapter and topics for your improvement test.</p>
-            
-            <div className="bg-white p-6 rounded-3xl border border-neutral-100 shadow-sm space-y-6">
-              
-              {/* Dropdown */}
+          <div className="max-w-2xl mx-auto flex flex-col gap-4">
+            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">6</div>Focus on What Matters</h2>
+            {renderSubjectSelector()}
+            <div className="bg-white p-6 rounded-3xl border border-neutral-100 shadow-sm space-y-6 mt-2">
               <div>
-                <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2 block">Select Chapter</label>
+                <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2 block">Select Chapter ({SUBJECT_META[activeSubject]?.label || activeSubject})</label>
                 <div className="relative">
-                  <select 
-                    value={formData.chapter}
-                    onChange={(e) => setFormData({...formData, chapter: e.target.value})}
-                    className="w-full appearance-none bg-[#FDFBF7] border border-neutral-200 rounded-xl px-4 py-3.5 text-sm font-medium text-neutral-800 focus:outline-none focus:border-[#5B7B5B] focus:ring-1 focus:ring-[#5B7B5B]"
-                  >
-                    <option>Physics - Mechanics</option>
-                    <option>Chemistry - Organic</option>
-                    <option>Biology - Human Physiology</option>
+                  <select value={currentConfig.chapter || ""} onChange={(e) => { const c = currentSyllabus.find(c => c.chapter === e.target.value); updateSubjectConfig('chapter', e.target.value); if (c) updateSubjectConfig('topics', c.topics); }} className="w-full appearance-none bg-[#FDFBF7] border border-neutral-200 rounded-xl px-4 py-3.5 text-sm font-medium text-neutral-800 focus:outline-none focus:border-[#5B7B5B] focus:ring-1 focus:ring-[#5B7B5B]">
+                    {currentSyllabus.map(c => <option key={c.chapter} value={c.chapter}>{c.chapter}</option>)}
                   </select>
                   <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400 pointer-events-none" />
                 </div>
               </div>
-
-              {/* Radio Toggles */}
               <div>
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3 block">What would you like to focus on?</label>
                 <div className="grid grid-cols-2 gap-4">
-                  {[
-                    { id: 'Full Chapter', desc: 'All topics from this chapter' },
-                    { id: 'Select Topics', desc: 'Choose specific topics' }
-                  ].map(ft => (
-                    <button 
-                      key={ft.id}
-                      onClick={() => setFormData({...formData, focusType: ft.id})}
-                      className={`flex flex-col p-4 rounded-xl border-2 transition-all text-left ${formData.focusType === ft.id ? 'border-[#5B7B5B] bg-[#F9FBF9]' : 'border-neutral-100 bg-transparent'}`}
-                    >
+                  {[{ id: 'Full Chapter', desc: 'All topics from this chapter' }, { id: 'Select Topics', desc: 'Choose specific topics' }].map(ft => (
+                    <button key={ft.id} onClick={() => updateSubjectConfig('focusType', ft.id)} className={`flex flex-col p-4 rounded-xl border-2 transition-all text-left ${currentConfig.focusType === ft.id ? 'border-[#5B7B5B] bg-[#F9FBF9]' : 'border-neutral-100 bg-transparent'}`}>
                       <div className="flex items-center gap-3 mb-1">
-                        <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${formData.focusType === ft.id ? 'border-[#5B7B5B]' : 'border-neutral-300'}`}>
-                          {formData.focusType === ft.id && <div className="w-2 h-2 bg-[#5B7B5B] rounded-full"></div>}
+                        <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${currentConfig.focusType === ft.id ? 'border-[#5B7B5B]' : 'border-neutral-300'}`}>
+                          {currentConfig.focusType === ft.id && <div className="w-2 h-2 bg-[#5B7B5B] rounded-full"></div>}
                         </div>
                         <span className="font-semibold text-neutral-800 text-sm">{ft.id}</span>
                       </div>
@@ -480,101 +603,127 @@ Keep believing in yourself. We're with you!
                   ))}
                 </div>
               </div>
-
-              {/* Checkboxes (Only if Select Topics) */}
-              <div className={`transition-all duration-300 overflow-hidden ${formData.focusType === 'Select Topics' ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+              <div className={`transition-all duration-300 overflow-hidden ${currentConfig.focusType === 'Select Topics' ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3 block">Select Topics</label>
                 <div className="space-y-3">
-                  {['Laws of Motion', 'Friction', 'Work, Power and Energy', 'Systems of Particles and Rotational Motion'].map(topic => {
-                    const isChecked = formData.topics.includes(topic);
-                    return (
-                      <label key={topic} className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`w-5 h-5 rounded-[4px] border-2 flex items-center justify-center transition-colors ${isChecked ? 'bg-[#5B7B5B] border-[#5B7B5B] text-white' : 'border-neutral-300 bg-white group-hover:border-[#7C9A7B]'}`}>
-                          {isChecked && <Check className="w-3.5 h-3.5" />}
-                        </div>
-                        <span className={`text-sm ${isChecked ? 'text-neutral-900 font-medium' : 'text-neutral-600'}`}>{topic}</span>
-                      </label>
-                    );
-                  })}
+                  {(currentSyllabus.find(c => c.chapter === currentConfig.chapter)?.topics || []).map(topic => (
+                    <label key={topic} onClick={() => toggleTopicSelection(topic)} className="flex items-center gap-3 cursor-pointer group">
+                      <div className={`w-5 h-5 rounded-[4px] border-2 flex items-center justify-center transition-colors ${(currentConfig.topics || []).includes(topic) ? 'bg-[#5B7B5B] border-[#5B7B5B] text-white' : 'border-neutral-300 bg-white group-hover:border-[#7C9A7B]'}`}>
+                        {(currentConfig.topics || []).includes(topic) && <Check className="w-3.5 h-3.5" />}
+                      </div>
+                      <span className={`text-sm ${(currentConfig.topics || []).includes(topic) ? 'text-neutral-900 font-medium' : 'text-neutral-600'}`}>{topic}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
-
             </div>
           </div>
         )}
 
-        {/* ================= STEP 7: Review ================= */}
+        {/* ================= STEP 7: Review & Schedule ================= */}
         {step === 7 && (
-        <div className="max-w-5xl mx-auto flex flex-col gap-6" id="printable-summary">
-           <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
+          <div className="max-w-5xl mx-auto flex flex-col gap-6" id="printable-summary">
+            <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">7</div>
-              Review & Schedule
+              {hasExistingSchedule ? "Your Active Schedule" : "Review & Schedule"}
             </h2>
-            <p className="text-sm text-neutral-500 mb-2">Review your test details and confirm the schedule.</p>
+            <p className="text-sm text-neutral-500 mb-2">
+              {hasExistingSchedule ? "Here is your current test routine. Click any edit button to make changes." : "Review your per-subject configurations and confirm your schedule."}
+            </p>
             
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Summary List */}
-              <div className="bg-white p-6 rounded-3xl border border-neutral-100 shadow-sm space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              
+              {/* Left Column: Schedule Overview */}
+              <div className="lg:col-span-7 space-y-6">
                 
-                <div className="grid grid-cols-[120px_1fr] gap-4 items-start border-b border-neutral-50 pb-4">
-                  <div className="flex items-center gap-2 text-neutral-500"><Calendar className="w-4 h-4"/> <span className="text-xs font-medium uppercase tracking-wider">Frequency</span></div>
-                  <div className="text-sm font-semibold text-neutral-800">{formData.frequency} times a week</div>
-                </div>
-
-                <div className="grid grid-cols-[120px_1fr] gap-4 items-start border-b border-neutral-50 pb-4">
-                  <div className="flex items-center gap-2 text-neutral-500"><CheckCircle2 className="w-4 h-4"/> <span className="text-xs font-medium uppercase tracking-wider">Days</span></div>
-                  <div className="text-sm font-semibold text-neutral-800">{formData.days.join(', ')}</div>
-                </div>
-
-                <div className="grid grid-cols-[120px_1fr] gap-4 items-start border-b border-neutral-50 pb-4">
-                  <div className="flex items-center gap-2 text-neutral-500"><Sunset className="w-4 h-4"/> <span className="text-xs font-medium uppercase tracking-wider">Time</span></div>
-                  <div className="text-sm font-semibold text-neutral-800">{formData.time} (5 PM - 9 PM)</div>
-                </div>
-
-                <div className="grid grid-cols-[120px_1fr] gap-4 items-start border-b border-neutral-50 pb-4">
-                  <div className="flex items-center gap-2 text-neutral-500"><BookOpenText className="w-4 h-4"/> <span className="text-xs font-medium uppercase tracking-wider">Subjects</span></div>
-                  <div className="flex flex-wrap gap-2">
-                    {formData.subjects.map(s => <span key={s} className="px-2 py-1 bg-[#F0F5F0] text-[#5B7B5B] rounded-md text-[10px] font-bold">{s}</span>)}
+                <div className="bg-white p-6 rounded-3xl border border-neutral-100 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                    <h3 className="text-sm font-bold text-neutral-800 uppercase tracking-wider flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-[#5B7B5B]" /> Weekly Schedule Overview
+                    </h3>
+                    <button onClick={() => setStep(1)} className="px-3 py-1 bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white rounded-lg text-xs font-semibold text-neutral-600 transition-colors flex items-center gap-1.5 no-print">
+                      <Pencil className="w-3 h-3" /> Edit Schedule
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div className="bg-[#FAF8F3] p-3 rounded-2xl">
+                      <span className="text-[10px] text-neutral-400 font-bold uppercase block">Frequency</span>
+                      <span className="text-sm font-bold text-neutral-800">{formData.frequency}x / week</span>
+                    </div>
+                    <div className="bg-[#FAF8F3] p-3 rounded-2xl">
+                      <span className="text-[10px] text-neutral-400 font-bold uppercase block">Test Days</span>
+                      <span className="text-sm font-bold text-[#5B7B5B]">{formData.days.join(', ')}</span>
+                    </div>
+                    <div className="bg-[#FAF8F3] p-3 rounded-2xl">
+                      <span className="text-[10px] text-neutral-400 font-bold uppercase block">Time Slot</span>
+                      <span className="text-sm font-bold text-neutral-800">{formData.time}</span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-[120px_1fr] gap-4 items-start border-b border-neutral-50 pb-4">
-                  <div className="flex items-center gap-2 text-neutral-500"><Cpu className="w-4 h-4"/> <span className="text-xs font-medium uppercase tracking-wider">Test Type</span></div>
-                  <div className="text-sm font-semibold text-neutral-800">{formData.testType}</div>
-                </div>
+                <div className="space-y-4">
+                  <h3 className="text-sm font-bold text-neutral-800 uppercase tracking-wider pl-1">
+                    Subject-Wise Test Plans ({formData.subjects.length})
+                  </h3>
+                  {formData.subjects.map(subId => {
+                    const cfg = formData.subjectConfigs[subId] || {};
+                    const meta = SUBJECT_META[subId] || { label: subId, icon: Target };
+                    const assignedDays = Object.entries(formData.dayAssignments || {}).filter(([_, assignedSub]) => assignedSub === subId).map(([day]) => day);
 
-                <div className="grid grid-cols-[120px_1fr] gap-4 items-start border-b border-neutral-50 pb-4">
-                  <div className="flex items-center gap-2 text-neutral-500"><Mountain className="w-4 h-4"/> <span className="text-xs font-medium uppercase tracking-wider">Difficulty</span></div>
-                  <div className="text-sm font-semibold text-neutral-800">{formData.difficulty}</div>
-                </div>
+                    return (
+                      <div key={subId} className="bg-white p-5 rounded-3xl border border-neutral-100 shadow-sm space-y-3.5 relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-1.5 h-full bg-[#5B7B5B]"></div>
+                        <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                          <div className="flex items-center gap-2.5 font-bold text-neutral-900 text-base">
+                            <div className="p-1.5 rounded-lg bg-[#F0F5F0] text-[#5B7B5B]"><meta.icon className="w-5 h-5" /></div>{meta.label}
+                          </div>
+                          <span className="px-2.5 py-1 bg-[#F0F5F0] text-[#5B7B5B] rounded-full text-[11px] font-bold">{cfg.format}</span>
+                        </div>
 
-                <div className="grid grid-cols-[120px_1fr] gap-4 items-start border-b border-neutral-50 pb-4">
-                  <div className="flex items-center gap-2 text-neutral-500"><FileText className="w-4 h-4"/> <span className="text-xs font-medium uppercase tracking-wider">Test Format</span></div>
-                  <div className="text-sm font-semibold text-neutral-800">{formData.format}</div>
-                </div>
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="text-neutral-400 font-semibold uppercase text-[10px]">Assigned Days:</span>
+                          <div className="flex flex-wrap gap-1">
+                            {assignedDays.length > 0 ? assignedDays.map(d => <span key={d} className="px-2 py-0.5 bg-[#5B7B5B]/10 text-[#5B7B5B] font-bold rounded text-[11px]">{d}</span>) : <span className="text-neutral-500 italic text-[11px]">No specific day (Optional backup subject)</span>}
+                          </div>
+                        </div>
 
-                <div className="grid grid-cols-[120px_1fr] gap-4 items-start">
-                  <div className="flex items-center gap-2 text-neutral-500"><Target className="w-4 h-4"/> <span className="text-xs font-medium uppercase tracking-wider">Focus</span></div>
-                  <div>
-                    <div className="text-sm font-semibold text-neutral-800 mb-1">{formData.chapter}</div>
-                    {formData.focusType === 'Select Topics' && (
-                      <div className="text-[11px] text-neutral-500 leading-snug">Topics: {formData.topics.join(', ')}</div>
-                    )}
-                  </div>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div><span className="text-neutral-400 block text-[10px] uppercase font-semibold">Test Type</span><span className="font-semibold text-neutral-800">{cfg.testType}</span></div>
+                          <div><span className="text-neutral-400 block text-[10px] uppercase font-semibold">Difficulty</span><span className="font-semibold text-neutral-800">{cfg.difficulty}</span></div>
+                        </div>
+
+                        <div className="bg-[#FAF8F3] p-3 rounded-2xl text-xs">
+                          <span className="text-neutral-400 block text-[10px] uppercase font-semibold mb-0.5">Focus Chapter</span>
+                          <span className="font-bold text-neutral-800 block mb-1">{cfg.chapter}</span>
+                          {cfg.focusType === 'Select Topics' ? <span className="text-neutral-500 text-[11px] leading-snug block"><strong className="text-neutral-700">Topics:</strong> {(cfg.topics || []).join(', ')}</span> : <span className="text-[#5B7B5B] font-medium text-[11px]">Full Chapter Assessment</span>}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-neutral-100 no-print">
+                          <span className="text-[10px] text-neutral-400 font-bold uppercase mr-1">Quick Edit:</span>
+                          <button onClick={() => { setActiveSubject(subId); setStep(3); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Type</button>
+                          <button onClick={() => { setActiveSubject(subId); setStep(4); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Difficulty</button>
+                          <button onClick={() => { setActiveSubject(subId); setStep(5); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Format</button>
+                          <button onClick={() => { setActiveSubject(subId); setStep(6); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Focus & Topics</button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
 
               </div>
 
-              {/* Success Card & Action Button */}
-              <div className="flex flex-col items-center justify-center gap-8">
+              {/* Right Column: Success Card */}
+              <div className="lg:col-span-5 flex flex-col items-center justify-center gap-8 sticky top-6">
                 <div className="bg-[#F9FBF9] w-full rounded-3xl p-8 border border-[#5B7B5B]/20 flex flex-col items-center text-center relative overflow-hidden">
-                   <div className="absolute top-0 right-0 w-32 h-32 bg-white rounded-bl-[100px] opacity-40 mix-blend-overlay"></div>
-                   
-                   <img src="/src/assets/Caracters/ScheduleFinish.webp" alt="Success Mascot" className="w-40 h-40 object-contain drop-shadow-lg mb-6 animate-float" />
-                   
-                   <h3 className="text-2xl font-serif text-[#4A644A] mb-2">You're all set!</h3>
-                   <p className="text-sm text-neutral-600 font-medium">Your test will be scheduled as per your preferences. Stay consistent and keep growing.</p>
-                   <Sprout className="w-5 h-5 text-[#7C9A7B] mt-4" />
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-white rounded-bl-[100px] opacity-40 mix-blend-overlay"></div>
+                  <img src="/src/assets/Caracters/ScheduleFinish.webp" alt="Success Mascot" className="w-40 h-40 object-contain drop-shadow-lg mb-6 animate-float" />
+                  
+                  {/* Dynamic Heading based on DB existence */}
+                  <h3 className="text-2xl font-serif text-[#4A644A] mb-2">
+                    {hasExistingSchedule ? "Schedule Active!" : "You're all set!"}
+                  </h3>
+                  <p className="text-sm text-neutral-600 font-medium leading-relaxed">Your customized test routine is ready. Stay consistent and keep growing!</p>
+                  <Sprout className="w-5 h-5 text-[#7C9A7B] mt-4" />
                 </div>
                 
                 <div className="w-full flex items-center gap-4 mt-auto no-print">
@@ -582,87 +731,60 @@ Keep believing in yourself. We're with you!
                     Back
                   </button>
                   <button 
-                    onClick={() => {
-                      alert('Test Scheduled Successfully!');
+                    onClick={async () => {
+                      try {
+                        const token = localStorage.getItem('token');
+                        await fetch(`${API_BASE_URL}/api/tests/schedule`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                          body: JSON.stringify(formData)
+                        });
+                      } catch (err) { console.error("Backend schedule sync error:", err); }
+                      
+                      alert(hasExistingSchedule ? '✅ Schedule updated successfully!' : '🎉 Your customized test routine has been officially scheduled!');
                       navigate('/dashboard');
                     }} 
                     className="flex-1 bg-[#4A644A] text-white py-4 rounded-xl font-semibold hover:bg-[#3A503A] transition-colors shadow-lg flex items-center justify-center gap-2"
                   >
-                    <Calendar className="w-5 h-5" /> Schedule Test
+                    {/* Dynamic Button Text based on DB existence */}
+                    <Calendar className="w-5 h-5" /> {hasExistingSchedule ? "Update Schedule" : "Schedule Test"}
                   </button>
                 </div>
               </div>
+
             </div>
           </div>
         )}
 
       </div>
 
-      {/* --- FOOTER NAVIGATION BUTTONS (For Steps 1-6) --- */}
+      {/* --- FOOTER NAVIGATION BUTTONS --- */}
       {step < 7 && (
         <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t border-neutral-100 p-4 z-40">
           <div className="max-w-5xl mx-auto flex items-center justify-between">
-            <button 
-              onClick={handleBack} 
-              className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${step === 1 ? 'opacity-0 pointer-events-none' : 'text-neutral-500 hover:bg-neutral-100'}`}
-            >
-              <ArrowLeft className="w-4 h-4" /> Back
-            </button>
-            
-            {/* Dots Indicator */}
-            <div className="hidden sm:flex items-center gap-2">
-              {STEPS.map(s => (
-                <div key={s.id} className={`w-2 h-2 rounded-full transition-all duration-300 ${s.id === step ? 'w-6 bg-[#5B7B5B]' : 'bg-neutral-200'}`}></div>
-              ))}
-            </div>
-
-            <button 
-              onClick={handleNext} 
-              className="flex items-center gap-2 bg-[#5B7B5B] text-white px-8 py-3 rounded-xl font-medium hover:bg-[#4A644A] transition-all shadow-md group"
-            >
-              Continue <ChevronDown className="w-4 h-4 -rotate-90 group-hover:translate-x-1 transition-transform" />
-            </button>
+            <button onClick={handleBack} className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${step === 1 ? 'opacity-0 pointer-events-none' : 'text-neutral-500 hover:bg-neutral-100'}`}><ArrowLeft className="w-4 h-4" /> Back</button>
+            <div className="hidden sm:flex items-center gap-2">{STEPS.map(s => <div key={s.id} className={`w-2 h-2 rounded-full transition-all duration-300 ${s.id === step ? 'w-6 bg-[#5B7B5B]' : 'bg-neutral-200'}`}></div>)}</div>
+            <button onClick={handleNext} className="flex items-center gap-2 bg-[#5B7B5B] text-white px-8 py-3 rounded-xl font-medium hover:bg-[#4A644A] transition-all shadow-md group">Continue <ChevronDown className="w-4 h-4 -rotate-90 group-hover:translate-x-1 transition-transform" /></button>
           </div>
         </div>
       )}
 
-      {/* --- EXTRA FOOTER DETAILS (Optional as per screenshot) --- */}
+      {/* --- EXTRA FOOTER DETAILS --- */}
       {step === 7 && (
         <div className="w-full bg-[#FAF8F3] border-t border-[#7C9A7B]/20 py-4 px-6 mt-10 shrink-0">
           <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="p-2 bg-white rounded-lg border border-[#7C9A7B]/30">
-              {/* <Sprout className="w-5 h-5 text-[#5B7B5B]" /> */}
-                          <img 
-  src="/src/assets/Caracters/ColugoBadge.webp" 
-  alt="Motivational Plant" 
-  className="w-16 h-16 object-contain mx-auto  group-hover:scale-110 transition-transform opacity-70" 
-/>
-              </div>
-              <div>
-                <p className="font-semibold text-sm text-neutral-800">HeyColugo Bookmark</p>
-                <p className="text-xs text-neutral-500">Your trust. Our promise.</p>
-              </div>
+              <div className="p-2 bg-white rounded-lg border border-[#7C9A7B]/30"><img src="/src/assets/Caracters/ColugoBadge.webp" alt="Motivational Plant" className="w-16 h-16 object-contain mx-auto group-hover:scale-110 transition-transform opacity-70" /></div>
+              <div><p className="font-semibold text-sm text-neutral-800">HeyColugo Bookmark</p><p className="text-xs text-neutral-500">Your trust. Our promise.</p></div>
             </div>
             <p className="text-xs font-medium text-center text-[#5B7B5B]">Every test you take is a step toward your goal.<br/>Keep believing in yourself. We're with you!</p>
-         <div className="flex items-center gap-3 no-print">
-              <button 
-                onClick={handleDownload}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 hover:bg-neutral-50 transition-colors"
-              >
-                <Download className="w-4 h-4" /> Download Details
-              </button>
-              <button 
-                onClick={handlePrint}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 hover:bg-neutral-50 transition-colors"
-              >
-                <Printer className="w-4 h-4" /> Print
-              </button>
+            <div className="flex items-center gap-3 no-print">
+              <button onClick={handleDownload} className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 hover:bg-neutral-50 transition-colors"><Download className="w-4 h-4" /> Download Details</button>
+              <button onClick={handlePrint} className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs font-medium text-neutral-600 hover:bg-neutral-50 transition-colors"><Printer className="w-4 h-4" /> Print</button>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }

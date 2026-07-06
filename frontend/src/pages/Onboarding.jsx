@@ -1,187 +1,398 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   CheckCircle2, User, Users, BookOpen, GraduationCap, 
   Building, Globe, Target, Trophy, Smile, Meh, Frown, 
-  Sun, Moon, Brain, PenTool, Eye, Layout, ChevronRight, ChevronLeft, Backpack, PencilRuler, Calculator, Microscope, Atom, Sparkles, Landmark, Library, Map, Compass, Shapes, Stethoscope, Cpu, Briefcase, ClipboardList, Medal, Star, CloudRain, TrendingUp, Wind, FlaskConical, Sprout, Pi, BookOpenText, MoreHorizontal, Timer, Scale, Hourglass,Heart, ArrowRight
+  Sun, Moon, Brain, PenTool, Eye, Layout, ChevronRight, ChevronLeft, Backpack, PencilRuler, Calculator, Microscope, Atom, Sparkles, Landmark, Library, Map, Compass, Shapes, Stethoscope, Cpu, Briefcase, ClipboardList, Medal, Star, CloudRain, TrendingUp, Wind, FlaskConical, Sprout, Pi, BookOpenText, MoreHorizontal, Timer, Scale, Hourglass, Heart, ArrowRight
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+// --- API CONFIGURATION ---
+// Automatically uses production URL if deployed, otherwise falls back to local development
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // --- CONFIGURATION DATA ---
-// Added 'mascotImage' and 'plantImage' to each step to make them dynamic!
-const QUESTIONS = [
-  {
-    id: 1,
-    title: "Who are you?",
-    subtitle: "This helps us personalize your experience.",
-    type: 'single',
-    options: [
-      { id: 'student', label: "I'm a Student", image: '/src/assets/Caracters/Student.webp' },
-      { id: 'parent', label: "I'm a Parent", image: '/src/assets/Caracters/Parent.webp' },
-      { id: 'teacher', label: "I'm a Teacher", image: '/src/assets/Caracters/Teacher.webp' },
-    ],
-    mascotText: "Great! You're taking the first step.",
-    mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant1.webp'
-  },
-  {
-    id: 2,
-    title: "Which class are you in?",
-    subtitle: "Let's find the right level for you.",
-    type: 'single',
-    options: [
-      { id: '6th', label: "6th", icon: Backpack },
-      { id: '7th', label: "7th", icon: PencilRuler },
-      { id: '8th', label: "8th", icon: Calculator },
-      { id: '9th', label: "9th", icon: Microscope },
-      { id: '10th', label: "10th", icon: Target },
-      { id: '11th', label: "11th", icon: Atom },
-      { id: '12th', label: "12th", icon: GraduationCap },
-      { id: 'other_class', label: "Other", icon: Sparkles },
-    ],
-    mascotText: "Nice! Every class is a new chapter of growth.",
-    mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant2.webp'
-  },
-  {
-    id: 3,
-    title: "What is your board?",
-    subtitle: "Choose your board / stream.",
-    type: 'single',
-    options: [
-      { id: 'cbse', label: "CBSE", icon: Landmark },
-      { id: 'icse', label: "ICSE", icon: Library },
-      { id: 'state', label: "State Board", icon: Map },
-      { id: 'ib', label: "IB", icon: Globe },
-      { id: 'igcse', label: "IGCSE", icon: Compass },
-      { id: 'other_board', label: "Other", icon: Shapes },
-    ],
-    mascotText: "Got it! We'll customize things just for you.",
-   mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant3.webp'
-  },
-  {
-    id: 4,
-    title: "What are you preparing for?",
-    subtitle: "You can pick more than one.",
-    type: 'multi',
-    options: [
-      { id: 'neet', label: "NEET", icon: Stethoscope },
-      { id: 'jee', label: "JEE", icon: Cpu },
-      { id: 'upsc', label: "UPSC", icon: Briefcase },
-      { id: 'school', label: "School Exams", icon: ClipboardList },
-      { id: 'olympiads', label: "Olympiads", icon: Medal },
-      { id: 'other_goal', label: "Other", icon: Star },
-    ],
-    mascotText: "Amazing goals! We'll help you get there.",
-    mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant4.webp'
-  },
-  {
-    id: 5,
-    title: "How has studying been feeling lately?",
-    subtitle: "This helps us support you better.",
-    type: 'single',
-    options: [
-      { id: 'comfortable', label: "Comfortable", icon: Smile },
-      { id: 'stressed', label: "Stressed", icon: CloudRain },
-      { id: 'improving', label: "Slowly Improving", icon: TrendingUp },
-      { id: 'overwhelming', label: "Overwhelming Sometimes", icon: Wind },
-    ],
-    mascotText: "Small steps make a big difference.",
-   mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant5.webp'
-  },
-  {
-    id: 6,
-    title: "When does your mind feel freshest?",
-    subtitle: "We'll schedule your tests around it.",
-    type: 'single',
-    options: [
-      { id: 'morning', label: "Morning Person", bgImage: '/src/assets/Backgrounds/morning.webp' },
-      { id: 'evening', label: "Evening Person", bgImage: '/src/assets/Backgrounds/evening.webp' },
-    ],
-    mascotText: "Morning energy is beautiful!",
-    mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant6.webp'
-  },
-  {
-    id: 7,
-    title: "What helps you learn best?",
-    subtitle: "Pick what works for you.",
-    type: 'single',
-    options: [
-      { id: 'concepts', label: "Understand Concepts", icon: Brain },
-      { id: 'practice', label: "Practice & Solve", icon: PenTool },
-      { id: 'visual', label: "Visual Learning", icon: Eye },
-      { id: 'mixed', label: "Mixed Approach", icon: Layout },
-    ],
-    mascotText: "Perfect blend! We'll design tests that fit you.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant7.webp'
-  },
-  {
-    id: 8,
-    title: "Which subjects do you want to focus on?",
-    subtitle: "Select all that apply.",
-    type: 'multi',
-    options: [
-      { id: 'physics', label: "Physics", icon: Atom },
-      { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
-      { id: 'biology', label: "Biology", icon: Sprout },
-      { id: 'maths', label: "Mathematics", icon: Pi },
-      { id: 'english', label: "English", icon: BookOpenText },
-      { id: 'other_sub', label: "Other", icon: MoreHorizontal },
-    ],
-    mascotText: "Great choices! Let's make them your strength.",
-   mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant8.webp'
-  },
-  {
-    id: 9,
-    title: "How would you like your tests to feel?",
-    subtitle: "This helps us design the right tests.",
-    type: 'single',
-    options: [
-      { id: 'short', label: "Short & Frequent", desc: "Little by little, we grow.", icon: Timer },
-      { id: 'balanced', label: "Balanced", desc: "A good mix works best.", icon: Scale },
-      { id: 'long', label: "Long & Deep", desc: "I like to go deep.", icon: Hourglass },
-    ],
-    mascotText: "Short & frequent keeps growth steady! 🌱",
-   mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant9.webp'
-  },
-  {
-    id: 10,
-    title: "Anything else we should know about you?",
-    subtitle: "Share anything that matters.",
-    type: 'text',
-    mascotText: "Thanks! This will help us support you better.",
-    mascotImage: '/src/assets/Caracters/HappySeed.webp',
-    plantImage: '/src/assets/PlantGrowth/plant10.webp'
-  }
-];
-// --- SEED OPTIONS ---
-const SEED_OPTIONS = [
-  { id: 'mango', name: 'Mango Tree', icon: '🥭', personality: 'Steady & Reliable', message: 'Great things take time.' },
-  { id: 'cherry', name: 'Cherry Blossom', icon: '🌸', personality: 'Creative & Curious', message: 'Growth can be beautiful too.' },
-  { id: 'apple', name: 'Apple Tree', icon: '🍎', personality: 'Explorer & Achiever', message: 'Every effort bears fruit.' },
-  { id: 'orange', name: 'Orange Tree', icon: '🍊', personality: 'Energetic & Optimistic', message: 'Keep growing, keep shining.' },
-  { id: 'gulmohar', name: 'Gulmohar Tree', icon: '🌺', personality: 'Bold & Confident', message: 'Stand out by growing.' },
-];
+const SUBJECT_MAP_COMBINED = {
+  // --- Middle School (6th - 8th) ---
+  '6th': [
+    { id: 'science', label: "Science", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'social', label: "Social Science", icon: Globe },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+  '7th': [
+    { id: 'science', label: "Science", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'social', label: "Social Science", icon: Globe },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+  '8th': [
+    { id: 'science', label: "Science", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'social', label: "Social Science", icon: Globe },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+
+  // --- 🔬 Secondary School (9th & 10th) - Mapped by Boards ---
+  '9th_cbse': [
+    { id: 'science', label: "Science (PCB)", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'social', label: "Social Science", icon: Globe },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+  '10th_cbse': [
+    { id: 'science', label: "Science (PCB)", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'social', label: "Social Science", icon: Globe },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+  '9th_icse': [
+    { id: 'science', label: "Science (PCB)", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'social', label: "HCG (Social)", icon: Globe },
+    { id: 'english', label: "English", icon: BookOpenText },
+  ],
+  '10th_icse': [
+    { id: 'science', label: "Science (PCB)", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'social', label: "HCG (Social)", icon: Globe },
+    { id: 'english', label: "English", icon: BookOpenText },
+  ],
+  '9th_state': [
+    { id: 'science', label: "Science & Tech", icon: Atom },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'social', label: "Social Sciences", icon: Globe },
+    { id: 'english', label: "English", icon: BookOpenText },
+  ],
+  '10th_state': [
+    { id: 'science', label: "Science & Tech", icon: Atom },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'social', label: "Social Sciences", icon: Globe },
+    { id: 'english', label: "English", icon: BookOpenText },
+  ],
+
+  // --- Grade-Level Fallbacks (For IB, IGCSE, or Other Boards) ---
+  '9th': [
+    { id: 'science', label: "Science", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'social', label: "Social Science", icon: Globe },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+  '10th': [
+    { id: 'science', label: "Science", icon: Microscope },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'social', label: "Social Science", icon: Globe },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+  '11th': [
+    { id: 'physics', label: "Physics", icon: Atom },
+    { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'biology', label: "Biology", icon: Sprout },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+  '12th': [
+    { id: 'physics', label: "Physics", icon: Atom },
+    { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'biology', label: "Biology", icon: Sprout },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+  ],
+
+  // --- 🚀 Higher Secondary (11th & 12th) - Split Streams ---
+  '11th_cbse': [
+    { id: 'physics', label: "Physics", icon: Atom },
+    { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'biology', label: "Biology", icon: Sprout },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'cs', label: "Computer Science", icon: Cpu },
+  ],
+  '12th_cbse': [
+    { id: 'physics', label: "Physics", icon: Atom },
+    { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'biology', label: "Biology", icon: Sprout },
+    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'cs', label: "Computer Science", icon: Cpu },
+  ],
+  '11th_state': [
+    { id: 'physics', label: "Physics", icon: Atom },
+    { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'biology', label: "Biology", icon: Sprout },
+    { id: 'accounts', label: "Accountancy", icon: Calculator },
+    { id: 'economics', label: "Economics", icon: TrendingUp },
+  ],
+  '12th_state': [
+    { id: 'physics', label: "Physics", icon: Atom },
+    { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'maths', label: "Mathematics", icon: Pi },
+    { id: 'biology', label: "Biology", icon: Sprout },
+    { id: 'accounts', label: "Accountancy", icon: Calculator },
+    { id: 'economics', label: "Economics", icon: TrendingUp },
+  ],
+  '11th_ib': [
+    { id: 'hl_maths', label: "Mathematics HL", icon: Pi },
+    { id: 'physics', label: "Physics", icon: Atom },
+    { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'ess', label: "Env. Systems", icon: Sprout },
+    { id: 'business', label: "Business Mgmt", icon: Briefcase },
+  ],
+  '12th_ib': [
+    { id: 'hl_maths', label: "Mathematics HL", icon: Pi },
+    { id: 'physics', label: "Physics", icon: Atom },
+    { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'ess', label: "Env. Systems", icon: Sprout },
+    { id: 'business', label: "Business Mgmt", icon: Briefcase },
+  ]
+};
+
 export default function Onboarding() {
   const navigate = useNavigate();
-  // step 0 is the welcome screen, 1-10 are questions, 11 is the final success screen
+  const location = useLocation();
+
+  const [dbTrees, setDbTrees] = useState([]);
+  const [loadingTrees, setLoadingTrees] = useState(true);
+
+  // --- AUTHENTICATION & IDENTITY STATES ---
+  const [userEmail, setUserEmail] = useState('');
+  const [userName, setUserName] = useState('');
+
+  // --- LAYOUT STATES ---
   const [step, setStep] = useState(0); 
   const [answers, setAnswers] = useState({});
-const [selectedSeed, setSelectedSeed] = useState(null); // Added state for the seed!
-const [treeName, setTreeName] = useState(""); // Add this line!
-  const currentQuestion = QUESTIONS[step - 1];
+  const [selectedSeed, setSelectedSeed] = useState(null); 
+  const [treeName, setTreeName] = useState(""); 
 
-  // --- HANDLERS ---
+  useEffect(() => {
+    const loadDynamicSeeds = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/trees/list`);
+        const data = await response.json();
+        if (response.ok && data.length > 0) {
+          setDbTrees(data);
+          setSelectedSeed(data[0]._id); 
+        }
+      } catch (error) {
+        console.error("Error loading trees from database:", error);
+      } finally {
+        setLoadingTrees(false);
+      }
+    };
+    loadDynamicSeeds();
+  }, []);
+
+  const QUESTIONS = [
+    {
+      id: 1,
+      title: "Who are you?",
+      subtitle: "This helps us personalize your experience.",
+      type: 'single',
+      options: [
+        { id: 'student', label: "I'm a Student", image: '/src/assets/Caracters/Student.webp' },
+        { id: 'parent', label: "I'm a Parent", image: '/src/assets/Caracters/Parent.webp' },
+        { id: 'teacher', label: "I'm a Teacher", image: '/src/assets/Caracters/Teacher.webp' },
+      ],
+      mascotText: "Great! You're taking the first step.",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant1.webp'
+    },
+    {
+      id: 2,
+      title: "Which class are you in?",
+      subtitle: "Let's find the right level for you.",
+      type: 'single',
+      options: [
+        { id: '6th', label: "6th", icon: Backpack },
+        { id: '7th', label: "7th", icon: PencilRuler },
+        { id: '8th', label: "8th", icon: Calculator },
+        { id: '9th', label: "9th", icon: Microscope },
+        { id: '10th', label: "10th", icon: Target },
+        { id: '11th', label: "11th", icon: Atom },
+        { id: '12th', label: "12th", icon: GraduationCap },
+        { id: 'other_class', label: "Other", icon: Sparkles },
+      ],
+      mascotText: "Nice! Every class is a new chapter of growth.",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant2.webp'
+    },
+    {
+      id: 3,
+      title: "What is your board?",
+      subtitle: "Choose your board / stream.",
+      type: 'single',
+      options: [
+        { id: 'cbse', label: "CBSE", icon: Landmark },
+        { id: 'icse', label: "ICSE", icon: Library },
+        { id: 'state', label: "State Board", icon: Map },
+        { id: 'ib', label: "IB", icon: Globe },
+        { id: 'igcse', label: "IGCSE", icon: Compass },
+        { id: 'other_board', label: "Other", icon: Shapes },
+      ],
+      mascotText: "Got it! We'll customize things just for you.",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant3.webp'
+    },
+    {
+      id: 4,
+      title: "What are you preparing for?",
+      subtitle: "You can pick more than one.",
+      type: 'multi',
+      options: [
+        { id: 'neet', label: "NEET", icon: Stethoscope },
+        { id: 'jee', label: "JEE", icon: Cpu },
+        { id: 'upsc', label: "UPSC", icon: Briefcase },
+        { id: 'school', label: "School Exams", icon: ClipboardList },
+        { id: 'olympiads', label: "Olympiads", icon: Medal },
+        { id: 'other_goal', label: "Other", icon: Star },
+      ],
+      mascotText: "Amazing goals! We'll help you get there.",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant4.webp'
+    },
+    {
+      id: 5,
+      title: "How has studying been feeling lately?",
+      subtitle: "This helps us support you better.",
+      type: 'single',
+      options: [
+        { id: 'comfortable', label: "Comfortable", icon: Smile },
+        { id: 'stressed', label: "Stressed", icon: CloudRain },
+        { id: 'improving', label: "Slowly Improving", icon: TrendingUp },
+        { id: 'overwhelming', label: "Overwhelming Sometimes", icon: Wind },
+      ],
+      mascotText: "Small steps make a big difference.",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant5.webp'
+    },
+    {
+      id: 6,
+      title: "When does your mind feel freshest?",
+      subtitle: "We'll schedule your tests around it.",
+      type: 'single',
+      options: [
+        { id: 'morning', label: "Morning Person", bgImage: '/src/assets/Backgrounds/morning.webp' },
+        { id: 'evening', label: "Evening Person", bgImage: '/src/assets/Backgrounds/evening.webp' },
+      ],
+      mascotText: "Morning energy is beautiful!",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant6.webp'
+    },
+    {
+      id: 7,
+      title: "What helps you learn best?",
+      subtitle: "Pick what works for you.",
+      type: 'single',
+      options: [
+        { id: 'concepts', label: "Understand Concepts", icon: Brain },
+        { id: 'practice', label: "Practice & Solve", icon: PenTool },
+        { id: 'visual', label: "Visual Learning", icon: Eye },
+        { id: 'mixed', label: "Mixed Approach", icon: Layout },
+      ],
+      mascotText: "Perfect blend! We'll design tests that fit you.",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant7.webp'
+    },
+    {
+      id: 8,
+      title: "Which subjects do you want to focus on?",
+      subtitle: "Select all that apply.",
+      type: 'multi',
+      options: SUBJECT_MAP_COMBINED[`${answers[2]}_${answers[3]}`] || 
+               SUBJECT_MAP_COMBINED[answers[2]] || [
+                 { id: 'physics', label: "Physics", icon: Atom },
+                 { id: 'chemistry', label: "Chemistry", icon: FlaskConical },
+                 { id: 'biology', label: "Biology", icon: Sprout },
+                 { id: 'maths', label: "Mathematics", icon: Pi },
+                 { id: 'english', label: "English", icon: BookOpenText },
+                 { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+               ],
+      mascotText: "Great choices! Let's make them your strength.",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant8.webp'
+    },
+    {
+      id: 9,
+      title: "How would you like your tests to feel?",
+      subtitle: "This helps us design the right tests.",
+      type: 'single',
+      options: [
+        { id: 'short', label: "Short & Frequent", desc: "Little by little, we grow.", icon: Timer },
+        { id: 'balanced', label: "Balanced", desc: "A good mix works best.", icon: Scale },
+        { id: 'long', label: "Long & Deep", desc: "I like to go deep.", icon: Hourglass },
+      ],
+      mascotText: "Short & frequent keeps growth steady! 🌱",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant9.webp'
+    },
+    {
+      id: 10,
+      title: "Anything else we should know about you?",
+      subtitle: "Share anything that matters.",
+      type: 'text',
+      mascotText: "Thanks! This will help us support you better.",
+      mascotImage: '/src/assets/Caracters/HappySeed.webp',
+      plantImage: '/src/assets/PlantGrowth/plant10.webp'
+    }
+  ];
+
+  const currentQuestion = QUESTIONS[step - 1] || QUESTIONS[0];
+
+  // --- SECURITY GUARD & USER EXTRACTION ---
+  useEffect(() => {
+    const stateEmail = location.state?.email;
+    const storedUserString = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+
+    if (storedUserString) {
+      const userObj = JSON.parse(storedUserString);
+      setUserName(userObj.fullName || 'Explorer');
+      setUserEmail(userObj.email || stateEmail || '');
+    } else if (stateEmail) {
+      setUserEmail(stateEmail);
+      setUserName('Explorer');
+    }
+  }, [location.state, navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    navigate('/login');
+  };
+
+  // --- UPDATED HANDLERS WITH RACE CONDITION & STATE RESET SAFETY ---
   const handleSelection = (optionId, type) => {
     if (type === 'single') {
-      setAnswers(prev => ({ ...prev, [step]: optionId }));
-      setTimeout(() => handleNext(), 400); 
+      const currentStep = step;
+      setAnswers(prev => {
+        const updatedState = { ...prev, [step]: optionId };
+        
+        // SAFETY CHECK: If Class (Step 2) OR Board (Step 3) changes, clear Step 8 subjects!
+        if (step === 2 || step === 3) {
+          updatedState[8] = []; 
+        }
+        
+        return updatedState;
+      });
+      
+      // Prevents skipping two steps if user rapidly clicks multiple options
+      setTimeout(() => {
+        setStep(prevStep => (prevStep === currentStep && prevStep < 12 ? prevStep + 1 : prevStep));
+      }, 400); 
     } else if (type === 'multi') {
       setAnswers(prev => {
         const currentSelected = prev[step] || [];
@@ -198,7 +409,7 @@ const [treeName, setTreeName] = useState(""); // Add this line!
     setAnswers(prev => ({ ...prev, [step]: e.target.value }));
   };
 
-const handleNext = () => {
+  const handleNext = () => {
     if (step < 12) setStep(step + 1);
   };
 
@@ -206,72 +417,53 @@ const handleNext = () => {
     if (step > 0) setStep(step - 1);
   };
 
-const handleFinish = () => {
-  // Save the user's selected tree ID and the name they typed to localStorage
-  if (selectedSeed) {
-    localStorage.setItem('userTreeType', selectedSeed);
-  }
-  if (treeName) {
-    localStorage.setItem('userTreeName', treeName);
-  }
+  const handleFinish = async () => {
+    if (!selectedSeed) {
+      alert("Please select a seed variant before completing onboarding layout.");
+      return;
+    }
   
-  console.log("Final User Data saved:", { ...answers, treeType: selectedSeed, treeName });
+    try {
+      const onboardingPayload = {
+        treeLibraryId: selectedSeed, 
+        seedName: treeName || "My Tree", 
+        role: answers[1] || "student",                // Step 1: Role Selection
+        currentClass: answers[2] || "Not Specified",  // Step 2: Class Grade
+        educationBoard: answers[3] || "Not Specified",// Step 3: Board Curriculum
+        preparingFor: answers[4] || [],               // Step 4: Exam Targets Array
+        studyFeeling: answers[5] || "Neutral",        // Step 5: Study Feelings
+        freshestTime: answers[6] || "morning",        // Step 6: Mind Freshest Time
+        bestLearningMethod: answers[7] || "Mixed",    // Step 7: Learning Method
+        focusSubjects: answers[8] || [],              // Step 8: Core Subjects Array
+        testPreference: answers[9] || "balanced",     // Step 9: Test Length Format
+        additionalNotes: answers[10] || ""            // Step 10: Additional Text Notes
+      };
   
-  // Navigate to Dashboard
-  navigate('/dashboard'); 
-};
-
-  // --- VIEW RENDERERS ---
+      const response = await fetch(`${API_BASE_URL}/api/trees/complete-onboarding`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify(onboardingPayload)
+      });
+  
+      const result = await response.json();
+  
+      if (response.ok) {
+        alert("🎉 Onboarding complete! Your live companion tree is officially planted.");
+        navigate('/dashboard'); 
+      } else {
+        alert(result.message || "Failed to save profile answers setup configurations.");
+      }
+  
+    } catch (error) {
+      console.error("Database sync link connection breakdown error:", error);
+      alert("Could not reach backend server.");
+    }
+  };
 
   // 1. Welcome Intro View
-  // if (step === 0) {
-  //   return (
-  //     <div className="min-h-screen relative flex flex-col items-center justify-center p-6 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
-  //       <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-md">
-          
-  //         <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-accent flex items-center justify-center bg-base-100/80 backdrop-blur-sm p-2 shadow-lg mb-6">
-  //           <img 
-  //             src="/src/assets/Logos/HeyColugoLogo.webp" 
-  //             alt="HeyColugo Logo" 
-  //             className="w-full h-full object-contain drop-shadow-sm rounded-full"
-  //           />
-  //         </div>
-
-  //         <h1 className="text-3xl font-serif text-primary mb-2">Welcome to HeyColugo</h1>
-  //         <p className="text-neutral-800 font-medium mb-10">Let's grow your learning journey.</p>
-          
-  //         <div className="relative w-64 h-64 mb-0">
-  //            <img 
-  //               src="/src/assets/Caracters/BowingSeed.webp" 
-  //               alt="Welcome Mascot" 
-  //               className="w-full h-full object-contain animate-float drop-shadow-xl"
-  //             />
-  //         </div>
-
-  //         <div className="relative bg-base-200 p-5 rounded-3xl shadow-sm border border-mist-green mb-10 w-full max-w-sm text-center">
-  //           <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 bg-base-200 border-l border-t border-mist-green transform rotate-45 rounded-tl-sm z-0"></div>
-  //           <p className="text-sm text-neutral font-medium relative z-10">
-  //             This is your seed of growth. Together, we'll help it become a strong tree. 🌱
-  //           </p>
-  //         </div>
- 
-  //         <button 
-  //           onClick={() => setStep(1)}
-  //           className="w-full sm:w-auto bg-primary text-pale-cream px-10 py-4 rounded-full font-medium hover:bg-soft-moss transition-all duration-300 shadow-md flex items-center justify-center gap-2 group"
-  //         >
-  //           Let's Begin <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-  //         </button>
-  //       </div>
-  //     </div>
-  //   );
-  // }
-
-
-
-
-
-
-// 1. Welcome Intro View (MODIFIED)
   if (step === 0) {
     return (
       <div className="min-h-screen relative flex flex-col items-center justify-center p-6 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
@@ -288,11 +480,7 @@ const handleFinish = () => {
           <h1 className="text-3xl font-serif text-primary mb-2">Welcome to HeyColugo</h1>
           <p className="text-neutral-800 font-medium mb-6">Let's grow your learning journey.</p>
           
-          {/* Shrunk the mascot slightly so the seed options fit perfectly on screen */}
-{/* Mascot & Chat Bubble Wrapper */}
           <div className="relative flex items-center justify-center gap-2 sm:gap-4 mb-8 w-full max-w-sm mx-auto">
-            
-            {/* Welcome Mascot */}
             <div className="relative w-32 h-32 sm:w-40 sm:h-40 shrink-0 z-10">
                <img 
                   src="/src/assets/Caracters/BowingSeed.webp" 
@@ -301,65 +489,69 @@ const handleFinish = () => {
                 />
             </div>
 
-            {/* Attractive Chat Bubble Beside Mascot */}
             <div className="chat chat-start -ml-4 sm:-ml-6 max-w-[180px] sm:max-w-[220px] relative z-20">
               <div className="chat-bubble bg-base-100/95 backdrop-blur-sm text-neutral text-xs sm:text-sm font-medium shadow-lg shadow-mist-green/10 border border-mist-green/40 px-4 py-3 leading-relaxed ">
                 This is your seed of growth. Together, we'll help it become a strong tree. 
                 <span className="inline-block animate-pulse ml-1 text-base">🌱</span>
               </div>
             </div>
-
           </div>
 
-          {/* --- NEW SEED SELECTION UI --- */}
-       {/* --- NEW SEED SELECTION UI --- */}
+          {/* --- SEED SELECTION UI --- */}
           <div className="relative w-full mb-6">
-
-            {/* Container for the choices */}
-            <div className="relative bgggg-gradient-to-b from-base-200/90 to-base-100/90 backdrop-blur-sm p-4 sm:p-6 rounded-3xl shadow-lg border border-mist-green/60 text-center overflow-hidden flex flex-col items-center gap-4">
+            <div className="relative bg-gradient-to-b from-base-200/90 to-base-100/90 backdrop-blur-sm p-4 sm:p-6 rounded-3xl shadow-lg border border-mist-green/60 text-center overflow-hidden flex flex-col items-center gap-4">
               
-              {/* Decorative background blurs */}
               <div className="absolute -right-8 -top-8 w-32 h-32 bg-green-400/10 rounded-full blur-2xl z-0 pointer-events-none"></div>
               <div className="absolute -left-8 -bottom-8 w-32 h-32 bg-emerald-400/10 rounded-full blur-2xl z-0 pointer-events-none"></div>
-
+            
               <div className="relative z-10 w-full">
                 <h2 className="text-lg sm:text-xl font-bold text-neutral mb-1">Select Your Seed</h2>
                 <p className="text-[11px] sm:text-xs text-neutral/70">Pick a tree that matches your personality.</p>
               </div>
-
-              {/* Flex Layout for 5 options (centers the odd one nicely) */}
+            
               <div className="relative z-10 flex flex-wrap justify-center gap-2 sm:gap-3 w-full">
-                {SEED_OPTIONS.map((seed) => {
-                  const isSelected = selectedSeed === seed.id;
-                  return (
-                    <button
-                      key={seed.id}
-                      onClick={() => setSelectedSeed(seed.id)}
-                      className={`flex flex-col items-center justify-center p-2 sm:p-3 w-[30%] sm:w-[28%] min-w-[90px] rounded-2xl border-2 transition-all duration-300 group ${
-                        isSelected 
-                          ? 'border-primary bg-white shadow-sm scale-105' 
-                          : 'border-mist-green/30 bg-base-100/60 hover:border-mist-green/80 hover:bg-base-200'
-                      }`}
-                    >
-                      <span className={`text-3xl mb-1 transition-transform duration-300 ${isSelected ? 'scale-110' : 'group-hover:scale-110 group-hover:-rotate-6'}`}>
-                        {seed.icon}
-                      </span>
-                      <span className="text-[11px] sm:text-xs font-bold text-neutral leading-tight mb-0.5">
-                        {seed.name}
-                      </span>
-                      <span className="text-[9px] text-neutral/60 leading-tight">
-                        {seed.personality}
-                      </span>
-                    </button>
-                  );
-                })}
+                {loadingTrees ? (
+                  <div className="py-6 flex flex-col items-center justify-center gap-2 text-neutral/60 w-full">
+                    <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-[11px] font-semibold">Syncing ecosystem configurations...</p>
+                  </div>
+                ) : (
+                  dbTrees.map((seed) => {
+                    const isSelected = selectedSeed === seed._id;
+                    return (
+                      <button
+                        key={seed._id}
+                        type="button"
+                        onClick={() => setSelectedSeed(seed._id)}
+                        className={`flex flex-col items-center justify-center p-2 sm:p-3 w-[30%] sm:w-[28%] min-w-[90px] rounded-2xl border-2 transition-all duration-300 group ${
+                          isSelected 
+                            ? 'border-primary bg-white shadow-sm scale-105' 
+                            : 'border-mist-green/30 bg-base-100/60 hover:border-mist-green/80 hover:bg-base-200'
+                        }`}
+                      >
+                        <span className={`text-3xl mb-1 transition-transform duration-300 flex items-center justify-center w-12 h-12 overflow-hidden ${isSelected ? 'scale-110' : 'group-hover:scale-110 group-hover:-rotate-6'}`}>
+                          {seed.logo ? (
+                            <img src={seed.logo} className="w-full h-full object-contain rounded-xl" alt="" />
+                          ) : (
+                            "🌱"
+                          )}
+                        </span>
+                        <span className="text-[11px] sm:text-xs font-bold text-neutral leading-tight mb-0.5 truncate w-full px-1 text-center">
+                          {seed.name}
+                        </span>
+                        <span className="text-[9px] text-neutral/60 leading-tight truncate w-full px-1 text-center">
+                          {seed.subtitle || "Companion Plant"}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
               </div>
-
-              {/* Name Your Tree Reveal */}
-              {selectedSeed && (
+            
+              {selectedSeed && !loadingTrees && (
                 <div className="relative z-10 w-full mt-2 animate-slide-up bg-base-100/80 p-4 rounded-2xl border border-mist-green/50 shadow-inner">
                   <p className="text-[11px] sm:text-xs font-medium text-primary italic mb-3">
-                    "{SEED_OPTIONS.find(s => s.id === selectedSeed)?.message}"
+                    "{dbTrees.find(s => s._id === selectedSeed)?.subtitle || "Ready to sow and grow your potential."}"
                   </p>
                   
                   <div className="flex flex-col items-start w-full gap-1">
@@ -377,14 +569,10 @@ const handleFinish = () => {
                   </div>
                 </div>
               )}
-
             </div>
           </div>
           {/* --- END OF SEED SELECTION UI --- */}
-          {/* --- END OF SEED SELECTION UI --- */}
- 
-          {/* Button is now dynamically disabled until a seed is selected */}
-       {/* Button is dynamically disabled until a seed is selected AND a name is given */}
+
           <button 
             disabled={!selectedSeed || treeName.trim().length === 0}
             onClick={() => setStep(1)}
@@ -402,11 +590,7 @@ const handleFinish = () => {
     );
   }
 
-
-
-
-
-// 2. Sneak Peek / How it Works View (The new transitional screen)
+  // 2. Sneak Peek / How it Works View (Transitional screen)
   if (step === 11) {
     return (
       <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
@@ -416,31 +600,26 @@ const handleFinish = () => {
         </h1>
         <p className="text-neutral/70 mb-8">Here's a sneak peek of your HeyColugo space.</p>
 
-        {/* Main Glowing Tree / Desk Image Placeholder */}
-  
-        <div className="relative w-full max-w-2xl h-64 md:h-96 mb-12  rounded-3xl overflow-hidden  flex items-center justify-center ">
-             <img 
+        <div className="relative w-full max-w-2xl h-64 md:h-96 mb-12 rounded-3xl overflow-hidden flex items-center justify-center">
+          <img 
             src="/src/assets/Caracters/HappySeed.webp" 
             alt="HeyColugo Mascot" 
             className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-xl transition-all duration-300 absolute left-0"
           />
-           <img 
-              src="/src/assets/Caracters/FullTree.webp" 
-              alt="Sneak Peek Space" 
-              className="w-full h-full object-contain animate-float"
-           />
+          <img 
+            src="/src/assets/Caracters/FullTree.webp" 
+            alt="Sneak Peek Space" 
+            className="w-full h-full object-contain animate-float"
+          />
         </div>
 
-        {/* How it works section */}
         <div className="w-full max-w-4xl mb-12">
           <h3 className="text-xl font-serif text-neutral mb-8 flex items-center justify-center gap-2">
             How it works <Sprout className="w-5 h-5 text-success" />
           </h3>
           
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative">
-            
-            {/* Step 1 */}
-            <div className="flex-1 flex flex-col items-center text-center px-2 ">
+            <div className="flex-1 flex flex-col items-center text-center px-2">
               <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
                 <Heart className="w-6 h-6" />
               </div>
@@ -450,8 +629,7 @@ const handleFinish = () => {
 
             <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
 
-            {/* Step 2 */}
-            <div className="flex-1 flex flex-col items-center text-center px-2 ">
+            <div className="flex-1 flex flex-col items-center text-center px-2">
               <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
                 <Eye className="w-6 h-6" />
               </div>
@@ -461,8 +639,7 @@ const handleFinish = () => {
 
             <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
 
-            {/* Step 3 */}
-            <div className="flex-1 flex flex-col items-center text-center px-2 ">
+            <div className="flex-1 flex flex-col items-center text-center px-2">
               <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
                 <ClipboardList className="w-6 h-6" />
               </div>
@@ -472,15 +649,13 @@ const handleFinish = () => {
 
             <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
 
-            {/* Step 4 */}
-            <div className="flex-1 flex flex-col items-center text-center px-2 ">
+            <div className="flex-1 flex flex-col items-center text-center px-2">
               <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
                 <TrendingUp className="w-6 h-6" />
               </div>
               <h4 className="font-semibold text-neutral text-sm mb-1 text-white">4. You grow with confidence</h4>
               <p className="text-xs text-neutral/60 leading-relaxed">Consistency today, excellence tomorrow.</p>
             </div>
-
           </div>
         </div>
 
@@ -494,13 +669,13 @@ const handleFinish = () => {
     );
   }
 
-  // 3. Final Success View (Moved to step 12)
+  // 3. Final Success View
   if (step === 12) {
     return (
       <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
         <h2 className="text-3xl font-serif text-primary mb-2 flex justify-center gap-2">All set! <Sparkles className="w-6 h-6 text-accent"/></h2>
         <h1 className="text-4xl font-serif text-neutral mb-8">Your HeyColugo space is ready!</h1>
-                <h5 className="text-2xl font-serif text-neutral mb-8">We cant't wait to be a part of your journey.</h5>
+        <h5 className="text-2xl font-serif text-neutral mb-8">We cant't wait to be a part of your journey.</h5>
         <div className="bg-base-200 p-8 rounded-3xl border border-mist-green shadow-sm w-full max-w-md text-left mb-10">
           <p className="text-neutral/70 mb-6 text-center">We'll help you with:</p>
           <ul className="space-y-4">
@@ -512,18 +687,17 @@ const handleFinish = () => {
           </ul>
         </div>
 
-       <button 
-  // Ensure this points to the new handleFinish function
-  onClick={handleFinish} 
-  className="w-full max-w-md bg-primary text-pale-cream py-4 rounded-2xl font-medium hover:bg-soft-moss transition-all shadow-md flex items-center justify-center gap-2 group"
->
-  Enter My Space <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-</button>
+        <button 
+          onClick={handleFinish} 
+          className="w-full max-w-md bg-primary text-pale-cream py-4 rounded-2xl font-medium hover:bg-soft-moss transition-all shadow-md flex items-center justify-center gap-2 group"
+        >
+          Enter My Space <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+        </button>
       </div>
     );
   }
 
-  // 3. Main Questionnaire View (Steps 1-10)
+  // 4. Main Questionnaire View (Steps 1-10)
   return (
     <div className="min-h-screen relative flex flex-col items-center justify-start p-4 md:p-6 pb-36 md:pb-44 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background3.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG3.webp')]">
       <div className="w-full max-w-2xl flex-1 flex flex-col pt-4 sm:pt-8">
@@ -592,8 +766,6 @@ const handleFinish = () => {
                       }
                     `}
                   >
-                    
-                    {/* The Check Badge */}
                     {isSelected && (
                       <div className={`absolute z-30 ${
                         opt.bgImage ? 'top-3 right-3' : 
@@ -657,7 +829,6 @@ const handleFinish = () => {
           
           {/* --- LEFT SIDE: Mascot & Speech Bubble --- */}
           <div className="flex items-end shrink-0">
-            {/* Dynamic Mascot Image from QUESTIONS array */}
             <div className="w-16 h-16 sm:w-28 sm:h-28 relative z-10 shrink-0 mb-1">
                <img 
                   src={currentQuestion.mascotImage || '/src/assets/Caracters/ReadingSeed.webp'} 
@@ -675,7 +846,6 @@ const handleFinish = () => {
 
           {/* --- RIGHT SIDE: Plant, Back Button & Next Button --- */}
           <div className="flex items-end gap-1 sm:gap-3 shrink-0">
-            {/* Dynamic Plant Image from QUESTIONS array */}
             <div className="w-16 h-16 sm:w-28 sm:h-28 relative shrink-0 mb-1">
                <img 
                   src={currentQuestion.plantImage || '/src/assets/Caracters/plant1.webp'} 
@@ -691,17 +861,15 @@ const handleFinish = () => {
               className="border-2 border-mist-green text-neutral bg-base-100/80 hover:bg-mist-green/20 px-3 py-2.5 sm:px-5 sm:py-3 rounded-full font-medium transition-all shadow-md flex items-center justify-center gap-1 sm:gap-2 mb-3 sm:mb-6 text-xs sm:text-sm"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-              {/* <span className="hidden sm:block">Back</span> */}
             </button>
 
-            {/* Next Button */}
-            {(answers[step] || currentQuestion.type === 'text') && (
+            {/* Next Button - Validates Array Length for Multi-Selects */}
+            {((Array.isArray(answers[step]) ? answers[step].length > 0 : answers[step]) || currentQuestion.type === 'text') && (
               <button 
                 type="button"
                 onClick={handleNext}
                 className="bg-primary text-pale-cream px-3 py-2.5 sm:px-5 sm:py-3 rounded-full font-medium hover:bg-soft-moss transition-all shadow-md flex items-center justify-center gap-1 sm:gap-2 mb-3 sm:mb-6 text-xs sm:text-sm"
               >
-                {/* <span className="hidden sm:block">Continue</span> */}
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             )}
