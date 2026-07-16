@@ -5,6 +5,7 @@ import {
   Trophy, User, Settings, X, Menu, Calendar, Bell, ChevronDown, Leaf , AlertCircle
 } from 'lucide-react';
 
+
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'tests', label: 'Tests', icon: FileText, subtitle: 'Topic / Chapter / Full' },
@@ -24,8 +25,16 @@ export default function UserLayout() {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-
+  const today = new Date();
   const [user, setUser] = useState(null);
+
+  // 2. Format specifically for Indian Standard Time (IST)
+  const formattedDate = today.toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata', // This forces IST
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
+  });
 
 useEffect(() => {
   const storedUser = localStorage.getItem("user");
@@ -165,7 +174,7 @@ useEffect(() => {
 
           <div className="flex items-center gap-3 lg:gap-5">
             <div className="hidden lg:flex items-center gap-2 bg-white border border-mist-green/40 px-4 py-2 rounded-full shadow-sm text-sm text-neutral/80 font-medium">
-              <Calendar className="w-4 h-4 text-primary" /> May 24, 2026
+              <Calendar className="w-4 h-4 text-primary" /> {formattedDate}
             </div>
           <div className="relative">
   {/* Notification Bell Button */}

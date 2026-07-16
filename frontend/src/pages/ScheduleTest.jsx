@@ -60,30 +60,194 @@ const SUBJECT_MAP_COMBINED = {
   '12th': ['physics', 'chemistry', 'maths', 'biology', 'english', 'other_sub'],
 };
 
-// --- DYNAMIC SYLLABUS CHAPTERS ---
-const SYLLABUS_MAP = {
-  maths: [
-    { chapter: "Chapter 1: Integers", topics: ["Properties of Addition", "Multiplication of Integers", "Division of Integers"] },
-    { chapter: "Chapter 2: Fractions and Decimals", topics: ["Multiplication of Fractions", "Division of Fractions", "Multiplication of Decimals"] },
-    { chapter: "Chapter 4: Simple Equations", topics: ["Setting up an Equation", "Solving an Equation", "Applications of Simple Equations"] },
-    { chapter: "Chapter 12: Algebraic Expressions", topics: ["Terms of an Expression", "Like and Unlike Terms", "Addition and Subtraction of Algebraic Expressions"] }
-  ],
-  english: [
-    { chapter: "Grammar: Tenses", topics: ["Simple Present & Past", "Continuous Tenses", "Perfect Tenses"] },
-    { chapter: "Grammar: Active and Passive Voice", topics: ["Rules of Conversion", "Voice in Interrogative Sentences", "Passive Voice in Imperatives"] },
-    { chapter: "Reading: Comprehension & Vocabulary", topics: ["Unseen Passage Analysis", "Synonyms & Antonyms", "Contextual Meanings"] },
-    { chapter: "Literature: Honeycomb Prose", topics: ["Three Questions", "A Gift of Chappals", "Gopal and the Hilsa-Fish"] }
-  ],
-  science: [
-    { chapter: "Chapter 1: Nutrition in Plants", topics: ["Mode of Nutrition", "Photosynthesis", "Other Modes of Nutrition"] },
-    { chapter: "Chapter 4: Heat", topics: ["Measuring Temperature", "Transfer of Heat", "Conductors and Insulators"] },
-    { chapter: "Chapter 10: Respiration in Organisms", topics: ["Why do we Respire?", "Breathing in Humans", "Respiration in Plants"] }
-  ],
-  social: [
-    { chapter: "History: Tracing Changes Through a Thousand Years", topics: ["New and Old Terminologies", "Historians and their Sources", "New Social and Political Groups"] },
-    { chapter: "Geography: Our Environment", topics: ["Components of Environment", "Natural Environment", "Human Environment"] },
-    { chapter: "Civics: On Equality", topics: ["Equal Right to Vote", "Other Kinds of Equality", "Recognising Dignity"] }
-  ]
+// --- MASSIVE DYNAMIC SYLLABUS CATALOG (All Boards, Grades, & Selectable Subjects) ---
+const SYLLABUS_CATALOG = {
+  // ================= CBSE BOARD =================
+  cbse: {
+    '7th': {
+      maths: [
+        { chapter: "Chapter 1: Integers", topics: ["Properties of Addition", "Multiplication of Integers", "Division of Integers"] },
+        { chapter: "Chapter 2: Fractions and Decimals", topics: ["Multiplication of Fractions", "Division of Fractions"] }
+      ],
+      science: [
+        { chapter: "Chapter 1: Nutrition in Plants", topics: ["Mode of Nutrition", "Photosynthesis"] }
+      ],
+      english: [
+        { chapter: "Grammar: Tenses", topics: ["Simple Present", "Past Continuous", "Perfect Tenses"] }
+      ],
+      social: [
+        { chapter: "Geography: Our Environment", topics: ["Ecosystem", "Human Environment"] },
+        { chapter: "History: Tracing Changes", topics: ["New and Old Terminologies"] }
+      ],
+      other_sub: [
+        { chapter: "General Knowledge - Module 1", topics: ["Current Affairs", "Logical Reasoning"] }
+      ]
+    },
+    '10th': {
+      maths: [
+        { chapter: "Chapter 1: Real Numbers", topics: ["Fundamental Theorem of Arithmetic", "Irrational Numbers"] }
+      ],
+      science: [
+        { chapter: "Chapter 1: Chemical Reactions", topics: ["Chemical Equations", "Types of Reactions"] }
+      ],
+      english: [
+        { chapter: "Literature: First Flight", topics: ["A Letter to God", "Nelson Mandela"] }
+      ],
+      social: [
+        { chapter: "History: Nationalism in India", topics: ["Non-Cooperation Movement", "Civil Disobedience"] }
+      ],
+      other_sub: [
+        { chapter: "Computer Applications", topics: ["Internet Basics", "HTML Elements"] }
+      ]
+    },
+    '12th': {
+      physics: [
+        { chapter: "Chapter 1: Electric Charges and Fields", topics: ["Electric Charge", "Coulomb's Law", "Electric Field"] }
+      ],
+      chemistry: [
+        { chapter: "Chapter 1: Solutions", topics: ["Types of Solutions", "Raoult's Law"] }
+      ],
+      maths: [
+        { chapter: "Chapter 1: Relations and Functions", topics: ["Types of Relations", "Types of Functions"] }
+      ],
+      biology: [
+        { chapter: "Chapter 1: Reproduction in Organisms", topics: ["Asexual Reproduction", "Sexual Reproduction"] }
+      ],
+      english: [
+        { chapter: "Literature: Flamingo", topics: ["The Last Lesson", "Lost Spring"] }
+      ],
+      cs: [
+        { chapter: "Chapter 1: Python Revision Tour", topics: ["Data Types", "Loops", "Functions"] }
+      ],
+      other_sub: [
+        { chapter: "Physical Education", topics: ["Sports Planning", "Yoga and Lifestyle"] }
+      ]
+    }
+  },
+
+  // ================= ICSE BOARD =================
+  icse: {
+    '7th': {
+      maths: [
+        { chapter: "Chapter 1: Integers and Rational Numbers", topics: ["Properties of Integers", "Number Line"] }
+      ],
+      science: [
+        { chapter: "Chapter 1: Plant and Animal Tissues", topics: ["Meristematic Tissue", "Permanent Tissue"] }
+      ],
+      english: [
+        { chapter: "Grammar: Active and Passive Voice", topics: ["Rules of Conversion", "Practice Sentences"] }
+      ],
+      social: [
+        { chapter: "History: The Medieval World", topics: ["Sources of History", "Major Dynasties"] }
+      ],
+      other_sub: [
+        { chapter: "Moral Science", topics: ["Ethics", "Values"] }
+      ]
+    },
+    '10th': {
+      maths: [
+        { chapter: "Chapter 1: GST", topics: ["Computation of Tax", "Input Tax Credit"] }
+      ],
+      science: [
+        { chapter: "Chapter 1: Periodic Properties", topics: ["Periodic Table", "Atomic Radii"] }
+      ],
+      english: [
+        { chapter: "Literature: Merchant of Venice", topics: ["Act 1", "Character Analysis"] }
+      ],
+      social: [
+        { chapter: "History: The Indian National Movement", topics: ["First War of Independence", "Partition of Bengal"] }
+      ],
+      other_sub: [
+        { chapter: "Commercial Applications", topics: ["Markets", "Public Relations"] }
+      ]
+    }
+  },
+
+  // ================= STATE BOARD =================
+  state: {
+    '7th': {
+      maths: [
+        { chapter: "Chapter 1: Geometrical Constructions", topics: ["Angle Bisector", "Perpendicular Bisector"] }
+      ],
+      science: [
+        { chapter: "Chapter 1: The Living World", topics: ["Adaptation in Plants", "Adaptation in Animals"] }
+      ],
+      english: [
+        { chapter: "Unit 1: Prose & Poetry", topics: ["Reading Comprehension", "Vocabulary Building"] }
+      ],
+      social: [
+        { chapter: "Civics: Our Constitution", topics: ["Preamble", "Fundamental Rights"] }
+      ],
+      other_sub: [
+        { chapter: "Regional Language Basics", topics: ["Grammar", "Literature Extract"] }
+      ]
+    },
+    '10th': {
+      maths: [
+        { chapter: "Chapter 1: Linear Equations in Two Variables", topics: ["Determinant Method", "Cramer's Rule"] }
+      ],
+      science: [
+        { chapter: "Chapter 1: Gravitation", topics: ["Kepler's Laws", "Earth's Gravitational Force"] }
+      ],
+      english: [
+        { chapter: "Coursebook Section 1", topics: ["A Teenager's Prayer", "An Encounter of a Special Kind"] }
+      ],
+      social: [
+        { chapter: "History: Historiography", topics: ["Tradition of Indian Historiography"] }
+      ],
+      other_sub: [
+        { chapter: "Environmental Studies", topics: ["Biodiversity", "Pollution Control"] }
+      ]
+    },
+    '12th': {
+      physics: [
+        { chapter: "Chapter 1: Rotational Dynamics", topics: ["Circular Motion", "Moment of Inertia"] }
+      ],
+      chemistry: [
+        { chapter: "Chapter 1: Solid State", topics: ["Crystalline Solids", "Crystal Lattice"] }
+      ],
+      maths: [
+        { chapter: "Chapter 1: Mathematical Logic", topics: ["Statement", "Logical Connectives"] }
+      ],
+      biology: [
+        { chapter: "Chapter 1: Reproduction in Lower and Higher Plants", topics: ["Microsporogenesis", "Pollination"] }
+      ],
+      accounts: [
+        { chapter: "Chapter 1: Partnership Final Accounts", topics: ["Trading Account", "Balance Sheet"] }
+      ],
+      economics: [
+        { chapter: "Chapter 1: Introduction to Micro & Macro Economics", topics: ["Features of Microeconomics", "Features of Macroeconomics"] }
+      ],
+      english: [
+        { chapter: "Section 1: Prose", topics: ["An Astrologer's Day", "On Saying Please"] }
+      ],
+      other_sub: [
+        { chapter: "Information Technology", topics: ["Advanced Web Designing", "SEO"] }
+      ]
+    }
+  }
+};
+
+// --- HELPER: Safe Syllabus Lookup with Fallbacks ---
+const getSyllabusForSubject = (board, grade, subject) => {
+  let cleanBoard = (board || 'cbse').toLowerCase();
+  
+  let cleanGrade = (grade || '7th').toLowerCase();
+  if (cleanGrade.includes('_')) {
+    cleanGrade = cleanGrade.split('_')[0]; 
+  }
+  
+  if (SYLLABUS_CATALOG[cleanBoard]?.[cleanGrade]?.[subject]) {
+    return SYLLABUS_CATALOG[cleanBoard][cleanGrade][subject];
+  }
+  
+  if (SYLLABUS_CATALOG.cbse?.[cleanGrade]?.[subject]) {
+    return SYLLABUS_CATALOG.cbse[cleanGrade][subject];
+  }
+  
+  return [
+    { chapter: `${SUBJECT_META[subject]?.label || subject.toUpperCase()} - Core Concepts`, topics: ["Fundamental Principles", "Problem Solving", "Applied Practice"] }
+  ];
 };
 
 export default function ScheduleTest() {
@@ -93,6 +257,9 @@ export default function ScheduleTest() {
   const [isFading, setIsFading] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [hasExistingSchedule, setHasExistingSchedule] = useState(false);
+
+  const [studentBoard, setStudentBoard] = useState('cbse');
+  const [studentGrade, setStudentGrade] = useState('7th');
 
   const [activeSubject, setActiveSubject] = useState("");
   const [availableSubjectsList, setAvailableSubjectsList] = useState(['science', 'maths', 'english', 'social']);
@@ -128,9 +295,10 @@ export default function ScheduleTest() {
         const token = localStorage.getItem('token');
         if (!token) return navigate('/login');
 
-        // Part A: Load Grade & Focus Subjects
         let focusSubjects = ["maths", "english"];
         let gradeKey = "7th";
+        let board = "cbse";
+        let grade = "7th";
 
         const profileRes = await fetch(`${API_BASE_URL}/api/students/profile`, {
           headers: { 'Authorization': `Bearer ${token}` }
@@ -139,7 +307,16 @@ export default function ScheduleTest() {
         if (profileRes.ok) {
           const profileData = await profileRes.json();
           if (profileData.focusSubjects?.length) focusSubjects = profileData.focusSubjects;
+          
           if (profileData.currentClass) {
+            grade = profileData.currentClass.toLowerCase();
+            board = (profileData.educationBoard && profileData.educationBoard !== 'Not Specified') 
+                     ? profileData.educationBoard.toLowerCase() 
+                     : 'cbse';
+            
+            setStudentGrade(grade);
+            setStudentBoard(board);
+
             gradeKey = profileData.educationBoard && profileData.educationBoard !== 'Not Specified' 
               ? `${profileData.currentClass}_${profileData.educationBoard}` 
               : profileData.currentClass;
@@ -153,7 +330,6 @@ export default function ScheduleTest() {
         setAvailableSubjectsList(allSubjectsForGrade);
         setOnboardingFocusSubjects(focusSubjects);
 
-        // Part B: Check for Existing Active Schedule!
         const scheduleRes = await fetch(`${API_BASE_URL}/api/tests/schedule`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -162,28 +338,40 @@ export default function ScheduleTest() {
           const dbSchedule = await scheduleRes.json(); 
           
           if (dbSchedule && dbSchedule.days) {
+            // 🛡️ BULLETPROOF MERGE: Ensures no db configuration field is ever missing/undefined!
+            const mergedConfigs = {};
+            dbSchedule.subjects.forEach(sub => {
+              const dbCfg = dbSchedule.subjectConfigs?.[sub] || {};
+              const defaultSyllabus = getSyllabusForSubject(board, grade, sub);
+              mergedConfigs[sub] = {
+                testType: dbCfg.testType || 'AI Generated Paper',
+                difficulty: dbCfg.difficulty || 'Moderate',
+                format: dbCfg.format || '40 Marks',
+                chapter: dbCfg.chapter || defaultSyllabus[0].chapter,
+                focusType: dbCfg.focusType || 'Select Topics',
+                topics: dbCfg.topics && dbCfg.topics.length > 0 ? dbCfg.topics : defaultSyllabus[0].topics
+              };
+            });
+
             setFormData({
               frequency: dbSchedule.frequency,
               days: dbSchedule.days,
               time: dbSchedule.time,
               subjects: dbSchedule.subjects,
               dayAssignments: dbSchedule.dayAssignments || {},
-              subjectConfigs: dbSchedule.subjectConfigs || {}
+              subjectConfigs: mergedConfigs // Saves the fully populated configs!
             });
             setActiveSubject(dbSchedule.subjects[0] || allSubjectsForGrade[0]);
             setHasExistingSchedule(true);
-            setStep(7); // Jump straight to Review Page
+            setStep(7); 
             setLoadingProfile(false);
             return;
           }
         }
 
-        // Part C: Fallback to defaults if no schedule exists
         const initialConfigs = {};
         allSubjectsForGrade.forEach(sub => {
-          const defaultSyllabus = SYLLABUS_MAP[sub] || [
-            { chapter: `${SUBJECT_META[sub]?.label || sub} - Core Concepts`, topics: ["Fundamental Principles", "Problem Solving", "Applied Practice"] }
-          ];
+          const defaultSyllabus = getSyllabusForSubject(board, grade, sub);
           initialConfigs[sub] = {
             testType: 'AI Generated Paper',
             difficulty: 'Moderate',
@@ -215,7 +403,6 @@ export default function ScheduleTest() {
     loadData();
   }, [navigate]);
 
-  // --- HANDLERS ---
   const handleFrequencyChange = (num) => {
     if (num === 7) return alert("🌱 Please take at least one day off to rest and recharge! You can schedule a maximum of 6 tests a week.");
     setFormData(prev => {
@@ -246,6 +433,8 @@ export default function ScheduleTest() {
     setFormData(prev => {
       const currentSubjects = prev.subjects || [];
       let newSubjects;
+      let newConfigs = { ...prev.subjectConfigs }; 
+
       if (currentSubjects.includes(subId)) {
         if (currentSubjects.length === 1) {
           alert("🌱 Please keep at least 1 subject selected for your test schedule!");
@@ -254,9 +443,23 @@ export default function ScheduleTest() {
         newSubjects = currentSubjects.filter(s => s !== subId);
       } else {
         newSubjects = [...currentSubjects, subId];
+        
+        // 🛡️ Fix: Generate default configuration instantly when a new subject is added!
+        if (!newConfigs[subId]) {
+          const defaultSyllabus = getSyllabusForSubject(studentBoard, studentGrade, subId);
+          newConfigs[subId] = {
+            testType: 'AI Generated Paper',
+            difficulty: 'Moderate',
+            format: '40 Marks',
+            chapter: defaultSyllabus[0].chapter,
+            focusType: 'Select Topics',
+            topics: defaultSyllabus[0].topics
+          };
+        }
       }
-      return { ...prev, subjects: newSubjects, dayAssignments: syncDayAssignments(prev.days, newSubjects, prev.dayAssignments) };
+      return { ...prev, subjects: newSubjects, subjectConfigs: newConfigs, dayAssignments: syncDayAssignments(prev.days, newSubjects, prev.dayAssignments) };
     });
+    
     if (activeSubject === subId && formData.subjects.length > 1) {
       setActiveSubject(formData.subjects.filter(s => s !== subId)[0]);
     }
@@ -318,7 +521,6 @@ export default function ScheduleTest() {
     document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
   };
 
-  // --- RENDER HELPERS ---
   const renderProgressBar = () => (
     <div className="w-full max-w-5xl mx-auto mb-10 hidden md:block">
       <div className="flex items-center justify-between relative">
@@ -358,7 +560,7 @@ export default function ScheduleTest() {
   const printStyles = `@media print { body * { visibility: hidden; } #printable-summary, #printable-summary * { visibility: visible; } #printable-summary { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; } html, body, #root, .h-screen, .overflow-hidden, .overflow-y-auto { height: auto !important; overflow: visible !important; background-color: white !important; } .no-print { display: none !important; } }`;
 
   const currentConfig = formData.subjectConfigs[activeSubject] || {};
-  const currentSyllabus = SYLLABUS_MAP[activeSubject] || [{ chapter: `${SUBJECT_META[activeSubject]?.label || activeSubject} - Core Concepts`, topics: ["Fundamental Principles", "Problem Solving", "Applied Practice"] }];
+  const currentSyllabus = getSyllabusForSubject(studentBoard, studentGrade, activeSubject);
 
   if (loadingProfile) {
     return (
@@ -392,7 +594,6 @@ export default function ScheduleTest() {
         {renderProgressBar()}
       </div>
 
-      {/* --- STEP CONTENT CONTAINER --- */}
       <div className={`flex-1 max-w-5xl mx-auto w-full px-6 pb-24 transition-opacity duration-300 ${isFading ? 'opacity-0' : 'opacity-100'}`}>
         
         {/* ================= STEP 1: How often & when? ================= */}
@@ -572,7 +773,7 @@ export default function ScheduleTest() {
           </div>
         )}
 
-        {/* ================= STEP 6: Focus (DYNAMIC SYLLABUS) ================= */}
+        {/* ================= STEP 6: Focus ================= */}
         {step === 6 && (
           <div className="max-w-2xl mx-auto flex flex-col gap-4">
             <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">6</div>Focus on What Matters</h2>
@@ -581,7 +782,16 @@ export default function ScheduleTest() {
               <div>
                 <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2 block">Select Chapter ({SUBJECT_META[activeSubject]?.label || activeSubject})</label>
                 <div className="relative">
-                  <select value={currentConfig.chapter || ""} onChange={(e) => { const c = currentSyllabus.find(c => c.chapter === e.target.value); updateSubjectConfig('chapter', e.target.value); if (c) updateSubjectConfig('topics', c.topics); }} className="w-full appearance-none bg-[#FDFBF7] border border-neutral-200 rounded-xl px-4 py-3.5 text-sm font-medium text-neutral-800 focus:outline-none focus:border-[#5B7B5B] focus:ring-1 focus:ring-[#5B7B5B]">
+                  <select 
+                    value={currentConfig.chapter || ""} 
+                    onChange={(e) => { 
+                      const c = currentSyllabus.find(c => c.chapter === e.target.value); 
+                      updateSubjectConfig('chapter', e.target.value); 
+                      if (c) updateSubjectConfig('topics', c.topics); 
+                    }} 
+                    className="w-full appearance-none bg-[#FDFBF7] border border-neutral-200 rounded-xl px-4 py-3.5 text-sm font-medium text-neutral-800 focus:outline-none focus:border-[#5B7B5B] focus:ring-1 focus:ring-[#5B7B5B]"
+                  >
+                    <option value="" disabled>Select a Chapter...</option>
                     {currentSyllabus.map(c => <option key={c.chapter} value={c.chapter}>{c.chapter}</option>)}
                   </select>
                   <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400 pointer-events-none" />
@@ -632,10 +842,7 @@ export default function ScheduleTest() {
             </p>
             
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              
-              {/* Left Column: Schedule Overview */}
               <div className="lg:col-span-7 space-y-6">
-                
                 <div className="bg-white p-6 rounded-3xl border border-neutral-100 shadow-sm space-y-4">
                   <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
                     <h3 className="text-sm font-bold text-neutral-800 uppercase tracking-wider flex items-center gap-2">
@@ -677,7 +884,10 @@ export default function ScheduleTest() {
                           <div className="flex items-center gap-2.5 font-bold text-neutral-900 text-base">
                             <div className="p-1.5 rounded-lg bg-[#F0F5F0] text-[#5B7B5B]"><meta.icon className="w-5 h-5" /></div>{meta.label}
                           </div>
-                          <span className="px-2.5 py-1 bg-[#F0F5F0] text-[#5B7B5B] rounded-full text-[11px] font-bold">{cfg.format}</span>
+                          {/* 🛡️ FIX: Displays a clear warning if the format is somehow missing */}
+                          <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${cfg.format ? 'bg-[#F0F5F0] text-[#5B7B5B]' : 'bg-red-50 text-red-500'}`}>
+                            {cfg.format || "⚠️ Format Missing"}
+                          </span>
                         </div>
 
                         <div className="flex items-center gap-2 text-xs">
@@ -688,13 +898,21 @@ export default function ScheduleTest() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 text-xs">
-                          <div><span className="text-neutral-400 block text-[10px] uppercase font-semibold">Test Type</span><span className="font-semibold text-neutral-800">{cfg.testType}</span></div>
-                          <div><span className="text-neutral-400 block text-[10px] uppercase font-semibold">Difficulty</span><span className="font-semibold text-neutral-800">{cfg.difficulty}</span></div>
+                          <div>
+                            <span className="text-neutral-400 block text-[10px] uppercase font-semibold">Test Type</span>
+                            <span className={`font-semibold ${cfg.testType ? 'text-neutral-800' : 'text-red-500'}`}>{cfg.testType || "⚠️ Missing"}</span>
+                          </div>
+                          <div>
+                            <span className="text-neutral-400 block text-[10px] uppercase font-semibold">Difficulty</span>
+                            <span className={`font-semibold ${cfg.difficulty ? 'text-neutral-800' : 'text-red-500'}`}>{cfg.difficulty || "⚠️ Missing"}</span>
+                          </div>
                         </div>
 
                         <div className="bg-[#FAF8F3] p-3 rounded-2xl text-xs">
                           <span className="text-neutral-400 block text-[10px] uppercase font-semibold mb-0.5">Focus Chapter</span>
-                          <span className="font-bold text-neutral-800 block mb-1">{cfg.chapter}</span>
+                          <span className={`font-bold block mb-1 ${cfg.chapter ? 'text-neutral-800' : 'text-red-500'}`}>
+                            {cfg.chapter || "⚠️ Chapter Missing"}
+                          </span>
                           {cfg.focusType === 'Select Topics' ? <span className="text-neutral-500 text-[11px] leading-snug block"><strong className="text-neutral-700">Topics:</strong> {(cfg.topics || []).join(', ')}</span> : <span className="text-[#5B7B5B] font-medium text-[11px]">Full Chapter Assessment</span>}
                         </div>
 
@@ -703,22 +921,18 @@ export default function ScheduleTest() {
                           <button onClick={() => { setActiveSubject(subId); setStep(3); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Type</button>
                           <button onClick={() => { setActiveSubject(subId); setStep(4); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Difficulty</button>
                           <button onClick={() => { setActiveSubject(subId); setStep(5); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Format</button>
-                          <button onClick={() => { setActiveSubject(subId); setStep(6); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Focus & Topics</button>
+                          <button onClick={() => { setActiveSubject(subId); setStep(6); }} className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-[#5B7B5B] hover:text-white text-neutral-700 text-xs font-semibold transition-colors flex items-center gap-1"><Pencil className="w-3 h-3" /> Focus</button>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-
               </div>
 
-              {/* Right Column: Success Card */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center gap-8 sticky top-6">
                 <div className="bg-[#F9FBF9] w-full rounded-3xl p-8 border border-[#5B7B5B]/20 flex flex-col items-center text-center relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-white rounded-bl-[100px] opacity-40 mix-blend-overlay"></div>
                   <img src="/src/assets/Caracters/ScheduleFinish.webp" alt="Success Mascot" className="w-40 h-40 object-contain drop-shadow-lg mb-6 animate-float" />
-                  
-                  {/* Dynamic Heading based on DB existence */}
                   <h3 className="text-2xl font-serif text-[#4A644A] mb-2">
                     {hasExistingSchedule ? "Schedule Active!" : "You're all set!"}
                   </h3>
@@ -746,19 +960,15 @@ export default function ScheduleTest() {
                     }} 
                     className="flex-1 bg-[#4A644A] text-white py-4 rounded-xl font-semibold hover:bg-[#3A503A] transition-colors shadow-lg flex items-center justify-center gap-2"
                   >
-                    {/* Dynamic Button Text based on DB existence */}
                     <Calendar className="w-5 h-5" /> {hasExistingSchedule ? "Update Schedule" : "Schedule Test"}
                   </button>
                 </div>
               </div>
-
             </div>
           </div>
         )}
-
       </div>
 
-      {/* --- FOOTER NAVIGATION BUTTONS --- */}
       {step < 7 && (
         <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t border-neutral-100 p-4 z-40">
           <div className="max-w-5xl mx-auto flex items-center justify-between">
@@ -769,7 +979,6 @@ export default function ScheduleTest() {
         </div>
       )}
 
-      {/* --- EXTRA FOOTER DETAILS --- */}
       {step === 7 && (
         <div className="w-full bg-[#FAF8F3] border-t border-[#7C9A7B]/20 py-4 px-6 mt-10 shrink-0">
           <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
