@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 
 export default function VerifyOtp() {
   const navigate = useNavigate();
@@ -84,8 +86,8 @@ export default function VerifyOtp() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/verify-otp', {
-        method: 'POST',
+      const response = await fetch(`${API_BASE_URL}/api/auth/verify-otp`, {
+                method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
