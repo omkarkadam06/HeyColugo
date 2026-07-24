@@ -556,7 +556,7 @@ export default function Onboarding() {
                   
                   <div className="flex flex-col items-start w-full gap-1">
                     <label className="text-[11px] sm:text-xs font-bold text-neutral pl-1">
-                      Give your tree a name:
+                      Give your tree a name <span className="text-neutral/50 font-normal">(Optional)</span>:
                     </label>
                     <input
                       type="text"
@@ -574,16 +574,16 @@ export default function Onboarding() {
           {/* --- END OF SEED SELECTION UI --- */}
 
           <button 
-            disabled={!selectedSeed || treeName.trim().length === 0}
+            disabled={!selectedSeed} // Now only checks if a seed is clicked
             onClick={() => setStep(1)}
             className={`w-full sm:w-auto px-10 py-3.5 sm:py-4 rounded-full font-medium transition-all duration-300 shadow-md flex items-center justify-center gap-2 group ${
-              selectedSeed && treeName.trim().length > 0
+              selectedSeed
                 ? 'bg-primary text-pale-cream hover:bg-soft-moss cursor-pointer hover:-translate-y-0.5 active:translate-y-0' 
                 : 'bg-neutral/20 text-neutral/50 cursor-not-allowed'
             }`}
           >
-            {selectedSeed && treeName.trim().length > 0 ? "Let's Begin" : "Select seed & enter a name"} 
-            <ChevronRight className={`w-5 h-5 ${selectedSeed && treeName.trim().length > 0 ? 'group-hover:translate-x-1 transition-transform' : ''}`} />
+            {selectedSeed ? "Let's Begin" : "Select a seed to begin"} 
+            <ChevronRight className={`w-5 h-5 ${selectedSeed ? 'group-hover:translate-x-1 transition-transform' : ''}`} />
           </button>
         </div>
       </div>

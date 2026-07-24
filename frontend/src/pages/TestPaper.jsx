@@ -189,9 +189,62 @@ const downloadAnswerKey = () => {
   doc.save(`${testPaper.title.replace(/\s+/g, '_')}_Answer_Key.pdf`);
 };
 
+  // const handleSubmitTest = async () => {
+  //   const isMCQTest = testPaper.paperFormat === 'MCQ';
+
+  //   if (!isMCQTest && !uploadedFile && (selectedCheckMode === 'ai' || selectedCheckMode === 'expert')) {
+  //     return alert('Please upload your answer sheet PDF before submitting!');
+  //   }
+
+  //   setIsSubmitting(true);
+
+  //   try {
+  //     const token = localStorage.getItem('token');
+  //     const response = await fetch(`${API_BASE_URL}/api/tests/submit`, {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //         'Authorization': `Bearer ${token}`
+  //       },
+  //       body: JSON.stringify({
+  //         testPaperId: testPaper._id,
+  //         mcqAnswers: isMCQTest ? mcqAnswers : {},
+  //         timeLeftSeconds: timeLeft,
+  //         uploadedFileUrl: uploadedFile ? uploadedFile.name : "", 
+  //         checkMode: isMCQTest ? 'auto' : selectedCheckMode // Send the mode to backend
+  //       })
+  //     });
+
+  //     const result = await response.json();
+
+  //     if (response.ok) {
+  //       if (isMCQTest) {
+  //         alert(`🎉 Test Graded! You scored ${result.scoreSecured} out of ${result.totalMarks}.`);
+  //       } else {
+  //         if (selectedCheckMode === 'self') {
+  //           downloadAnswerKey();
+  //           alert(`✅ Test Submitted! Your answer key is downloading. Compare your physical answers to the key!`);
+  //         } else {
+  //           alert(`✅ Document submitted successfully for ${selectedCheckMode} evaluation!`);
+  //         }
+  //       }
+  //       navigate('/dashboard');
+  //     } else {
+  //       throw new Error(result.message);
+  //     }
+  //   } catch (err) {
+  //     alert("Error submitting test: " + err.message);
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
   const handleSubmitTest = async () => {
     const isMCQTest = testPaper.paperFormat === 'MCQ';
 
+    // 👇 Add this line!
+    console.log("Current Check Mode is:", selectedCheckMode);
+    
     if (!isMCQTest && !uploadedFile && (selectedCheckMode === 'ai' || selectedCheckMode === 'expert')) {
       return alert('Please upload your answer sheet PDF before submitting!');
     }
@@ -200,6 +253,34 @@ const downloadAnswerKey = () => {
 
     try {
       const token = localStorage.getItem('token');
+      let finalFileUrl = "";
+
+      // ==========================================
+      // 🌟 STEP 1: UPLOAD THE PDF TO CLOUDINARY
+      // ==========================================
+      if (!isMCQTest && uploadedFile && (selectedCheckMode === 'ai' || selectedCheckMode === 'expert')) {
+        // We MUST use FormData to send physical files over HTTP
+        const formData = new FormData();
+        formData.append('pdf', uploadedFile); // 'pdf' must match upload.single('pdf') in your backend route
+
+        const uploadRes = await fetch(`${API_BASE_URL}/api/upload-pdf`, {
+          method: 'POST',
+          // Note: DO NOT manually set 'Content-Type' when using FormData. 
+          // The browser automatically sets it to 'multipart/form-data' with the correct boundaries!
+          body: formData 
+        });
+
+        if (!uploadRes.ok) {
+          throw new Error("Failed to upload the PDF. Please check your internet connection and try again.");
+        }
+
+        const uploadData = await uploadRes.json();
+        finalFileUrl = uploadData.fileUrl; // This is the secure https://res.cloudinary.com/... link!
+      }
+
+      // ==========================================
+      // 🌟 STEP 2: SUBMIT THE TEST ATTEMPT
+      // ==========================================
       const response = await fetch(`${API_BASE_URL}/api/tests/submit`, {
         method: 'POST',
         headers: {
@@ -210,8 +291,8 @@ const downloadAnswerKey = () => {
           testPaperId: testPaper._id,
           mcqAnswers: isMCQTest ? mcqAnswers : {},
           timeLeftSeconds: timeLeft,
-          uploadedFileUrl: uploadedFile ? uploadedFile.name : "", 
-          checkMode: isMCQTest ? 'auto' : selectedCheckMode // Send the mode to backend
+          uploadedFileUrl: finalFileUrl, // 👈 Send the real Cloudinary URL here!
+          checkMode: isMCQTest ? 'auto' : selectedCheckMode
         })
       });
 
@@ -222,10 +303,10 @@ const downloadAnswerKey = () => {
           alert(`🎉 Test Graded! You scored ${result.scoreSecured} out of ${result.totalMarks}.`);
         } else {
           if (selectedCheckMode === 'self') {
-            downloadAnswerKey();
+            downloadAnswerKey(); 
             alert(`✅ Test Submitted! Your answer key is downloading. Compare your physical answers to the key!`);
           } else {
-            alert(`✅ Document submitted successfully for ${selectedCheckMode} evaluation!`);
+            alert(`✅ Document uploaded securely! Your paper has been submitted for ${selectedCheckMode.toUpperCase()} evaluation.`);
           }
         }
         navigate('/dashboard');
@@ -233,6 +314,7 @@ const downloadAnswerKey = () => {
         throw new Error(result.message);
       }
     } catch (err) {
+      console.error(err);
       alert("Error submitting test: " + err.message);
     } finally {
       setIsSubmitting(false);

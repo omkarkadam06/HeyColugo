@@ -84,11 +84,17 @@ const SYLLABUS_CATALOG = {
       ]
     },
     '10th': {
+
       maths: [
-        { chapter: "Chapter 1: Real Numbers", topics: ["Fundamental Theorem of Arithmetic", "Irrational Numbers"] }
+        { chapter: "Chapter 1: Real Numbers", topics: ["Fundamental Theorem of Arithmetic", "Irrational Numbers"] },
+        { chapter: "Chapter 2: Polynomials", topics: ["Geometrical Meaning of Zeroes", "Relationship between Zeroes and Coefficients"] },
+        { chapter: "Chapter 3: Pair of Linear Equations in Two Variables", topics: ["Graphical Method of Solution", "Algebraic Methods (Substitution, Elimination)"] },
+        { chapter: "Chapter 4: Quadratic Equations", topics: ["Solution by Factorisation", "Nature of Roots"] },
+        { chapter: "Chapter 5: Arithmetic Progressions", topics: ["nth Term of an AP", "Sum of First n Terms"] }
       ],
       science: [
-        { chapter: "Chapter 1: Chemical Reactions", topics: ["Chemical Equations", "Types of Reactions"] }
+        { chapter: "Chapter 1: Chemical Reactions", topics: ["Chemical Equations", "Types of Reactions"] },
+        { chapter: "Chapter 2: Acids, Bases and Salts", topics: ["Chemical Properties of Acids and Bases", "pH Scale", "Importance of pH", "More about Salts"] }
       ],
       english: [
         { chapter: "Literature: First Flight", topics: ["A Letter to God", "Nelson Mandela"] }
@@ -265,6 +271,8 @@ export default function ScheduleTest() {
   const [availableSubjectsList, setAvailableSubjectsList] = useState(['science', 'maths', 'english', 'social']);
   const [onboardingFocusSubjects, setOnboardingFocusSubjects] = useState([]);
 
+  const [isChapterDropdownOpen, setIsChapterDropdownOpen] = useState(false);
+
   // --- FORM STATE ---
   const [formData, setFormData] = useState({
     frequency: 3,
@@ -289,119 +297,134 @@ export default function ScheduleTest() {
   };
 
   // --- 1. FETCH PROFILE & EXISTING SCHEDULE ---
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) return navigate('/login');
+// --- 1. FETCH PROFILE & EXISTING SCHEDULE ---
+useEffect(() => {
+  const loadData = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return navigate('/login');
 
-        let focusSubjects = ["maths", "english"];
-        let gradeKey = "7th";
-        let board = "cbse";
-        let grade = "7th";
+      let focusSubjects = ["maths", "english"];
+      let gradeKey = "7th";
+      let board = "cbse";
+      let grade = "7th";
 
-        const profileRes = await fetch(`${API_BASE_URL}/api/students/profile`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
+      const profileRes = await fetch(`${API_BASE_URL}/api/students/profile`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
+      if (profileRes.ok) {
+        const profileData = await profileRes.json();
+        if (profileData.focusSubjects?.length) focusSubjects = profileData.focusSubjects;
         
-        if (profileRes.ok) {
-          const profileData = await profileRes.json();
-          if (profileData.focusSubjects?.length) focusSubjects = profileData.focusSubjects;
+        if (profileData.currentClass) {
+          grade = profileData.currentClass.toLowerCase();
+          board = (profileData.educationBoard && profileData.educationBoard !== 'Not Specified') 
+                   ? profileData.educationBoard.toLowerCase() 
+                   : 'cbse';
           
-          if (profileData.currentClass) {
-            grade = profileData.currentClass.toLowerCase();
-            board = (profileData.educationBoard && profileData.educationBoard !== 'Not Specified') 
-                     ? profileData.educationBoard.toLowerCase() 
-                     : 'cbse';
-            
-            setStudentGrade(grade);
-            setStudentBoard(board);
+          setStudentGrade(grade);
+          setStudentBoard(board);
 
-            gradeKey = profileData.educationBoard && profileData.educationBoard !== 'Not Specified' 
-              ? `${profileData.currentClass}_${profileData.educationBoard}` 
-              : profileData.currentClass;
-          }
+          gradeKey = profileData.educationBoard && profileData.educationBoard !== 'Not Specified' 
+            ? `${profileData.currentClass}_${profileData.educationBoard}` 
+            : profileData.currentClass;
         }
-
-        const allSubjectsForGrade = SUBJECT_MAP_COMBINED[gradeKey] || 
-                                    SUBJECT_MAP_COMBINED[gradeKey.split('_')[0]] || 
-                                    ['science', 'maths', 'english', 'social', 'other_sub'];
-        
-        setAvailableSubjectsList(allSubjectsForGrade);
-        setOnboardingFocusSubjects(focusSubjects);
-
-        const scheduleRes = await fetch(`${API_BASE_URL}/api/tests/schedule`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        if (scheduleRes.ok) {
-          const dbSchedule = await scheduleRes.json(); 
-          
-          if (dbSchedule && dbSchedule.days) {
-            // 🛡️ BULLETPROOF MERGE: Ensures no db configuration field is ever missing/undefined!
-            const mergedConfigs = {};
-            dbSchedule.subjects.forEach(sub => {
-              const dbCfg = dbSchedule.subjectConfigs?.[sub] || {};
-              const defaultSyllabus = getSyllabusForSubject(board, grade, sub);
-              mergedConfigs[sub] = {
-                testType: dbCfg.testType || 'AI Generated Paper',
-                difficulty: dbCfg.difficulty || 'Moderate',
-                format: dbCfg.format || '40 Marks',
-                chapter: dbCfg.chapter || defaultSyllabus[0].chapter,
-                focusType: dbCfg.focusType || 'Select Topics',
-                topics: dbCfg.topics && dbCfg.topics.length > 0 ? dbCfg.topics : defaultSyllabus[0].topics
-              };
-            });
-
-            setFormData({
-              frequency: dbSchedule.frequency,
-              days: dbSchedule.days,
-              time: dbSchedule.time,
-              subjects: dbSchedule.subjects,
-              dayAssignments: dbSchedule.dayAssignments || {},
-              subjectConfigs: mergedConfigs // Saves the fully populated configs!
-            });
-            setActiveSubject(dbSchedule.subjects[0] || allSubjectsForGrade[0]);
-            setHasExistingSchedule(true);
-            setStep(7); 
-            setLoadingProfile(false);
-            return;
-          }
-        }
-
-        const initialConfigs = {};
-        allSubjectsForGrade.forEach(sub => {
-          const defaultSyllabus = getSyllabusForSubject(board, grade, sub);
-          initialConfigs[sub] = {
-            testType: 'AI Generated Paper',
-            difficulty: 'Moderate',
-            format: '40 Marks',
-            chapter: defaultSyllabus[0].chapter,
-            focusType: 'Select Topics',
-            topics: defaultSyllabus[0].topics
-          };
-        });
-
-        const initialDays = ['Mon', 'Wed', 'Fri'];
-        setFormData(prev => ({
-          ...prev,
-          frequency: initialDays.length,
-          days: initialDays,
-          subjects: focusSubjects,
-          subjectConfigs: initialConfigs,
-          dayAssignments: syncDayAssignments(initialDays, focusSubjects, {})
-        }));
-        setActiveSubject(focusSubjects[0] || allSubjectsForGrade[0]);
-
-      } catch (error) {
-        console.error("Error loading profile or schedule:", error);
-      } finally {
-        setLoadingProfile(false);
       }
-    };
 
-    loadData();
-  }, [navigate]);
+      const allSubjectsForGrade = SUBJECT_MAP_COMBINED[gradeKey] || 
+                                  SUBJECT_MAP_COMBINED[gradeKey.split('_')[0]] || 
+                                  ['science', 'maths', 'english', 'social', 'other_sub'];
+      
+      setAvailableSubjectsList(allSubjectsForGrade);
+      setOnboardingFocusSubjects(focusSubjects);
+
+      const scheduleRes = await fetch(`${API_BASE_URL}/api/tests/schedule`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (scheduleRes.ok) {
+        const dbSchedule = await scheduleRes.json(); 
+        
+        if (dbSchedule && dbSchedule.days) {
+          const mergedConfigs = {};
+          dbSchedule.subjects.forEach(sub => {
+            const dbCfg = dbSchedule.subjectConfigs?.[sub] || {};
+            const defaultSyllabus = getSyllabusForSubject(board, grade, sub);
+            
+            // 🛡️ SMART ARRAY PARSER: Grabs the array, or converts an old string to an array
+            const dbChaptersArray = Array.isArray(dbCfg.chapters) && dbCfg.chapters.length > 0 
+              ? dbCfg.chapters 
+              : (dbCfg.chapter ? [dbCfg.chapter] : [defaultSyllabus[0].chapter]);
+
+            mergedConfigs[sub] = {
+              testType: dbCfg.testType || 'AI Generated Paper',
+              difficulty: dbCfg.difficulty || 'Moderate',
+              format: dbCfg.format || '40 Marks',
+              
+              // Set the array perfectly
+              chapters: dbChaptersArray, 
+              // Keep the string just in case older code relies on it
+              chapter: dbChaptersArray[0], 
+              
+              focusType: dbCfg.focusType || 'Select Topics',
+              
+              // 🛡️ FIX: Allow topics to be empty if it's a "Full Chapter" test!
+              topics: Array.isArray(dbCfg.topics) ? dbCfg.topics : defaultSyllabus[0].topics
+            };
+          });
+
+          setFormData({
+            frequency: dbSchedule.frequency,
+            days: dbSchedule.days,
+            time: dbSchedule.time,
+            subjects: dbSchedule.subjects,
+            dayAssignments: dbSchedule.dayAssignments || {},
+            subjectConfigs: mergedConfigs
+          });
+          setActiveSubject(dbSchedule.subjects[0] || allSubjectsForGrade[0]);
+          setHasExistingSchedule(true);
+          setStep(7); 
+          setLoadingProfile(false);
+          return;
+        }
+      }
+
+      // 🛡️ FIX: Make sure the initial defaults ALSO use the new 'chapters' array!
+      const initialConfigs = {};
+      allSubjectsForGrade.forEach(sub => {
+        const defaultSyllabus = getSyllabusForSubject(board, grade, sub);
+        initialConfigs[sub] = {
+          testType: 'AI Generated Paper',
+          difficulty: 'Moderate',
+          format: '40 Marks',
+          chapters: [defaultSyllabus[0].chapter], // 👈 ARRAY FORMAT ADDED HERE!
+          chapter: defaultSyllabus[0].chapter,
+          focusType: 'Select Topics',
+          topics: defaultSyllabus[0].topics
+        };
+      });
+
+      const initialDays = ['Mon', 'Wed', 'Fri'];
+      setFormData(prev => ({
+        ...prev,
+        frequency: initialDays.length,
+        days: initialDays,
+        subjects: focusSubjects,
+        subjectConfigs: initialConfigs,
+        dayAssignments: syncDayAssignments(initialDays, focusSubjects, {})
+      }));
+      setActiveSubject(focusSubjects[0] || allSubjectsForGrade[0]);
+
+    } catch (error) {
+      console.error("Error loading profile or schedule:", error);
+    } finally {
+      setLoadingProfile(false);
+    }
+  };
+
+  loadData();
+}, [navigate]);
 
   const handleFrequencyChange = (num) => {
     if (num === 7) return alert("🌱 Please take at least one day off to rest and recharge! You can schedule a maximum of 6 tests a week.");
@@ -428,6 +451,7 @@ export default function ScheduleTest() {
       return { ...prev, days: newDays, dayAssignments: syncDayAssignments(newDays, prev.subjects, prev.dayAssignments) };
     });
   };
+
 
   const toggleSubjectSelection = (subId) => {
     setFormData(prev => {
@@ -561,6 +585,47 @@ export default function ScheduleTest() {
 
   const currentConfig = formData.subjectConfigs[activeSubject] || {};
   const currentSyllabus = getSyllabusForSubject(studentBoard, studentGrade, activeSubject);
+
+  // new chapter code start
+// 1. Add this state to manage the custom dropdown UI
+
+
+// 2. Add this helper function to handle multi-chapter selection
+const toggleChapterSelection = (chapterName) => {
+  let updatedChapters = [...(currentConfig.chapters || [])];
+  
+  if (chapterName === 'ALL') {
+    // If clicking "All", either select everything or deselect everything
+    if (updatedChapters.length === currentSyllabus.length) {
+      updatedChapters = []; 
+    } else {
+      updatedChapters = currentSyllabus.map(c => c.chapter); 
+    }
+  } else {
+    // Toggle individual chapter
+    if (updatedChapters.includes(chapterName)) {
+      updatedChapters = updatedChapters.filter(c => c !== chapterName);
+    } else {
+      updatedChapters.push(chapterName);
+    }
+  }
+
+  updateSubjectConfig('chapters', updatedChapters);
+
+  // Auto-update topics: keep only topics that belong to the newly selected chapters
+  const newAvailableTopics = currentSyllabus
+    .filter(c => updatedChapters.includes(c.chapter))
+    .flatMap(c => c.topics || []);
+    
+  const validSelectedTopics = (currentConfig.topics || []).filter(t => newAvailableTopics.includes(t));
+  updateSubjectConfig('topics', validSelectedTopics);
+};
+
+// 3. Helper to get all topics for the currently selected chapters
+const availableTopics = currentSyllabus
+  .filter(c => (currentConfig.chapters || []).includes(c.chapter))
+  .flatMap(c => c.topics || []);
+// new chapter code end
 
   if (loadingProfile) {
     return (
@@ -774,7 +839,7 @@ export default function ScheduleTest() {
         )}
 
         {/* ================= STEP 6: Focus ================= */}
-        {step === 6 && (
+        {/* {step === 6 && (
           <div className="max-w-2xl mx-auto flex flex-col gap-4">
             <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3"><div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">6</div>Focus on What Matters</h2>
             {renderSubjectSelector()}
@@ -828,7 +893,133 @@ export default function ScheduleTest() {
               </div>
             </div>
           </div>
-        )}
+        )} */}
+        {step === 6 && (
+  <div className="max-w-2xl mx-auto flex flex-col gap-4">
+    <h2 className="text-xl font-serif text-neutral-900 flex items-center gap-3">
+      <div className="w-8 h-8 rounded-full bg-[#5B7B5B] text-white flex items-center justify-center text-sm font-bold">6</div>
+      Focus on What Matters
+    </h2>
+    {renderSubjectSelector()}
+    
+    <div className="bg-white p-6 rounded-3xl border border-neutral-100 shadow-sm space-y-6 mt-2">
+      
+      {/* MULTI-SELECT CHAPTER DROPDOWN */}
+      <div>
+        <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2 block">
+          Select Chapter(s) ({SUBJECT_META[activeSubject]?.label || activeSubject})
+        </label>
+        <div className="relative">
+          {/* Dropdown Button */}
+          <div 
+            onClick={() => setIsChapterDropdownOpen(!isChapterDropdownOpen)}
+            className="w-full bg-[#FDFBF7] border border-neutral-200 rounded-xl px-4 py-3.5 text-sm font-medium text-neutral-800 cursor-pointer flex justify-between items-center hover:border-[#5B7B5B] transition-colors"
+          >
+            <span className="truncate pr-4">
+              {!(currentConfig.chapters && currentConfig.chapters.length) 
+                ? "Select Chapters..." 
+                : currentConfig.chapters.length === currentSyllabus.length 
+                  ? "All Chapters Selected" 
+                  : `${currentConfig.chapters.length} Chapter(s) Selected`}
+            </span>
+            <ChevronDown className={`w-5 h-5 text-neutral-400 transition-transform ${isChapterDropdownOpen ? 'rotate-180' : ''}`} />
+          </div>
+
+          {/* Dropdown Menu */}
+          {isChapterDropdownOpen && (
+            <div className="absolute z-20 w-full mt-2 bg-white border border-neutral-200 rounded-xl shadow-xl max-h-60 overflow-y-auto">
+              
+              {/* All Chapters Option */}
+              <label className="flex items-center gap-3 px-4 py-3 hover:bg-neutral-50 cursor-pointer border-b border-neutral-100 sticky top-0 bg-white z-10">
+                <div className={`w-5 h-5 rounded-[4px] border-2 flex items-center justify-center transition-colors ${currentConfig.chapters?.length === currentSyllabus.length ? 'bg-[#5B7B5B] border-[#5B7B5B] text-white' : 'border-neutral-300 bg-white'}`}>
+                  {currentConfig.chapters?.length === currentSyllabus.length && <Check className="w-3.5 h-3.5" />}
+                </div>
+                <span className="text-sm font-bold text-neutral-900">All Chapters</span>
+                <input 
+                  type="checkbox" 
+                  className="hidden" 
+                  checked={currentConfig.chapters?.length === currentSyllabus.length}
+                  onChange={() => toggleChapterSelection('ALL')} 
+                />
+              </label>
+              
+              {/* Individual Chapters */}
+              {currentSyllabus.map(c => (
+                <label key={c.chapter} className="flex items-center gap-3 px-4 py-3 hover:bg-neutral-50 cursor-pointer border-b border-neutral-50 last:border-0">
+                  <div className={`w-5 h-5 rounded-[4px] border-2 flex items-center justify-center transition-colors ${(currentConfig.chapters || []).includes(c.chapter) ? 'bg-[#5B7B5B] border-[#5B7B5B] text-white' : 'border-neutral-300 bg-white'}`}>
+                    {(currentConfig.chapters || []).includes(c.chapter) && <Check className="w-3.5 h-3.5" />}
+                  </div>
+                  <span className="text-sm text-neutral-700">{c.chapter}</span>
+                  <input 
+                    type="checkbox" 
+                    className="hidden" 
+                    checked={(currentConfig.chapters || []).includes(c.chapter)}
+                    onChange={() => toggleChapterSelection(c.chapter)} 
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* FOCUS TYPE (Full vs Specific Topics) */}
+      {/* Only show this if they have selected at least one chapter */}
+      {(currentConfig.chapters?.length > 0) && (
+        <>
+          <div>
+            <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3 block">What would you like to focus on?</label>
+            <div className="grid grid-cols-2 gap-4">
+              {[{ id: 'Full Chapter', desc: 'All topics from selected' }, { id: 'Select Topics', desc: 'Choose specific topics' }].map(ft => (
+                <button 
+                  key={ft.id} 
+                  onClick={() => updateSubjectConfig('focusType', ft.id)} 
+                  className={`flex flex-col p-4 rounded-xl border-2 transition-all text-left ${currentConfig.focusType === ft.id ? 'border-[#5B7B5B] bg-[#F9FBF9]' : 'border-neutral-100 bg-transparent hover:border-neutral-200'}`}
+                >
+                  <div className="flex items-center gap-3 mb-1">
+                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${currentConfig.focusType === ft.id ? 'border-[#5B7B5B]' : 'border-neutral-300'}`}>
+                      {currentConfig.focusType === ft.id && <div className="w-2 h-2 bg-[#5B7B5B] rounded-full"></div>}
+                    </div>
+                    <span className="font-semibold text-neutral-800 text-sm">{ft.id}</span>
+                  </div>
+                  <span className="text-[10px] text-neutral-500 pl-7">{ft.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* DYNAMIC TOPICS LIST (Based on all selected chapters) */}
+          <div className={`transition-all duration-300 overflow-hidden ${currentConfig.focusType === 'Select Topics' ? 'max-h-96 opacity-100 overflow-y-auto' : 'max-h-0 opacity-0'}`}>
+            <label className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-3 block">Select Specific Topics</label>
+            <div className="space-y-3">
+              {availableTopics.map(topic => (
+                <label key={topic} className="flex items-center gap-3 cursor-pointer group">
+                  <div className={`w-5 h-5 rounded-[4px] border-2 flex items-center justify-center transition-colors ${(currentConfig.topics || []).includes(topic) ? 'bg-[#5B7B5B] border-[#5B7B5B] text-white' : 'border-neutral-300 bg-white group-hover:border-[#7C9A7B]'}`}>
+                    {(currentConfig.topics || []).includes(topic) && <Check className="w-3.5 h-3.5" />}
+                  </div>
+                  <span className={`text-sm ${(currentConfig.topics || []).includes(topic) ? 'text-neutral-900 font-medium' : 'text-neutral-600'}`}>{topic}</span>
+                  <input 
+                    type="checkbox" 
+                    className="hidden"
+                    onChange={() => {
+                      const updatedTopics = (currentConfig.topics || []).includes(topic)
+                        ? currentConfig.topics.filter(t => t !== topic)
+                        : [...(currentConfig.topics || []), topic];
+                      updateSubjectConfig('topics', updatedTopics);
+                    }}
+                  />
+                </label>
+              ))}
+              {availableTopics.length === 0 && (
+                <p className="text-sm text-neutral-500 italic">No topics available for the selected chapters.</p>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  </div>
+)}
 
         {/* ================= STEP 7: Review & Schedule ================= */}
         {step === 7 && (
@@ -908,13 +1099,39 @@ export default function ScheduleTest() {
                           </div>
                         </div>
 
-                        <div className="bg-[#FAF8F3] p-3 rounded-2xl text-xs">
+                        {/* <div className="bg-[#FAF8F3] p-3 rounded-2xl text-xs">
                           <span className="text-neutral-400 block text-[10px] uppercase font-semibold mb-0.5">Focus Chapter</span>
                           <span className={`font-bold block mb-1 ${cfg.chapter ? 'text-neutral-800' : 'text-red-500'}`}>
                             {cfg.chapter || "⚠️ Chapter Missing"}
                           </span>
                           {cfg.focusType === 'Select Topics' ? <span className="text-neutral-500 text-[11px] leading-snug block"><strong className="text-neutral-700">Topics:</strong> {(cfg.topics || []).join(', ')}</span> : <span className="text-[#5B7B5B] font-medium text-[11px]">Full Chapter Assessment</span>}
-                        </div>
+                        </div> */}
+
+<div className="bg-[#FAF8F3] p-3 rounded-2xl text-xs">
+  {/* 1. Dynamic Title: Changes to "Chapters" if multiple are selected */}
+  <span className="text-neutral-400 block text-[10px] uppercase font-semibold mb-0.5">
+    Focus {cfg.chapters?.length > 1 ? 'Chapters' : 'Chapter'}
+  </span>
+  
+  {/* 2. Display Array with .join(), falling back to string if needed */}
+  <span className={`font-bold block mb-1 ${cfg.chapters?.length > 0 || cfg.chapter ? 'text-neutral-800' : 'text-red-500'}`}>
+    {cfg.chapters?.length > 0 
+      ? cfg.chapters.join(', ') 
+      : (cfg.chapter || "⚠️ Chapter Missing")}
+  </span>
+  
+  {/* 3. Topics vs Full Chapter logic */}
+  {cfg.focusType === 'Select Topics' ? (
+    <span className="text-neutral-500 text-[11px] leading-snug block">
+      <strong className="text-neutral-700">Topics:</strong>{' '}
+      {cfg.topics?.length > 0 ? cfg.topics.join(', ') : <span className="text-red-500">⚠️ None Selected</span>}
+    </span>
+  ) : (
+    <span className="text-[#5B7B5B] font-medium text-[11px]">
+      Full Chapter Assessment
+    </span>
+  )}
+</div>
 
                         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-neutral-100 no-print">
                           <span className="text-[10px] text-neutral-400 font-bold uppercase mr-1">Quick Edit:</span>

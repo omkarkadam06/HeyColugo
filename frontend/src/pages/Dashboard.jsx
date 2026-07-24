@@ -1,14 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import calmMusic from '../assets/calm-music.mp3'; 
+// Make sure the path exactly matches where you put the file!
 import {
   LayoutDashboard, FileText, Map, Sprout, Lightbulb, Heart,
   Trophy, User, Settings, Menu, X, Bell, Calendar, ChevronDown,
-  Smile, Frown, Meh, BarChart2, MoreVertical, ArrowUpRight,
+  Smile, Frown, Meh, BarChart2, MoreVertical, ArrowUpRight,Shield,Link, Book,
   TrendingUp, CalendarCheck, Target, Cloud, BookOpen, Wind, Sparkles, Leaf, Brain, Star, Telescope, Compass, Rocket, Award, ArrowRight,
   Microscope, Pi, BookOpenText, Landmark, FlaskConical, Atom, Shapes, Globe
 } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+
+
+
 
 // Helper to map subjects to their UI labels and icons
 const SUBJECT_META = {
@@ -47,6 +53,23 @@ const [stats, setStats] = useState({
     growing_steady: { label: "Growing Steady", img: "/src/assets/PlantGrowth/GrowingSteady.webp", color: "text-[#7C9A7B]", imgClasses: "h-[80%] opacity-100" },
     needs_care: { label: "Needs Care", img: "/src/assets/PlantGrowth/NeedCares.webp", color: "text-amber-500", imgClasses: "h-[75%] opacity-80" },
     revision_needed: { label: "Revision Needed", img: "/src/assets/PlantGrowth/RevisionNeeded.webp", color: "text-red-400", imgClasses: "h-[70%] opacity-60 grayscale-[30%]" }
+  };
+
+  // --- DASHBOARD BADGE DICTIONARY (With rich gradients!) ---
+  const getDashboardBadgeUI = (badgeName) => {
+    const dict = {
+      "Growing Mind": { icon: Sprout, color: "text-green-700", bg: "from-[#E8F5E9] to-[#C8E6C9]" },
+      "Curious Explorer": { icon: Compass, color: "text-blue-600", bg: "from-[#E0F2FE] to-[#BAE6FD]" },
+      "Deep Thinker": { icon: Brain, color: "text-purple-600", bg: "from-[#F3E8FF] to-[#E9D5FF]" },
+      "Consistency Champion": { icon: CalendarCheck, color: "text-orange-600", bg: "from-[#FFEDD5] to-[#FED7AA]" },
+      "Strong Roots": { icon: Leaf, color: "text-emerald-700", bg: "from-[#D1FAE5] to-[#A7F3D0]" },
+      "Purposeful Learner": { icon: Target, color: "text-teal-700", bg: "from-[#CCFBF1] to-[#99F6E4]" },
+      "Resilient Learner": { icon: Shield, color: "text-indigo-600", bg: "from-[#E0E7FF] to-[#C7D2FE]" },
+      "Connection Maker": { icon: Link, color: "text-pink-600", bg: "from-[#FCE7F3] to-[#FBCFE8]" },
+      "Lifelong Learner": { icon: Book, color: "text-cyan-700", bg: "from-[#CFFAFE] to-[#A5F3FC]" },
+      "Reflection Star": { icon: Star, color: "text-amber-500", bg: "from-[#FEF3C7] to-[#FDE68A]" }
+    };
+    return dict[badgeName] || dict["Consistency Champion"];
   };
 
   const POSITIVE_NOTES = [
@@ -111,6 +134,15 @@ const getTreeStyles = (species = "") => {
   const [isLoadingGarden, setIsLoadingGarden] = useState(true);
   const [companionTree, setCompanionTree] = useState(null); // 👈 Add this
 
+  const [selectedReport, setSelectedReport] = useState(null);
+
+  const [earnedBadges, setEarnedBadges] = useState([]);
+
+  // --- WELLBEING TIMER STATES ---
+  const [activeBreak, setActiveBreak] = useState(null); // 'Breather' or 'Mindful Break'
+  const [timeLeft, setTimeLeft] = useState(120); // 2 minutes in seconds
+  const audioRef = useRef(null);
+
   // Add a new state to track if we've already scrolled
   const [hasScrolledToWellbeing, setHasScrolledToWellbeing] = useState(false);
   const wellbeingRef = useRef(null);
@@ -138,6 +170,50 @@ const getTreeStyles = (species = "") => {
     }
   }, [needsWellbeingBreak]); // We don't need hasScrolledToWellbeing in dependencies now
 
+
+  // --- TIMER LOGIC ---
+  useEffect(() => {
+    let interval = null;
+    if (activeBreak && timeLeft > 0) {
+      interval = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
+    } else if (activeBreak && timeLeft === 0) {
+      handleBreakComplete();
+    }
+    return () => clearInterval(interval);
+  }, [activeBreak, timeLeft]);
+
+  const startBreak = (type) => {
+    setActiveBreak(type);
+    setTimeLeft(120); // Start 2 minute timer
+    
+    // Play music only for "Mindful Break"
+    if (type === 'Mindful Break' && audioRef.current) {
+      audioRef.current.play().catch(err => console.log("Audio autoplay blocked by browser:", err));
+    }
+  };
+
+  const handleBreakComplete = async () => {
+    const typeToLog = activeBreak;
+    cancelBreak(); // Reset UI
+    await logWellbeingActivity(typeToLog); // Hit your backend to log it!
+    alert(`Great job completing your ${typeToLog}!`);
+  };
+
+  const cancelBreak = () => {
+    setActiveBreak(null);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
+
+  const formatTime = (seconds) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+
   // 3. Add this useEffect to fetch the data when the page loads
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -155,6 +231,7 @@ const getTreeStyles = (species = "") => {
           setRhythmData(data.rhythm);     // 👈 Set Rhythm Data
           setStats(data.weeklyStats);
           setCompanionTree(data.companionTree);
+          setEarnedBadges(data.earnedBadges || []);
         }
       } catch (error) {
         console.error("Failed to load dashboard data:", error);
@@ -212,7 +289,7 @@ const getTreeStyles = (species = "") => {
     setActiveMood(mood);
   };
 
-  const logWellbeingActivity = async (type) => {
+const logWellbeingActivity = async (type) => {
     try {
       let feedbackMessage = "Break logged! You're doing great.";
 
@@ -236,41 +313,46 @@ const getTreeStyles = (species = "") => {
         body: JSON.stringify({ activityType: type })
       });
 
+      // 1. Parse the JSON so we can read the backend messages
+      const data = await response.json();
+
+      // 2. Intercept the 429 status code (Daily Limit Reached)
+      if (response.status === 429) {
+        alert(data.message); // Shows: "Daily limit reached! You have already taken 3 breaks today."
+        return; // Stop right here so XP and UI stats don't update!
+      }
+
+      // 3. Handle successful logging
       if (response.ok) {
-        alert(feedbackMessage);
+        // You can optionally show them how many breaks they have left
+        alert(`${feedbackMessage}\n\n(Daily breaks remaining: ${data.breaksRemaining})`);
 
-        // Update the UI count immediately without a page refresh!
-        // setWellbeingCount(prev => prev + 1);
-        // 👈 ADD THIS: Update the stats state immediately!
-      setStats(prevStats => ({
-        ...prevStats,
-        mindfulBreaks: prevStats.mindfulBreaks + 1
-      }));
+        // Update the stats state immediately!
+        setStats(prevStats => ({
+          ...prevStats,
+          mindfulBreaks: prevStats.mindfulBreaks + 1
+        }));
 
-      // 2. 👈 NEW: Update the XP Bar instantly (+2 XP)
-      setCompanionTree(prevTree => {
-        if (!prevTree) return prevTree;
-        
-        const newXP = prevTree.totalXP + 2;
-        
-        // Optional: Check if they leveled up instantly!
-        let newLevel = prevTree.currentLevel;
-        let newNextLevelXP = prevTree.nextLevelXP;
-        
-        if (newXP >= prevTree.nextLevelXP && prevTree.nextLevelXP !== "Max") {
-          newLevel += 1;
-          // Note: To get the exact nextLevelXP, it's best to re-fetch, 
-          // but for instant feedback, we just trigger a data refresh!
-          fetchDashboardData(); 
-          return prevTree; 
-        }
+        // Update the XP Bar instantly (+2 XP)
+        setCompanionTree(prevTree => {
+          if (!prevTree) return prevTree;
+          
+          const newXP = prevTree.totalXP + 2;
+          
+          // Check if they leveled up instantly!
+          if (newXP >= prevTree.nextLevelXP && prevTree.nextLevelXP !== "Max") {
+            fetchDashboardData(); 
+            return prevTree; 
+          }
 
-        return {
-          ...prevTree,
-          totalXP: newXP
-        };
-      });
-
+          return {
+            ...prevTree,
+            totalXP: newXP
+          };
+        });
+      } else {
+        // Fallback for any other backend errors
+        alert(data.message || "Failed to log activity. Please try again.");
       }
     } catch (error) {
       console.error("Failed to log activity", error);
@@ -307,36 +389,81 @@ const getTreeStyles = (species = "") => {
   const [loadingTests, setLoadingTests] = useState(true);
   const [completedSubjects, setCompletedSubjects] = useState([]);
 
-  useEffect(() => {
-    const fetchSchedule = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) return;
+  // useEffect(() => {
+  //   const fetchSchedule = async () => {
+  //     try {
+  //       const token = localStorage.getItem('token');
+  //       if (!token) return;
 
-        const res = await fetch(`${API_BASE_URL}/api/tests/schedule`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
+  //       const res = await fetch(`${API_BASE_URL}/api/tests/schedule`, {
+  //         headers: { 'Authorization': `Bearer ${token}` }
+  //       });
 
-        if (res.ok) {
-          const data = await res.json();
+  //       if (res.ok) {
+  //         const data = await res.json();
 
-          // 1. SAVE THE COMPLETED SUBJECTS FROM BACKEND
-          if (data.completedSubjects) {
-            setCompletedSubjects(data.completedSubjects);
-          }
+  //         // 1. SAVE THE COMPLETED SUBJECTS FROM BACKEND
+  //         if (data.completedSubjects) {
+  //           setCompletedSubjects(data.completedSubjects);
+  //         }
 
-          // 2. PROCESS THE SCHEDULE
-          calculateUpcomingTests(data);
-        } else {
-          setLoadingTests(false);
+  //         // 2. PROCESS THE SCHEDULE
+  //         calculateUpcomingTests(data);
+  //       } else {
+  //         setLoadingTests(false);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error fetching schedule:", error);
+  //       setLoadingTests(false);
+  //     }
+  //   };
+  //   fetchSchedule();
+  // }, []);
+
+ // Replace your existing schedule useEffect with this version
+ useEffect(() => {
+  let isMounted = true;
+  let intervalId;
+
+  const fetchSchedule = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const res = await fetch(`${API_BASE_URL}/api/tests/schedule`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (res.ok && isMounted) {
+        const data = await res.json();
+
+        if (data.completedSubjects) {
+          setCompletedSubjects(data.completedSubjects);
         }
-      } catch (error) {
-        console.error("Error fetching schedule:", error);
+
+        // This updates the upcomingTests state, which forces React to re-render the buttons
+        calculateUpcomingTests(data);
+      }
+    } catch (error) {
+      console.error("Error fetching schedule:", error);
+    } finally {
+      if (isMounted) {
         setLoadingTests(false);
       }
-    };
-    fetchSchedule();
-  }, []);
+    }
+  };
+
+  // Initial fetch on mount
+  fetchSchedule();
+
+  // Poll the backend every 4 seconds to catch when AI finishes grading
+  intervalId = setInterval(fetchSchedule, 4000);
+
+  return () => {
+    isMounted = false;
+    clearInterval(intervalId);
+  };
+}, []);
 
   const calculateUpcomingTests = (schedule) => {
     if (!schedule) {
@@ -385,7 +512,8 @@ const getTreeStyles = (species = "") => {
         config,
         daysUntil,
         dateLabel,
-        isToday: daysUntil === 0
+        isToday: daysUntil === 0,
+        completedAttemptData: schedule.completedAttemptsMap?.[subId.toLowerCase()] || null
       };
     });
 
@@ -511,10 +639,80 @@ const getTreeStyles = (species = "") => {
                             </span>
 
                             {/* --- 3. UPDATED BUTTON LOGIC --- */}
-                            {isCompleted ? (
-                              <button disabled className="bg-neutral-100 text-[#5B7B5B] px-4 py-2 rounded-xl text-xs font-bold border border-[#5B7B5B]/30 cursor-not-allowed">
-                                Completed ✅
+                            {/* {isCompleted ? (
+                              (test.config.format !== 'MCQ' && test.completedAttemptData?.checkMode === 'ai') ? (
+                                <button 
+                                  onClick={() => setSelectedReport(test.completedAttemptData)} 
+                                  className="bg-[#5B7B5B]/10 text-[#5B7B5B] px-4 py-2 rounded-xl text-xs font-bold border border-[#5B7B5B]/30 hover:bg-[#5B7B5B]/20 transition-colors shadow-sm"
+                                >
+                                  View AI Report 📊
+                                </button>
+                              ) : (
+                                <button disabled className="bg-neutral-100 text-[#5B7B5B] px-4 py-2 rounded-xl text-xs font-bold border border-[#5B7B5B]/30 cursor-not-allowed">
+                                  Completed ✅
+                                </button>
+                              )
+                            ): test.isToday ? (
+                              <button
+                              className="bg-[#7C9A7B] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#6A8569] transition-colors shadow-sm"
+                              onClick={() => navigate('/testspaper', {
+                                state: {
+                                  subject: test.subject || test.subjectId || 'maths',
+                                  testType: test.config.testType,
+                                  format: test.config.format,
+                                  difficulty: test.config.difficulty,
+                                  chapters: test.config.chapters || test.config.chapter, // 👈 THE FIX! Pass the array
+                                  focusType: test.config.focusType,
+                                  topics: test.config.topics,
+                                  board: test.board || "cbse",
+                                  grade: test.grade || "10th"
+                                }
+                              })}
+                            >
+                              Start Test
+                            </button>
+                            ) : (
+                              <button disabled className="bg-neutral-100 text-neutral-400 px-4 py-2 rounded-xl text-xs font-medium cursor-not-allowed">
+                                Waiting
                               </button>
+                            )} */}
+                            {/* --- 3. UPDATED BUTTON LOGIC --- */}
+                            {isCompleted ? (
+                              // Is it a Subjective test where the user selected AI Check?
+                              (test.config.format !== 'MCQ' && test.completedAttemptData?.checkMode === 'ai') ? (
+                                
+                                // STATE 1: AI successfully finished grading
+                                test.completedAttemptData?.status === 'evaluated' ? (
+                                  <button 
+                                    onClick={() => setSelectedReport(test.completedAttemptData)} 
+                                    className="bg-[#5B7B5B]/10 text-[#5B7B5B] px-4 py-2 rounded-xl text-xs font-bold border border-[#5B7B5B]/30 hover:bg-[#5B7B5B]/20 transition-colors shadow-sm"
+                                  >
+                                    View AI Report 📊
+                                  </button>
+                                
+                                // STATE 2: AI hit an error or failed
+                                ) : test.completedAttemptData?.status === 'evaluation_failed' ? (
+                                  <button disabled className="bg-red-50 text-red-600 px-4 py-2 rounded-xl text-xs font-bold border border-red-200 cursor-not-allowed">
+                                    Evaluation Failed ❌
+                                  </button>
+                                
+                                // STATE 3: AI is currently processing (Default fallback)
+                                ) : (
+                                  <button disabled className="bg-amber-50 text-amber-600 px-4 py-2 rounded-xl text-xs font-bold border border-amber-200 flex items-center gap-2 cursor-wait">
+                                    <span className="relative flex h-2 w-2">
+                                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+                                      <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                                    </span>
+                                    AI Grading...
+                                  </button>
+                                )
+
+                              // For MCQ or Subjective (Self/Expert Check)
+                              ) : (
+                                <button disabled className="bg-neutral-100 text-[#5B7B5B] px-4 py-2 rounded-xl text-xs font-bold border border-[#5B7B5B]/30 cursor-not-allowed">
+                                  Completed ✅
+                                </button>
+                              )
                             ) : test.isToday ? (
                               <button
                                 className="bg-[#7C9A7B] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#6A8569] transition-colors shadow-sm"
@@ -524,7 +722,7 @@ const getTreeStyles = (species = "") => {
                                     testType: test.config.testType,
                                     format: test.config.format,
                                     difficulty: test.config.difficulty,
-                                    chapter: test.config.chapter,
+                                    chapters: test.config.chapters || test.config.chapter, 
                                     focusType: test.config.focusType,
                                     topics: test.config.topics,
                                     board: test.board || "cbse",
@@ -559,7 +757,7 @@ const getTreeStyles = (species = "") => {
             </div>
 
             {/* --- Insights for You (Restored) --- */}
-            <div>
+            {/* <div>
               <h3 className="text-xl font-serif text-neutral-900 mb-4 flex items-center gap-2">
                 Insights for You <Leaf className="w-5 h-5 text-[#7C9A7B]" />
               </h3>
@@ -582,30 +780,113 @@ const getTreeStyles = (species = "") => {
                   <div className="absolute top-4 right-4 opacity-20"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22 6C22 6 20 5 18 6C16.92 6.54 15 8 15 8C15 8 13 8 12 9C10.74 10.26 11 13 11 13C11 13 10 14 8 14C5 14 3 13 3 13C3 13 4 15 7 16C9 16.67 12 16 12 16C12 16 15 17 18 15C20.67 13.22 22 10 22 10C22 10 21 11 20 11C19 11 18 10 18 10C18 10 20 8 22 6Z" /></svg></div>
                 </div>
               </div>
+            </div> */}
+
+{/* --- Insights for You (Now Fully Dynamic!) --- */}
+<div>
+              <h3 className="text-xl font-serif text-neutral-900 mb-4 flex items-center gap-2">
+                Insights for You <Leaf className="w-5 h-5 text-[#7C9A7B]" />
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                
+                {/* 1. Dynamic Top Subject Insight */}
+              {/* 1. Dynamic Top Subject Insight */}
+              <div className="bg-white border border-mist-green/30 p-6 rounded-[24px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:-translate-y-1 transition-transform cursor-default">
+                  <div className="w-12 h-12 rounded-2xl bg-[#F0F5F0] text-[#7C9A7B] flex items-center justify-center mb-4"><TrendingUp className="w-6 h-6" /></div>
+                  <p className="text-sm font-medium text-neutral-800 leading-relaxed">
+                    <span className="capitalize font-bold">
+                      {/* 👇 THE FIX: We filter(t => t.hasTakenTest) BEFORE finding the highest score! */}
+                      {topicStats.filter(t => t.hasTakenTest).length > 0 
+                        ? topicStats.filter(t => t.hasTakenTest).reduce((prev, current) => (prev.avgScore > current.avgScore) ? prev : current).subject 
+                        : "Your overall"}
+                    </span> accuracy is looking strong and steady.
+                  </p>
+                </div>
+
+                {/* 2. Dynamic Consistency Insight */}
+                <div className="bg-white border border-mist-green/30 p-6 rounded-[24px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:-translate-y-1 transition-transform cursor-default">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FFF9E6] text-amber-600 flex items-center justify-center mb-4"><CalendarCheck className="w-6 h-6" /></div>
+                  <p className="text-sm font-medium text-neutral-800 leading-relaxed">
+                    {stats.daysConsistent > 0 
+                      ? <>You were consistent <span className="font-bold">{stats.daysConsistent} day{stats.daysConsistent !== 1 ? 's' : ''}</span> this week. Keep it up!</> 
+                      : "Take a quick test today to start building your consistency streak!"}
+                  </p>
+                </div>
+
+                {/* 3. Dynamic Test Preference Insight */}
+                <div className="bg-white border border-mist-green/30 p-6 rounded-[24px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:-translate-y-1 transition-transform cursor-default">
+                  <div className="w-12 h-12 rounded-2xl bg-[#F4F0F9] text-purple-500 flex items-center justify-center mb-4"><Target className="w-6 h-6" /></div>
+                  <p className="text-sm font-medium text-neutral-800 leading-relaxed">
+                    {rhythmData?.testPreference === 'MCQs' 
+                      ? "Short, quick format tests seem to really improve your confidence." 
+                      : rhythmData?.testPreference === 'Long Form' 
+                        ? "Deep-dive subjective tests are showcasing your deep knowledge." 
+                        : "A balanced mix of test formats is keeping your mind sharp."}
+                  </p>
+                </div>
+
+                {/* 4. Dynamic Wellbeing Insight */}
+                <div className="bg-white border border-mist-green/30 p-6 rounded-[24px] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:-translate-y-1 transition-transform cursor-default relative overflow-hidden">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FFF4ED] text-orange-500 flex items-center justify-center mb-4"><Cloud className="w-6 h-6" /></div>
+                  <p className="text-sm font-medium text-neutral-800 leading-relaxed">
+                    {stats.mindfulBreaks > 0 
+                      ? <>You logged <span className="font-bold">{stats.mindfulBreaks} mindful break{stats.mindfulBreaks !== 1 ? 's' : ''}</span> recently. Great work-rest balance!</>
+                      : "Long study sessions can be tiring. Don't forget to take mindful breaks."}
+                  </p>
+                  <div className="absolute top-4 right-4 opacity-20"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22 6C22 6 20 5 18 6C16.92 6.54 15 8 15 8C15 8 13 8 12 9C10.74 10.26 11 13 11 13C11 13 10 14 8 14C5 14 3 13 3 13C3 13 4 15 7 16C9 16.67 12 16 12 16C12 16 15 17 18 15C20.67 13.22 22 10 22 10C22 10 21 11 20 11C19 11 18 10 18 10C18 10 20 8 22 6Z" /></svg></div>
+                </div>
+              </div>
             </div>
 
             {/* --- Achievements & Explore Section (Restored) --- */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-8 mt-8">
 
-              {/* Achievements */}
-              <div className="xl:col-span-4 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] flex flex-col hover:shadow-md transition-shadow">
+            
+             {/* --- DYNAMIC ACHIEVEMENTS / BADGES --- */}
+             <div className="xl:col-span-4 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] flex flex-col hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between mb-8">
                   <h3 className="text-lg font-serif text-neutral-900">Achievements</h3>
                   <button className="text-xs font-bold text-[#7C9A7B] hover:text-[#5B7B5B] transition-colors">View All</button>
                 </div>
-                <div className="flex items-center justify-between gap-2 flex-1">
-                  <div className="flex flex-col items-center text-center group cursor-pointer">
-                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-[40%] bg-gradient-to-br from-[#E8F5E9] to-[#C8E6C9] border-[5px] border-white shadow-[0_4px_10px_rgba(0,0,0,0.05)] flex items-center justify-center mb-3 group-hover:-translate-y-1 transition-transform"><Leaf className="w-7 h-7 md:w-8 md:h-8 text-green-700" /></div>
-                    <p className="font-semibold text-neutral-800 text-xs md:text-sm">Consistent<br />Learner</p>
-                  </div>
-                  <div className="flex flex-col items-center text-center group cursor-pointer">
-                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-[40%] bg-gradient-to-br from-[#F3E8FF] to-[#E9D5FF] border-[5px] border-white shadow-[0_4px_10px_rgba(0,0,0,0.05)] flex items-center justify-center mb-3 group-hover:-translate-y-1 transition-transform"><Brain className="w-7 h-7 md:w-8 md:h-8 text-purple-600" /></div>
-                    <p className="font-semibold text-neutral-800 text-xs md:text-sm">Problem<br />Solver</p>
-                  </div>
-                  <div className="flex flex-col items-center text-center group cursor-pointer">
-                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-[40%] bg-gradient-to-br from-[#FEF3C7] to-[#FDE68A] border-[5px] border-white shadow-[0_4px_10px_rgba(0,0,0,0.05)] flex items-center justify-center mb-3 group-hover:-translate-y-1 transition-transform"><Star className="w-7 h-7 md:w-8 md:h-8 text-amber-500 fill-amber-500" /></div>
-                    <p className="font-semibold text-neutral-800 text-xs md:text-sm">Curious<br />Explorer</p>
-                  </div>
+                
+                <div className="flex items-center justify-around gap-2 flex-1">
+                  {earnedBadges.length > 0 ? (
+                    [...earnedBadges]
+                      .sort((a, b) => new Date(b.lastEarned) - new Date(a.lastEarned))
+                      .slice(0, 3)
+                      .map((badge, idx) => {
+                        const ui = getDashboardBadgeUI(badge.badgeName);
+                        const Icon = ui.icon;
+                        
+                        const nameParts = badge.badgeName.split(' ');
+                        const firstName = nameParts[0];
+                        const secondName = nameParts.slice(1).join(' ');
+
+                        return (
+                          <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
+                            <div className="relative">
+                              <div className={`w-16 h-16 md:w-20 md:h-20 rounded-[40%] bg-gradient-to-br ${ui.bg} border-[5px] border-white shadow-[0_4px_10px_rgba(0,0,0,0.05)] flex items-center justify-center mb-3 group-hover:-translate-y-1 transition-transform`}>
+                                <Icon className={`w-7 h-7 md:w-8 md:h-8 ${ui.color} ${badge.badgeName === 'Reflection Star' ? 'fill-amber-500' : ''}`} />
+                              </div>
+                              
+                              {badge.count > 1 && (
+                                <div className="absolute -top-1 -right-1 bg-[#5B7B5B] text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm border-2 border-white z-10">
+                                  x{badge.count}
+                                </div>
+                              )}
+                            </div>
+                            
+                            <p className="font-semibold text-neutral-800 text-xs md:text-sm leading-tight">
+                              {firstName}<br />{secondName}
+                            </p>
+                          </div>
+                        );
+                      })
+                  ) : (
+                    <div className="text-sm text-neutral-500 italic w-full text-center">
+                      Take your first test to unlock achievements!
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -666,41 +947,6 @@ const getTreeStyles = (species = "") => {
 
             {/* Middle Row: Growth Tree & Rhythm (Restored) */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-              {/* <div className="bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] relative overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between mb-8 gap-4 relative z-10">
-                  <div>
-                    <div className="flex items-center gap-3 mb-1">
-                      <h3 className="text-xl md:text-2xl font-serif text-neutral-900 font-bold capitalize">{customTreeName}</h3>
-                      <span className={`bg-neutral-50 ${currentTree.themeColor} text-[10px] font-bold px-2.5 py-1 rounded-lg border ${currentTree.borderColor} shadow-sm flex items-center gap-1`}>
-                        {currentTree.species} {currentTree.emoji}
-                      </span>
-                    </div>
-                    <p className="text-sm font-medium text-neutral-600 italic">"{currentTree.message}"</p>
-                  </div>
-                </div>
-
-                <div className="flex-1 flex flex-col-reverse lg:flex-row relative z-10 gap-8 items-center">
-                  <div className="w-full lg:w-1/3 space-y-4">
-                    <div className="bg-neutral-50 p-4 rounded-2xl border border-neutral-100">
-                      <p className="text-[10px] font-bold text-neutral-400 uppercase">Personality</p>
-                      <p className="text-sm font-bold text-neutral-800">{currentTree.personality}</p>
-                    </div>
-                    <div className="bg-neutral-50 p-4 rounded-2xl border border-neutral-100">
-                      <p className="text-[10px] font-bold text-neutral-400 uppercase">Evolution Status</p>
-                      <p className="text-sm font-bold text-neutral-800">Level 4: {currentTree.emoji} Stage</p>
-                    </div>
-                  </div>
-                  <div className="flex-1 flex items-end justify-center relative min-h-[200px]">
-                    <img src={currentTree.imagePath} alt={currentTree.species} className="h-48 md:h-56 object-contain animate-float drop-shadow-2xl z-10 hover:scale-105 transition-transform" />
-                    <div className="absolute bottom-2 w-40 h-8 bg-black/10 rounded-[100%] blur-xl"></div>
-                  </div>
-                </div>
-                <button className="mt-6 w-full bg-white border-2 border-mist-green/30 text-neutral-800 py-3 rounded-2xl text-sm font-bold hover:bg-mist-green/10 transition-colors flex items-center justify-center gap-2">
-                  View Growth Timeline <ArrowRight className="w-4 h-4" />
-                </button>
-              </div> */}
-              {/* Only show the card if companionTree data has loaded */}
               {companionTree && (
   <div className="bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] relative overflow-hidden flex flex-col hover:shadow-md transition-shadow">
     <div className="flex flex-col sm:flex-row sm:items-start justify-between mb-8 gap-4 relative z-10">
@@ -829,20 +1075,6 @@ const getTreeStyles = (species = "") => {
 
             {/* Topic Garden & Journey This Week (Restored) */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-              {/* <div className="xl:col-span-7 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-md transition-shadow flex flex-col justify-between">
-                <div>
-                  <h3 className="text-lg font-serif text-neutral-900 mb-1">Topic Garden</h3>
-                  <p className="text-sm text-neutral/60 mb-8">A quick look at how your topics are growing.</p>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-                  <div className="flex flex-col items-center text-center group cursor-pointer"><div className="h-24 w-full flex items-end justify-center mb-3"><img src="/src/assets/PlantGrowth/Thriving.webp" alt="Thriving" className="h-[90%] object-contain group-hover:scale-110 transition-transform origin-bottom" /></div><p className="font-semibold text-neutral-800 text-sm">Biology</p><p className="text-[11px] font-medium text-[#5B7B5B]">Thriving</p></div>
-                  <div className="flex flex-col items-center text-center group cursor-pointer"><div className="h-24 w-full flex items-end justify-center mb-3"><img src="/src/assets/PlantGrowth/GrowingSteady.webp" alt="Growing Steady" className="h-[80%] object-contain group-hover:scale-110 transition-transform origin-bottom" /></div><p className="font-semibold text-neutral-800 text-sm">Algebra</p><p className="text-[11px] font-medium text-[#7C9A7B]">Growing Steady</p></div>
-                  <div className="flex flex-col items-center text-center group cursor-pointer"><div className="h-24 w-full flex items-end justify-center mb-3"><img src="/src/assets/PlantGrowth/NeedCares.webp" alt="Needs Care" className="h-[75%] object-contain group-hover:scale-110 transition-transform origin-bottom opacity-80" /></div><p className="font-semibold text-neutral-800 text-sm">History</p><p className="text-[11px] font-medium text-amber-500">Needs Care</p></div>
-                  <div className="flex flex-col items-center text-center group cursor-pointer"><div className="h-24 w-full flex items-end justify-center mb-3"><img src="/src/assets/PlantGrowth/RevisionNeeded.webp" alt="Revision Needed" className="h-[70%] object-contain group-hover:scale-110 transition-transform origin-bottom opacity-60 grayscale-[30%]" /></div><p className="font-semibold text-neutral-800 text-sm">Physics</p><p className="text-[11px] font-medium text-red-400">Revision Needed</p></div>
-                </div>
-                <div className="flex items-center justify-between border-t border-mist-green/30 pt-4"><p className="text-xs text-neutral-600 font-medium">Nurture each topic with consistent practice and revision.</p><Leaf className="w-5 h-5 text-[#7C9A7B] opacity-50 shrink-0" /></div>
-              </div> */}
-
               <div className="xl:col-span-7 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-md transition-shadow flex flex-col justify-between min-h-[300px]">
                 <div>
                   <h3 className="text-lg font-serif text-neutral-900 mb-1">Topic Garden</h3>
@@ -924,47 +1156,83 @@ const getTreeStyles = (species = "") => {
             </div>
 
             {/* --- REQUIREMENT 1: SMART WELLBEING CORNER --- */}
+            {/* WELLBEING CORNER WITH TIMER */}
             <div ref={wellbeingRef} className={`rounded-3xl p-6 md:p-8 border transition-all relative overflow-hidden flex flex-col md:flex-row items-center gap-8 md:gap-6 shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-md ${needsWellbeingBreak ? 'bg-[#FFF9F5] border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.15)] ring-1 ring-amber-400/50' : 'bg-white border-mist-green/40'}`}>
-              <div className="w-32 h-32 md:w-40 md:h-40 shrink-0 relative flex items-center justify-center">
+              
+              {/* Hidden Audio Element for Background Music */}
+{/* NEW LOCAL FILE */}
+
+<audio ref={audioRef} src={calmMusic} loop preload="auto"></audio>              <div className="w-32 h-32 md:w-40 md:h-40 shrink-0 relative flex items-center justify-center">
                 <img src="/src/assets/Caracters/GirlMeditation.webp" alt="Wellbeing" className="w-full h-full object-contain relative z-10" />
                 <Leaf className="w-12 h-12 text-[#7C9A7B] opacity-10 absolute left-0 bottom-4" />
                 <Leaf className="w-8 h-8 text-[#7C9A7B] opacity-10 absolute right-0 top-4 scale-x-[-1]" />
               </div>
 
-              <div className="flex-1 w-full text-center md:text-left relative z-10">
-                <h3 className={`text-lg font-serif mb-1 flex items-center justify-center md:justify-start gap-2 ${needsWellbeingBreak ? 'text-amber-800' : 'text-neutral-900'}`}>
-                  Wellbeing Corner <Heart className={`w-4 h-4 ${needsWellbeingBreak ? 'text-red-500 animate-pulse' : 'text-neutral-400'}`} />
-                </h3>
-                <p className={`text-sm mb-6 ${needsWellbeingBreak ? 'text-amber-700 font-medium' : 'text-neutral/60'}`}>
-                  {needsWellbeingBreak ? "We noticed you've been feeling stressed or tired lately. Please take a mindful break before your next test." : "Your well-being matters as much as your studies."}
-                </p>
+              <div className="flex-1 w-full text-center md:text-left relative z-10 min-h-[140px] flex flex-col justify-center">
+                
+                {/* --- DEFAULT VIEW --- */}
+                {!activeBreak ? (
+                  <>
+                    <h3 className={`text-lg font-serif mb-1 flex items-center justify-center md:justify-start gap-2 ${needsWellbeingBreak ? 'text-amber-800' : 'text-neutral-900'}`}>
+                      Wellbeing Corner <Heart className={`w-4 h-4 ${needsWellbeingBreak ? 'text-red-500 animate-pulse' : 'text-neutral-400'}`} />
+                    </h3>
+                    <p className={`text-sm mb-6 ${needsWellbeingBreak ? 'text-amber-700 font-medium' : 'text-neutral/60'}`}>
+                      {needsWellbeingBreak ? "We noticed you've been feeling stressed or tired lately. Please take a mindful break before your next test." : "Your well-being matters as much as your studies."}
+                    </p>
 
-                {/* BUTTONS WITH LOGGING LOGIC */}
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button
-                    onClick={() => logWellbeingActivity('Breather')}
-                    className={`flex-1 flex items-center justify-center md:justify-start gap-3 p-3 rounded-2xl transition-colors group ${needsWellbeingBreak ? 'bg-amber-100/50 hover:bg-amber-100 border border-amber-200' : 'bg-[#FDFBF7] border border-mist-green/50 hover:bg-[#F5F2EA]'}`}
-                  >
-                    <Wind className={`w-5 h-5 group-hover:-translate-y-0.5 transition-transform ${needsWellbeingBreak ? 'text-amber-600' : 'text-[#7C9A7B]'}`} />
-                    <div className="text-left"><p className={`text-xs font-semibold ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-800'}`}>Take a Breather</p><p className="text-[10px] text-neutral-500">2 min breathing</p></div>
-                  </button>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <button
+                        onClick={() => startBreak('Breather')}
+                        className={`flex-1 flex items-center justify-center md:justify-start gap-3 p-3 rounded-2xl transition-colors group ${needsWellbeingBreak ? 'bg-amber-100/50 hover:bg-amber-100 border border-amber-200' : 'bg-[#FDFBF7] border border-mist-green/50 hover:bg-[#F5F2EA]'}`}
+                      >
+                        <Wind className={`w-5 h-5 group-hover:-translate-y-0.5 transition-transform ${needsWellbeingBreak ? 'text-amber-600' : 'text-[#7C9A7B]'}`} />
+                        <div className="text-left"><p className={`text-xs font-semibold ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-800'}`}>Take a Breather</p><p className="text-[10px] text-neutral-500">2 min breathing</p></div>
+                      </button>
 
-                  <button
-                    onClick={() => logWellbeingActivity('Mindful Break')}
-                    className={`flex-1 flex items-center justify-center md:justify-start gap-3 p-3 rounded-2xl transition-colors group ${needsWellbeingBreak ? 'bg-amber-100/50 hover:bg-amber-100 border border-amber-200' : 'bg-[#FDFBF7] border border-mist-green/50 hover:bg-[#F5F2EA]'}`}
-                  >
-                    <Leaf className={`w-5 h-5 group-hover:-translate-y-0.5 transition-transform ${needsWellbeingBreak ? 'text-amber-600' : 'text-[#7C9A7B]'}`} />
-                    <div className="text-left"><p className={`text-xs font-semibold ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-800'}`}>Mindful Break</p><p className="text-[10px] text-neutral-500">Relax your mind</p></div>
-                  </button>
+                      <button
+                        onClick={() => startBreak('Mindful Break')}
+                        className={`flex-1 flex items-center justify-center md:justify-start gap-3 p-3 rounded-2xl transition-colors group ${needsWellbeingBreak ? 'bg-amber-100/50 hover:bg-amber-100 border border-amber-200' : 'bg-[#FDFBF7] border border-mist-green/50 hover:bg-[#F5F2EA]'}`}
+                      >
+                        <Leaf className={`w-5 h-5 group-hover:-translate-y-0.5 transition-transform ${needsWellbeingBreak ? 'text-amber-600' : 'text-[#7C9A7B]'}`} />
+                        <div className="text-left"><p className={`text-xs font-semibold ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-800'}`}>Mindful Break</p><p className="text-[10px] text-neutral-500">Music + Relax</p></div>
+                      </button>
 
-                  <button
-                    onClick={() => logWellbeingActivity('Positive Note')}
-                    className={`flex-1 flex items-center justify-center md:justify-start gap-3 p-3 rounded-2xl transition-colors group ${needsWellbeingBreak ? 'bg-amber-100/50 hover:bg-amber-100 border border-amber-200' : 'bg-[#FDFBF7] border border-mist-green/50 hover:bg-[#F5F2EA]'}`}
-                  >
-                    <Heart className="w-5 h-5 text-amber-500 group-hover:-translate-y-0.5 transition-transform" />
-                    <div className="text-left"><p className={`text-xs font-semibold ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-800'}`}>Positive Note</p><p className="text-[10px] text-neutral-500">You've got this!</p></div>
-                  </button>
-                </div>
+                      <button
+                        onClick={() => logWellbeingActivity('Positive Note')}
+                        className={`flex-1 flex items-center justify-center md:justify-start gap-3 p-3 rounded-2xl transition-colors group ${needsWellbeingBreak ? 'bg-amber-100/50 hover:bg-amber-100 border border-amber-200' : 'bg-[#FDFBF7] border border-mist-green/50 hover:bg-[#F5F2EA]'}`}
+                      >
+                        <Heart className="w-5 h-5 text-amber-500 group-hover:-translate-y-0.5 transition-transform" />
+                        <div className="text-left"><p className={`text-xs font-semibold ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-800'}`}>Positive Note</p><p className="text-[10px] text-neutral-500">You've got this!</p></div>
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  
+                  /* --- ACTIVE TIMER VIEW --- */
+                  <div className="flex flex-col items-center md:items-start animate-in fade-in duration-500">
+                    <h3 className="text-lg font-serif mb-2 text-[#5B7B5B] flex items-center gap-2">
+                      {activeBreak === 'Mindful Break' ? <Leaf className="w-5 h-5 animate-pulse" /> : <Wind className="w-5 h-5 animate-bounce" />}
+                      {activeBreak} in progress...
+                    </h3>
+                    
+                    <div className="flex items-center gap-4 my-2">
+                      <div className="bg-[#F0F5F0] border-2 border-[#5B7B5B]/30 rounded-2xl px-6 py-3 shadow-inner">
+                        <span className="text-4xl font-mono font-bold text-[#5B7B5B] tracking-wider">
+                          {formatTime(timeLeft)}
+                        </span>
+                      </div>
+                      <button 
+                        onClick={cancelBreak}
+                        className="text-xs font-semibold text-neutral-500 hover:text-red-500 underline underline-offset-2 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                    <p className="text-xs text-neutral-500 mt-2 italic">
+                      {activeBreak === 'Mindful Break' ? "Close your eyes, listen to the music, and relax." : "Inhale deeply, exhale slowly."}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className={`w-full md:w-48 xl:w-64 rounded-2xl p-5 border relative shrink-0 ${needsWellbeingBreak ? 'bg-amber-50 border-amber-200' : 'bg-[#FFF9F5] border-amber-100'}`}>
@@ -973,6 +1241,7 @@ const getTreeStyles = (species = "") => {
                 <Leaf className={`w-8 h-8 absolute bottom-2 right-2 scale-x-[-1] ${needsWellbeingBreak ? 'text-amber-500/20' : 'text-amber-600/30'}`} />
               </div>
             </div>
+
 
             {/* Footer Branding */}
             <div className="pt-8 pb-4 flex items-center justify-center gap-2 text-neutral-500">
@@ -983,10 +1252,66 @@ const getTreeStyles = (species = "") => {
 
           </div>
         </div>
+
+        {/* 🌟 ADDED: THE AI REPORT MODAL 🌟 */}
+        {/* Renders over the dashboard when a report is selected */}
+        <AiReportModal 
+          report={selectedReport} 
+          onClose={() => setSelectedReport(null)} 
+        />
+
       </main>
     </div>
   );
 }
+
+// 🌟 ADDED: MODAL COMPONENT DEFINITION 🌟
+const AiReportModal = ({ report, onClose }) => {
+  if (!report) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-[#FDFBF7] border border-[#5B7B5B]/30 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-5">
+        
+        <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
+          <h3 className="font-serif text-lg font-bold text-neutral-900">AI Evaluation Report 🤖</h3>
+          <button 
+            onClick={onClose}
+            className="text-neutral-400 hover:text-neutral-900 font-bold text-xl px-2 transition-colors"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-neutral-200 shadow-sm">
+            <span className="text-sm font-semibold text-neutral-700">Total Score Secured:</span>
+            <span className="px-3 py-1 bg-[#5B7B5B]/10 text-[#5B7B5B] font-bold rounded-lg text-sm border border-[#5B7B5B]/20">
+              {report.scoreSecured || 0} Marks
+            </span>
+          </div>
+
+          <div className="bg-white p-4 rounded-xl border border-neutral-200 shadow-sm space-y-2">
+            <h4 className="font-bold text-neutral-800 text-xs uppercase tracking-wider">Overall Feedback</h4>
+            <p className="text-neutral-600 text-sm italic leading-relaxed">
+              "{report.overallAiFeedback || "Your test has been successfully evaluated."}"
+            </p>
+          </div>
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button
+            onClick={onClose}
+            className="bg-[#7C9A7B] text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-[#6A8569] transition-colors shadow-sm"
+          >
+            Close
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+};
 
 // Needed for a quick icon fix inside the component since we didn't import Calculator & Sun globally
 function Calculator(props) {
