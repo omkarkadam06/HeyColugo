@@ -1,0 +1,274 @@
+// controllers/dashboardController.js
+
+const Seed = require('../models/Seed');                 
+const TestSchedule = require('../models/TestSchedule');     
+const TestPaper = require('../models/TestPaper');           
+const TestAttempt = require('../models/TestAttempt'); 
+
+exports.getTopicStats = async (req, res) => {
+  try {
+    const activeUserId = req.user?.userId || req.user?.id || req.user?._id;
+    if (!activeUserId) return res.status(401).json({ message: "Unauthorized" });
+
+    // ==========================================
+    // 1. GATHER ALL SUBJECTS (Seed Profile + Schedule)
+    // ==========================================
+    
+    // .populate() fetches the actual Tree document using the treeLibraryId!
+    const profile = await Seed.findOne({ userId: activeUserId }).populate('treeLibraryId');
+
+    const focusSubjects = profile?.focusSubjects?.map(s => s.toLowerCase()) || [];
+
+    const schedules = await TestSchedule.find({ userId: activeUserId, isActive: true });
+    let scheduledSubjects = [];
+    schedules.forEach(schedule => {
+      if (schedule.subjects && Array.isArray(schedule.subjects)) {
+        const subs = schedule.subjects.map(s => s.toLowerCase());
+        scheduledSubjects.push(...subs);
+      }
+    });
+
+    const mergedSubjects = [...new Set([...focusSubjects, ...scheduledSubjects])];
+
+    // ==========================================
+    // 2. CALCULATE "WATERING" STATS PER SUBJECT
+    // ==========================================
+    const topicStats = [];
+    const now = new Date();
+
+    for (const subject of mergedSubjects) {
+      // Step A: Find all papers that belong to this subject
+      const papers = await TestPaper.find({ 
+        subject: { $regex: new RegExp(`^${subject}$`, 'i') } 
+      }).select('_id totalMarks');
+
+      // Create an array of Paper IDs and a map to remember their total marks
+      const paperIds = papers.map(p => p._id);
+      const paperMarksMap = {};
+      papers.forEach(p => {
+        paperMarksMap[p._id.toString()] = p.totalMarks || 100; // Fallback to 100
+      });
+
+      // Step B: Find all ATTEMPTS by this user for those specific papers!
+      // 🌟 FIX: Added 'completed' to catch instant MCQ saves
+      const attempts = await TestAttempt.find({
+        userId: activeUserId,
+        testPaperId: { $in: paperIds },
+        status: { $in: ['submitted', 'evaluated', 'completed'] } 
+      }).sort({ updatedAt: -1 }); 
+
+      let avgScore = 70; 
+      let daysSinceLast = 0; 
+      let hasTakenTest = false; 
+
+      if (attempts.length > 0) {
+        hasTakenTest = true;
+        
+        // Calculate Days Since Last Attempt
+        const lastAttemptDate = new Date(attempts[0].updatedAt);
+        const timeDifference = now - lastAttemptDate;
+        daysSinceLast = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+
+        // 🌟 THE CRITICAL FIX: Only average tests that actually have real grades
+        const gradedAttempts = attempts.filter(a => {
+          // 1. Must have a valid number
+          if (typeof a.scoreSecured !== 'number') return false;
+          
+          // 2. Count AI/Expert tests that are fully graded
+          if (a.status === 'evaluated') return true;
+          
+          // 3. Count MCQs (which are marked 'completed'), but IGNORE Self-Check!
+          if (a.status === 'completed' && a.checkMode !== 'self') return true;
+          
+          return false;
+        });
+        
+        if (gradedAttempts.length > 0) {
+          let totalPercentage = 0;
+          gradedAttempts.forEach(attempt => {
+            const totalMarks = paperMarksMap[attempt.testPaperId.toString()] || 100; 
+            const percent = (attempt.scoreSecured / totalMarks) * 100;
+            totalPercentage += percent;
+          });
+          avgScore = Math.round(totalPercentage / gradedAttempts.length);
+        } else {
+          // They only have 'submitted' subjective tests waiting for an expert
+          avgScore = 70; 
+        }
+      }
+
+      topicStats.push({
+        subject: subject,
+        avgScore: avgScore,
+        daysSinceLast: daysSinceLast,
+        hasTakenTest: hasTakenTest 
+      });
+    }
+
+    // ==========================================
+    // 3. EXTRACT LEARNING RHYTHM & SMART STREAK
+    // ==========================================
+    let focusTime = profile?.freshestTime || "Evening"; 
+    let testPreference = profile?.testPreference || "Balanced"; 
+    let smartStreak = 0; 
+    
+    if (schedules && schedules.length > 0) {
+      const activeSchedule = schedules[0];
+      const scheduledDays = activeSchedule.days || []; 
+
+      if (activeSchedule.time) {
+        focusTime = activeSchedule.time; 
+      }
+      
+      // This correctly extracts values from a Mongoose Map!
+      const configs = activeSchedule.subjectConfigs ? Array.from(activeSchedule.subjectConfigs.values()) : [];
+      const hasMCQ = configs.some(c => c?.format?.includes('MCQ'));
+      const hasSubjective = configs.some(c => c?.format?.includes('Marks') || c?.format?.includes('Long'));
+      
+      if (hasMCQ && hasSubjective) testPreference = "Mixed Tests";
+      else if (hasMCQ) testPreference = "MCQs";
+      else if (hasSubjective) testPreference = "Long Form";
+
+      // ----------------------------------------------------
+      // 🧠 SMART STREAK ENGINE (Using TestAttempt!)
+      // ----------------------------------------------------
+      // 🌟 FIX: Added 'completed' to count MCQs and Self-Check towards streaks
+      const allUserAttempts = await TestAttempt.find({
+        userId: activeUserId,
+        status: { $in: ['submitted', 'evaluated', 'completed'] }
+      }).select('updatedAt'); 
+
+      const testDates = new Set();
+      allUserAttempts.forEach(attempt => {
+        testDates.add(attempt.updatedAt.toISOString().split('T')[0]); 
+      });
+
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      let cursorDate = new Date(); 
+      const todayString = cursorDate.toISOString().split('T')[0];
+
+      for (let i = 0; i < 365; i++) { 
+        const dateString = cursorDate.toISOString().split('T')[0];
+        const dayOfWeek = dayNames[cursorDate.getDay()]; 
+        
+        const isScheduled = scheduledDays.includes(dayOfWeek);
+        const tookTest = testDates.has(dateString);
+
+        if (tookTest) {
+          smartStreak++;
+        } else {
+          if (isScheduled && dateString !== todayString) {
+            break; 
+          }
+        }
+
+        cursorDate.setDate(cursorDate.getDate() - 1);
+      }
+    }
+
+    const rhythmData = {
+      focusTime: focusTime,
+      testPreference: testPreference,
+      streak: smartStreak 
+    };
+
+    // ==========================================
+    // 3.5 CALCULATE WEEKLY STATS (New Dynamic Section)
+    // ==========================================
+    
+    // A. Tests Taken in the last 7 days
+    // 🌟 FIX: Added 'completed' to weekly test count
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const testsTaken = await TestAttempt.countDocuments({
+      userId: activeUserId,
+      status: { $in: ['submitted', 'evaluated', 'completed'] },
+      updatedAt: { $gte: sevenDaysAgo }
+    });
+
+    // B. Topics Improving (Any topic with an average score >= 70)
+    const topicsImproving = topicStats.filter(t => t.avgScore >= 70).length;
+
+    // C. Mindful Breaks (Count from Seed profile)
+    const mindfulBreaks = profile?.wellbeingHistory?.length || 0;
+
+    // ==========================================
+    // 3.8 EXTRACT COMPANION TREE DATA & EVOLUTION
+    // ==========================================
+    let companionTree = null;
+    
+    if (profile && profile.treeLibraryId) {
+      const treeBase = profile.treeLibraryId;
+      const allStages = treeBase.stages || [];
+      
+      // 🌟 LIFETIME XP ENGINE 🌟
+      // 🌟 FIX: Added 'completed' so MCQs and Self-Checks grant XP
+      const lifetimeTests = await TestAttempt.countDocuments({
+        userId: activeUserId,
+        status: { $in: ['submitted', 'evaluated', 'completed'] }
+      });
+      
+      const lifetimeBreaks = profile?.wellbeingHistory?.length || 0;
+
+      // Calculate Total XP
+      const totalXP = (lifetimeTests * 10) + (lifetimeBreaks * 2);
+
+      // Define Level Milestones
+      const xpGoals = [0, 50, 150, 300, 500, 800, 1200, 1700, 2500, 4000];
+
+      // Figure out current level based on XP
+      let calculatedLevel = 1;
+      for (let i = 0; i < xpGoals.length; i++) {
+        if (totalXP >= xpGoals[i]) {
+          calculatedLevel = i + 1; 
+        } else {
+          break; 
+        }
+      }
+
+      // Ensure we don't go past maximum stages in database
+      const maxLevel = allStages.length > 0 ? allStages.length : 1;
+      if (calculatedLevel > maxLevel) calculatedLevel = maxLevel;
+
+      const currentStage = allStages.length > 0 ? allStages[calculatedLevel - 1] : {};
+
+      // Send data to frontend
+      companionTree = {
+        customName: profile.seedName || "My Tree",
+        species: treeBase.name || "Mystery Tree",
+        subtitle: treeBase.subtitle || "Every effort bears fruit",
+        
+        currentLevel: calculatedLevel,
+        maxLevel: maxLevel,
+        totalXP: totalXP, 
+        nextLevelXP: xpGoals[calculatedLevel] || "Max", 
+        
+        stageLabel: currentStage.label || "Seedling", 
+        stageImage: currentStage.img || treeBase.logo || "", 
+        
+        allStages: allStages 
+      };
+    }
+
+    // ==========================================
+    // 4. SEND ALL DATA TO FRONTEND
+    // ==========================================
+    res.status(200).json({ 
+      garden: topicStats, 
+      rhythm: rhythmData,
+      weeklyStats: {
+        testsTaken: testsTaken,
+        daysConsistent: smartStreak,
+        topicsImproving: topicsImproving,
+        mindfulBreaks: mindfulBreaks
+      },
+      companionTree: companionTree ,
+      // 👇 ADD THIS LINE TO SEND LIFETIME BADGES 👇
+      earnedBadges: profile?.earnedBadges || []
+    });
+    
+  } catch (error) {
+    console.error("❌ Error fetching topic stats:", error);
+    res.status(500).json({ message: "Failed to load topic stats", error: error.message });
+  }
+};

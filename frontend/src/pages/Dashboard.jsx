@@ -783,7 +783,7 @@ const logWellbeingActivity = async (type) => {
             </div> */}
 
 {/* --- Insights for You (Now Fully Dynamic!) --- */}
-<div>
+<div id="insights">
               <h3 className="text-xl font-serif text-neutral-900 mb-4 flex items-center gap-2">
                 Insights for You <Leaf className="w-5 h-5 text-[#7C9A7B]" />
               </h3>
@@ -843,7 +843,7 @@ const logWellbeingActivity = async (type) => {
 
             
              {/* --- DYNAMIC ACHIEVEMENTS / BADGES --- */}
-             <div className="xl:col-span-4 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] flex flex-col hover:shadow-md transition-shadow">
+             <div className="xl:col-span-4 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] flex flex-col hover:shadow-md transition-shadow" id="achievements">
                 <div className="flex items-center justify-between mb-8">
                   <h3 className="text-lg font-serif text-neutral-900">Achievements</h3>
                   <button className="text-xs font-bold text-[#7C9A7B] hover:text-[#5B7B5B] transition-colors">View All</button>
@@ -946,7 +946,7 @@ const logWellbeingActivity = async (type) => {
             </div>
 
             {/* Middle Row: Growth Tree & Rhythm (Restored) */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" id="resultpage">
               {companionTree && (
   <div className="bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] relative overflow-hidden flex flex-col hover:shadow-md transition-shadow">
     <div className="flex flex-col sm:flex-row sm:items-start justify-between mb-8 gap-4 relative z-10">
@@ -1016,7 +1016,7 @@ const logWellbeingActivity = async (type) => {
       </div>
     </div>
     
-    <button className="mt-6 w-full bg-white border-2 border-mist-green/30 text-neutral-800 py-3 rounded-2xl text-sm font-bold hover:bg-mist-green/10 transition-colors flex items-center justify-center gap-2">
+    <button onClick={() => navigate('/resultpage')} className="mt-6 w-full bg-white border-2 border-mist-green/30 text-neutral-800 py-3 rounded-2xl text-sm font-bold hover:bg-mist-green/10 transition-colors flex items-center justify-center gap-2">
       View Growth Timeline <ArrowRight className="w-4 h-4" />
     </button>
   </div>
@@ -1124,7 +1124,7 @@ const logWellbeingActivity = async (type) => {
                 </div>
               </div>
 
-              <div className="xl:col-span-5 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-md transition-shadow flex flex-col justify-between">
+              <div className="xl:col-span-5 bg-white rounded-3xl p-6 md:p-8 border border-mist-green/40 shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-md transition-shadow flex flex-col justify-between" id="journey">
                 <div><h3 className="text-lg font-serif text-neutral-900 mb-1">Your Journey This Week</h3><p className="text-sm text-neutral/60 mb-8">Small steps. Real progress.</p></div>
                 <div className="grid grid-cols-4 gap-2 mb-8 divide-x divide-mist-green/40">
                   <div className="flex flex-col items-center text-center px-1">
@@ -1157,7 +1157,7 @@ const logWellbeingActivity = async (type) => {
 
             {/* --- REQUIREMENT 1: SMART WELLBEING CORNER --- */}
             {/* WELLBEING CORNER WITH TIMER */}
-            <div ref={wellbeingRef} className={`rounded-3xl p-6 md:p-8 border transition-all relative overflow-hidden flex flex-col md:flex-row items-center gap-8 md:gap-6 shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-md ${needsWellbeingBreak ? 'bg-[#FFF9F5] border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.15)] ring-1 ring-amber-400/50' : 'bg-white border-mist-green/40'}`}>
+            <div ref={wellbeingRef} className={`rounded-3xl p-6 md:p-8 border transition-all relative overflow-hidden flex flex-col md:flex-row items-center gap-8 md:gap-6 shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-md ${needsWellbeingBreak ? 'bg-[#FFF9F5] border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.15)] ring-1 ring-amber-400/50' : 'bg-white border-mist-green/40'}`} id="wellbeing">
               
               {/* Hidden Audio Element for Background Music */}
 {/* NEW LOCAL FILE */}

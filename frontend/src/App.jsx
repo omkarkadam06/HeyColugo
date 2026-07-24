@@ -47,6 +47,11 @@ import ScheduleTest from './pages/ScheduleTest'; // The 7-step test scheduler
 import TestPaper from './pages/TestPaper'; 
 import ResultPage from './pages/ResultPage'; 
 
+import PrivacyPolicy from './pages/PrivacyPolicy'; 
+import TermsOfService from './pages/TermsOfService'; 
+import DataDeletion from './pages/DataDeletion'; 
+
+
 // 👇 1. SMART REDIRECTOR: Acts as a traffic cop for the base URL 👇
 const RootRedirect = () => {
   const token = localStorage.getItem('token');
@@ -63,7 +68,10 @@ export default function App() {
         
         {/* 👇 3. Explicitly define the /login route (This was missing!) */}
         <Route path="/login" element={<Login />} />
-        
+         <Route path="/PrivacyPolicy" element={<PrivacyPolicy />} />
+            <Route path="/TermsOfService" element={<TermsOfService />} />
+             <Route path="/DataDeletion" element={<DataDeletion />} />
+         
         <Route path="/register" element={<Register />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/onboarding" element={<Onboarding />} />
