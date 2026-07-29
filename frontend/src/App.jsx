@@ -50,6 +50,7 @@ import ResultPage from './pages/ResultPage';
 import PrivacyPolicy from './pages/PrivacyPolicy'; 
 import TermsOfService from './pages/TermsOfService'; 
 import DataDeletion from './pages/DataDeletion'; 
+import MyProfile from './pages/MyProfile'; 
 
 
 // 👇 1. SMART REDIRECTOR: Acts as a traffic cop for the base URL 👇
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/tests" element={<ScheduleTest />} />
           <Route path="/resultpage" element={<ResultPage />} />
+            <Route path="/MyProfile" element={<MyProfile />} />
           {/* Add future pages here! */}
           {/* <Route path="/journey" element={<JourneyPage />} /> */}
           {/* <Route path="/insights" element={<InsightsPage />} /> */}
