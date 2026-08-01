@@ -1025,7 +1025,7 @@ export default function ResultPage() {
           </div>
 
           <div className="absolute right-0 top-0 bottom-0 w-32 sm:w-48 md:w-64 opacity-20 md:opacity-100 flex items-end justify-end pointer-events-none">
-             <img src="/src/assets/Caracters/ResultSeed1.webp" alt="Mascot" className="w-24 h-24 sm:w-32 sm:h-32 object-contain mr-2 sm:mr-6 mb-0 animate-float" />
+             <img src="/assets/Caracters/ResultSeed1.webp" alt="Mascot" className="w-24 h-24 sm:w-32 sm:h-32 object-contain mr-2 sm:mr-6 mb-0 animate-float" />
           </div>
         </div>
 
@@ -1213,7 +1213,7 @@ export default function ResultPage() {
               <p className="text-[11px] sm:text-xs text-neutral-600 font-medium leading-relaxed mb-4 sm:mb-6 px-2">
                 {percentage >= 80 ? "You're understanding the concepts beautifully. Excellent work!" : "Every expert was a beginner. Review your weak areas and try again!"}
               </p>
-              <img src="/src/assets/Caracters/ResultSeed2.webp" alt="Happy Mascot" className="w-28 h-28 sm:w-36 sm:h-36 object-contain mt-auto group-hover:-translate-y-2 transition-transform duration-500 drop-shadow-lg" />
+              <img src="/assets/Caracters/ResultSeed2.webp" alt="Happy Mascot" className="w-28 h-28 sm:w-36 sm:h-36 object-contain mt-auto group-hover:-translate-y-2 transition-transform duration-500 drop-shadow-lg" />
             </div>
 
             {/* Quick Stats Grid */}
@@ -1369,7 +1369,7 @@ export default function ResultPage() {
                   <span className="leading-snug">Earned <span className="font-bold text-amber-600">+10 XP</span> for your Growth Tree!</span>
                 </li>
               </ul>
-              <img src="/src/assets/Caracters/ResultSeed3.webp" alt="Mascot" className="absolute -bottom-4 -right-4 w-32 h-32 sm:w-40 sm:h-40 object-contain opacity-40 mix-blend-multiply pointer-events-none" />
+              <img src="/assets/Caracters/ResultSeed3.webp" alt="Mascot" className="absolute -bottom-4 -right-4 w-32 h-32 sm:w-40 sm:h-40 object-contain opacity-40 mix-blend-multiply pointer-events-none" />
             </div>
           </div>
         </div>
@@ -1394,7 +1394,7 @@ export default function ResultPage() {
               )}
             </ul>
             <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-emerald-50 rounded-full blur-2xl -z-10 group-hover:bg-emerald-100 transition-colors duration-500"></div>
-            <img src="/src/assets/Caracters/ResultSeed4.webp" alt="Strong Mascot" className="w-28 h-28 sm:w-32 sm:h-32 object-contain self-center mt-6 sm:mt-8 group-hover:-translate-y-2 transition-transform duration-500 drop-shadow-md relative z-10" />
+            <img src="/assets/Caracters/ResultSeed4.webp" alt="Strong Mascot" className="w-28 h-28 sm:w-32 sm:h-32 object-contain self-center mt-6 sm:mt-8 group-hover:-translate-y-2 transition-transform duration-500 drop-shadow-md relative z-10" />
           </div>
 
           {/* Areas to Care For */}
@@ -1414,7 +1414,7 @@ export default function ResultPage() {
               )}
             </ul>
             <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-orange-50 rounded-full blur-2xl -z-10 group-hover:bg-orange-100 transition-colors duration-500"></div>
-            <img src="/src/assets/Caracters/ResultSeed5.webp" alt="Study Mascot" className="w-28 h-28 sm:w-32 sm:h-32 object-contain self-center mt-6 sm:mt-8 group-hover:-translate-y-2 transition-transform duration-500 drop-shadow-md relative z-10" />
+            <img src="/assets/Caracters/ResultSeed5.webp" alt="Study Mascot" className="w-28 h-28 sm:w-32 sm:h-32 object-contain self-center mt-6 sm:mt-8 group-hover:-translate-y-2 transition-transform duration-500 drop-shadow-md relative z-10" />
           </div>
 
           {/* Guidance */}
@@ -1552,7 +1552,7 @@ export default function ResultPage() {
         {/* --- BOTTOM BANNER --- */}
         <div className={`animate-slide-up-fade w-full bg-gradient-to-r from-[#F0F5F0] to-[#E2EBE2] border border-[#5B7B5B]/20 rounded-[32px] p-6 sm:p-8 md:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 text-center sm:text-left relative overflow-hidden shadow-inner mt-4 sm:mt-6`} style={{ animationDelay: '1s' }}>
           <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 z-10 bg-white p-3 rounded-[24px] shadow-sm">
-            <img src="/src/assets/Caracters/ColugoBadge.webp" alt="Mascot" className="w-full h-full object-contain animate-float" />
+            <img src="/assets/Caracters/ColugoBadge.webp" alt="Mascot" className="w-full h-full object-contain animate-float" />
           </div>
           <div className="z-10 flex-1">
             <h3 className="font-serif text-[#4A644A] font-bold text-xl sm:text-2xl md:text-3xl mb-1.5 sm:mb-2 flex items-center justify-center sm:justify-start gap-2.5 tracking-tight">
@@ -1561,7 +1561,7 @@ export default function ResultPage() {
             <p className="text-xs sm:text-sm md:text-base text-[#5B7B5B] font-medium leading-relaxed max-w-xl">We're proud of your effort. Let's keep going — your best is yet to come!</p>
           </div>
           <img 
-            src="/src/assets/Caracters/Plantss.webp" 
+            src="/assets/Caracters/Plantss.webp" 
             alt="Decorative leaf" 
             className="absolute -right-8 -bottom-8 sm:-right-10 sm:-bottom-10 w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 opacity-90 pointer-events-none scale-x-[-1] rotate-12 object-contain" 
           />

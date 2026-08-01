@@ -198,13 +198,13 @@ export default function Onboarding() {
       subtitle: "This helps us personalize your experience.",
       type: 'single',
       options: [
-        { id: 'student', label: "I'm a Student", image: '/src/assets/Caracters/Student.webp' },
-        { id: 'parent', label: "I'm a Parent", image: '/src/assets/Caracters/Parent.webp' },
-        { id: 'teacher', label: "I'm a Teacher", image: '/src/assets/Caracters/Teacher.webp' },
+        { id: 'student', label: "I'm a Student", image: '/assets/Caracters/Student.webp' },
+        { id: 'parent', label: "I'm a Parent", image: '/assets/Caracters/Parent.webp' },
+        { id: 'teacher', label: "I'm a Teacher", image: '/assets/Caracters/Teacher.webp' },
       ],
       mascotText: "Great! You're taking the first step.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant1.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant1.webp'
     },
     {
       id: 2,
@@ -222,8 +222,8 @@ export default function Onboarding() {
         { id: 'other_class', label: "Other", icon: Sparkles },
       ],
       mascotText: "Nice! Every class is a new chapter of growth.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant2.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant2.webp'
     },
     {
       id: 3,
@@ -239,8 +239,8 @@ export default function Onboarding() {
         { id: 'other_board', label: "Other", icon: Shapes },
       ],
       mascotText: "Got it! We'll customize things just for you.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant3.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant3.webp'
     },
     {
       id: 4,
@@ -256,8 +256,8 @@ export default function Onboarding() {
         { id: 'other_goal', label: "Other", icon: Star },
       ],
       mascotText: "Amazing goals! We'll help you get there.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant4.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant4.webp'
     },
     {
       id: 5,
@@ -271,8 +271,8 @@ export default function Onboarding() {
         { id: 'overwhelming', label: "Overwhelming Sometimes", icon: Wind },
       ],
       mascotText: "Small steps make a big difference.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant5.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant5.webp'
     },
     {
       id: 6,
@@ -280,12 +280,12 @@ export default function Onboarding() {
       subtitle: "We'll schedule your tests around it.",
       type: 'single',
       options: [
-        { id: 'morning', label: "Morning Person", bgImage: '/src/assets/Backgrounds/morning.webp' },
-        { id: 'evening', label: "Evening Person", bgImage: '/src/assets/Backgrounds/evening.webp' },
+        { id: 'morning', label: "Morning Person", bgImage: '/assets/Backgrounds/morning.webp' },
+        { id: 'evening', label: "Evening Person", bgImage: '/assets/Backgrounds/evening.webp' },
       ],
       mascotText: "Morning energy is beautiful!",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant6.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant6.webp'
     },
     {
       id: 7,
@@ -299,8 +299,8 @@ export default function Onboarding() {
         { id: 'mixed', label: "Mixed Approach", icon: Layout },
       ],
       mascotText: "Perfect blend! We'll design tests that fit you.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant7.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant7.webp'
     },
     {
       id: 8,
@@ -317,8 +317,8 @@ export default function Onboarding() {
                  { id: 'other_sub', label: "Other", icon: MoreHorizontal },
                ],
       mascotText: "Great choices! Let's make them your strength.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant8.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant8.webp'
     },
     {
       id: 9,
@@ -331,8 +331,8 @@ export default function Onboarding() {
         { id: 'long', label: "Long & Deep", desc: "I like to go deep.", icon: Hourglass },
       ],
       mascotText: "Short & frequent keeps growth steady! 🌱",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant9.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant9.webp'
     },
     {
       id: 10,
@@ -340,8 +340,8 @@ export default function Onboarding() {
       subtitle: "Share anything that matters.",
       type: 'text',
       mascotText: "Thanks! This will help us support you better.",
-      mascotImage: '/src/assets/Caracters/HappySeed.webp',
-      plantImage: '/src/assets/PlantGrowth/plant10.webp'
+      mascotImage: '/assets/Caracters/HappySeed.webp',
+      plantImage: '/assets/PlantGrowth/plant10.webp'
     }
   ];
 
@@ -466,12 +466,12 @@ export default function Onboarding() {
   // 1. Welcome Intro View
   if (step === 0) {
     return (
-      <div className="min-h-screen relative flex flex-col items-center justify-center p-6 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
+      <div className="min-h-screen relative flex flex-col items-center justify-center p-6 text-center bg-cover bg-bottom animate-slide-up bg-[url('/assets/Backgrounds/background2.webp')] lg:bg-[url('/assets/Backgrounds/DeskBG1.webp')]">
         <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-md">
           
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-accent flex items-center justify-center bg-base-100/80 backdrop-blur-sm p-2 shadow-lg mb-6">
             <img 
-              src="/src/assets/Logos/HeyColugoLogo.webp" 
+              src="/assets/Logos/HeyColugoLogo.webp" 
               alt="HeyColugo Logo" 
               className="w-full h-full object-contain drop-shadow-sm rounded-full"
             />
@@ -483,7 +483,7 @@ export default function Onboarding() {
           <div className="relative flex items-center justify-center gap-2 sm:gap-4 mb-8 w-full max-w-sm mx-auto">
             <div className="relative w-32 h-32 sm:w-40 sm:h-40 shrink-0 z-10">
                <img 
-                  src="/src/assets/Caracters/BowingSeed.webp" 
+                  src="/assets/Caracters/BowingSeed.webp" 
                   alt="Welcome Mascot" 
                   className="w-full h-full object-contain animate-float drop-shadow-xl"
                 />
@@ -593,7 +593,7 @@ export default function Onboarding() {
   // 2. Sneak Peek / How it Works View (Transitional screen)
   if (step === 11) {
     return (
-      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
+      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/assets/Backgrounds/background2.webp')] lg:bg-[url('/assets/Backgrounds/DeskBG1.webp')]">
         
         <h1 className="text-3xl md:text-4xl font-serif text-primary mb-2 flex items-center justify-center gap-2">
           Your seed is growing! <Sprout className="w-8 h-8 text-success" />
@@ -602,12 +602,12 @@ export default function Onboarding() {
 
         <div className="relative w-full max-w-2xl h-64 md:h-96 mb-12 rounded-3xl overflow-hidden flex items-center justify-center">
           <img 
-            src="/src/assets/Caracters/HappySeed.webp" 
+            src="/assets/Caracters/HappySeed.webp" 
             alt="HeyColugo Mascot" 
             className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-xl transition-all duration-300 absolute left-0"
           />
           <img 
-            src="/src/assets/Caracters/FullTree.webp" 
+            src="/assets/Caracters/FullTree.webp" 
             alt="Sneak Peek Space" 
             className="w-full h-full object-contain animate-float"
           />
@@ -672,7 +672,7 @@ export default function Onboarding() {
   // 3. Final Success View
   if (step === 12) {
     return (
-      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background2.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG1.webp')]">
+      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/assets/Backgrounds/background2.webp')] lg:bg-[url('/assets/Backgrounds/DeskBG1.webp')]">
         <h2 className="text-3xl font-serif text-primary mb-2 flex justify-center gap-2">All set! <Sparkles className="w-6 h-6 text-accent"/></h2>
         <h1 className="text-4xl font-serif text-neutral mb-8">Your HeyColugo space is ready!</h1>
         <h5 className="text-2xl font-serif text-neutral mb-8">We cant't wait to be a part of your journey.</h5>
@@ -699,7 +699,7 @@ export default function Onboarding() {
 
   // 4. Main Questionnaire View (Steps 1-10)
   return (
-    <div className="min-h-screen relative flex flex-col items-center justify-start p-4 md:p-6 pb-36 md:pb-44 text-center bg-cover bg-bottom animate-slide-up bg-[url('/src/assets/Backgrounds/background3.webp')] lg:bg-[url('/src/assets/Backgrounds/DeskBG3.webp')]">
+    <div className="min-h-screen relative flex flex-col items-center justify-start p-4 md:p-6 pb-36 md:pb-44 text-center bg-cover bg-bottom animate-slide-up bg-[url('/assets/Backgrounds/background3.webp')] lg:bg-[url('/assets/Backgrounds/DeskBG3.webp')]">
       <div className="w-full max-w-2xl flex-1 flex flex-col pt-4 sm:pt-8">
         
         {/* Progress Bar */}
@@ -831,7 +831,7 @@ export default function Onboarding() {
           <div className="flex items-end shrink-0">
             <div className="w-16 h-16 sm:w-28 sm:h-28 relative z-10 shrink-0 mb-1">
                <img 
-                  src={currentQuestion.mascotImage || '/src/assets/Caracters/ReadingSeed.webp'} 
+                  src={currentQuestion.mascotImage || '/assets/Caracters/ReadingSeed.webp'} 
                   alt="HeyColugo Mascot" 
                   className="w-full h-full object-contain drop-shadow-sm"
                 />
@@ -848,7 +848,7 @@ export default function Onboarding() {
           <div className="flex items-end gap-1 sm:gap-3 shrink-0">
             <div className="w-16 h-16 sm:w-28 sm:h-28 relative shrink-0 mb-1">
                <img 
-                  src={currentQuestion.plantImage || '/src/assets/Caracters/plant1.webp'} 
+                  src={currentQuestion.plantImage || '/assets/Caracters/plant1.webp'} 
                   alt="Plant Growth" 
                   className="w-full h-full object-contain animate-float drop-shadow-md"
                 />

@@ -125,7 +125,7 @@ localStorage.setItem('user', JSON.stringify(data.user));
       {/* --- TOP SECTION: Scenery & Character --- */}
       <div
         className="h-[45vh] w-full relative bg-cover bg-bottom"
-        style={{ backgroundImage: "url('/src/assets/Backgrounds/background1.webp')" }}
+        style={{ backgroundImage: "url('/assets/Backgrounds/background1.webp')" }}
       >
         {/* Back Button */}
         <button
@@ -140,7 +140,7 @@ localStorage.setItem('user', JSON.stringify(data.user));
         <div className="absolute top-8 w-full flex flex-col items-center justify-center z-10">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-accent flex items-center justify-center bg-base-100/80 backdrop-blur-sm mb-2 p-2 shadow-lg transition-all duration-300">
             <img
-              src="/src/assets/Logos/HeyColugoLogo.webp"
+              src="/assets/Logos/HeyColugoLogo.webp"
               alt="HeyColugo Logo"
               className="w-full h-full object-contain rounded-full drop-shadow-sm"
             />
@@ -152,7 +152,7 @@ localStorage.setItem('user', JSON.stringify(data.user));
         {/* Mascot Asset */}
         <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 md:bottom-10 md:left-10 z-10 animate-float">
           <img
-            src="/src/assets/Caracters/ReadingSeed.webp"
+            src="/assets/Caracters/ReadingSeed.webp"
             alt="HeyColugo Mascot"
             className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-xl transition-all duration-300"
           />

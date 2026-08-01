@@ -1834,7 +1834,7 @@ export default function ScheduleTest() {
   return (
     <div className="flex-1 h-screen overflow-y-auto bg-[#FDFBF7] font-sans scrollbar-hide flex flex-col relative">
       <style>{printStyles}</style>
-      <img src="/src/assets/Caracters/HangingPlant.webp" alt="Decoration" className="absolute top-0 right-10 w-24 pointer-events-none hidden lg:block" />
+      <img src="/assets/Caracters/HangingPlant.webp" alt="Decoration" className="absolute top-0 right-10 w-24 pointer-events-none hidden lg:block" />
 
       {/* --- HEADER --- */}
       <div className="p-4 sm:p-6 md:px-10 md:pt-10 pb-4 max-w-7xl mx-auto w-full shrink-0">
@@ -1903,7 +1903,7 @@ export default function ScheduleTest() {
             </div>
 
             <div className="hidden lg:flex lg:col-span-5 flex-col items-center justify-center relative">
-              <img src="/src/assets/Caracters/Schedulebanner.webp" alt="Mascot with Calendar" className="w-72 h-auto drop-shadow-xl z-10 animate-float" />
+              <img src="/assets/Caracters/Schedulebanner.webp" alt="Mascot with Calendar" className="w-72 h-auto drop-shadow-xl z-10 animate-float" />
               <div className="bg-[#F6F8F6] p-6 rounded-3xl mt-6 text-center border border-[#5B7B5B]/20 shadow-sm w-full max-w-sm">
                 <p className="font-serif text-[#4A644A] font-medium leading-relaxed">"A well-planned test today builds a stronger tomorrow."</p>
                 <Sprout className="w-5 h-5 text-[#7C9A7B] mx-auto mt-3" />
@@ -2274,7 +2274,7 @@ export default function ScheduleTest() {
               <div className="lg:col-span-5 flex flex-col items-center justify-center gap-6 sm:gap-8 lg:sticky lg:top-6 mt-4 lg:mt-0">
                 <div className="bg-[#F9FBF9] w-full rounded-3xl p-6 sm:p-8 border border-[#5B7B5B]/20 flex flex-col items-center text-center relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-24 h-24 sm:w-32 sm:h-32 bg-white rounded-bl-[80px] sm:rounded-bl-[100px] opacity-40 mix-blend-overlay"></div>
-                  <img src="/src/assets/Caracters/ScheduleFinish.webp" alt="Success Mascot" className="w-32 h-32 sm:w-40 sm:h-40 object-contain drop-shadow-lg mb-4 sm:mb-6 animate-float" />
+                  <img src="/assets/Caracters/ScheduleFinish.webp" alt="Success Mascot" className="w-32 h-32 sm:w-40 sm:h-40 object-contain drop-shadow-lg mb-4 sm:mb-6 animate-float" />
                   <h3 className="text-xl sm:text-2xl font-serif text-[#4A644A] mb-2">
                     {hasExistingSchedule ? "Schedule Active!" : "You're all set!"}
                   </h3>
@@ -2332,7 +2332,7 @@ export default function ScheduleTest() {
         <div className="w-full bg-[#FAF8F3] border-t border-[#7C9A7B]/20 py-4 px-4 sm:px-6 mt-10 shrink-0 mb-[70px] sm:mb-0">
           <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 sm:gap-4 w-full md:w-auto justify-center md:justify-start">
-              <div className="p-1.5 sm:p-2 bg-white rounded-lg border border-[#7C9A7B]/30"><img src="/src/assets/Caracters/ColugoBadge.webp" alt="Motivational Plant" className="w-12 h-12 sm:w-16 sm:h-16 object-contain mx-auto group-hover:scale-110 transition-transform opacity-70" /></div>
+              <div className="p-1.5 sm:p-2 bg-white rounded-lg border border-[#7C9A7B]/30"><img src="/assets/Caracters/ColugoBadge.webp" alt="Motivational Plant" className="w-12 h-12 sm:w-16 sm:h-16 object-contain mx-auto group-hover:scale-110 transition-transform opacity-70" /></div>
               <div><p className="font-semibold text-xs sm:text-sm text-neutral-800">HeyColugo Bookmark</p><p className="text-[10px] sm:text-xs text-neutral-500">Your trust. Our promise.</p></div>
             </div>
             <p className="text-[10px] sm:text-xs font-medium text-center text-[#5B7B5B] leading-relaxed w-full md:w-auto">Every test you take is a step toward your goal.<br className="hidden sm:block"/> Keep believing in yourself. We're with you!</p>

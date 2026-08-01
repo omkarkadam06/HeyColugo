@@ -1133,7 +1133,7 @@ export default function TestPaper() {
             </button>
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 sm:w-10 sm:h-10 bg-mist-green/30 text-primary rounded-full flex items-center justify-center shadow-inner border border-mist-green/50 shrink-0">
-                <img src="/src/assets/Logos/HeyColugoLogo.webp" alt="Logo" className="w-full h-full object-contain rounded-full drop-shadow-sm" />
+                <img src="/assets/Logos/HeyColugoLogo.webp" alt="Logo" className="w-full h-full object-contain rounded-full drop-shadow-sm" />
               </div>
               <h1 className="text-lg sm:text-xl font-serif text-[#5B7B5B] font-bold hidden sm:block tracking-tight">HeyColugo</h1>
             </div>
@@ -1197,7 +1197,7 @@ export default function TestPaper() {
                 </div>
               </div>
 
-              <img src="/src/assets/Caracters/Plantss.webp" alt="Leaf" className="absolute -right-6 -bottom-6 w-32 h-32 object-contain pointer-events-none opacity-20 md:opacity-100" />
+              <img src="/assets/Caracters/Plantss.webp" alt="Leaf" className="absolute -right-6 -bottom-6 w-32 h-32 object-contain pointer-events-none opacity-20 md:opacity-100" />
             </div>
 
             {/* --- MAIN SPLIT LAYOUT --- */}
@@ -1213,7 +1213,7 @@ export default function TestPaper() {
                 >
                   <div className="flex items-center gap-3 sm:gap-5 w-full sm:w-auto">
                     <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 relative">
-                      <img src="/src/assets/Caracters/TestPlant.webp" alt="Mascot" className="w-full h-full object-contain animate-float drop-shadow-md" />
+                      <img src="/assets/Caracters/TestPlant.webp" alt="Mascot" className="w-full h-full object-contain animate-float drop-shadow-md" />
                     </div>
                     <div className="bg-white border border-[#5B7B5B]/10 px-4 sm:px-5 py-3 sm:py-3.5 rounded-[20px] rounded-tl-none shadow-sm flex-1 sm:flex-auto">
                       <h3 className="text-[#5B7B5B] font-bold flex items-center gap-2 text-xs sm:text-sm tracking-tight">
