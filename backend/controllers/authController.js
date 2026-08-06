@@ -456,4 +456,87 @@ const appleLoginUser = async (req, res) => {
     }
 };
 
-module.exports = { registerUser, verifyOtp, loginUser, googleLoginUser ,facebookLoginUser,instagramLoginUser,appleLoginUser};
+// ==========================================
+// 1. INITIATE FORGOT PASSWORD (SEND OTP)
+// ==========================================
+const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const normalizedEmail = email.toLowerCase();
+
+        // 1. Check if user exists
+        const user = await User.findOne({ email: normalizedEmail });
+        if (!user) {
+            return res.status(404).json({ message: "No account found with that email." });
+        }
+
+        // 2. Generate new 6-digit OTP
+        const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        const otpExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes validity
+
+        // 3. Save OTP to database
+        user.otp = generatedOtp;
+        user.otpExpires = otpExpiry;
+        await user.save();
+
+        // 4. Send the email
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: normalizedEmail,
+            subject: 'HeyColugo - Password Reset Request',
+            text: `Hello ${user.fullName},\n\nWe received a request to reset your password.\n\nYour reset OTP is: ${generatedOtp}\n\nThis OTP is valid for 15 minutes. If you did not request this, please ignore this email.`
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        res.status(200).json({ message: "Password reset OTP sent to your email." });
+
+    } catch (error) {
+        console.error("Forgot Password Error:", error);
+        res.status(500).json({ message: "Server error processing request." });
+    }
+};
+
+// ==========================================
+// 2. VERIFY OTP & RESET PASSWORD (PLAIN TEXT)
+// ==========================================
+const resetPassword = async (req, res) => {
+    try {
+        const { email, otp, newPassword } = req.body;
+        const normalizedEmail = email.toLowerCase();
+
+        // 1. Find user AND explicitly select the hidden OTP fields
+        const user = await User.findOne({ email: normalizedEmail }).select('+otp +otpExpires');
+        
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        // 2. Verify OTP exists and matches
+        if (!user.otp || user.otp !== otp) {
+            return res.status(400).json({ message: "Invalid OTP." });
+        }
+
+        // 3. Check if OTP is expired
+        if (new Date() > user.otpExpires) {
+            return res.status(400).json({ message: "OTP has expired. Please request a new one." });
+        }
+
+        // 4. Save the new password in plain text (No hashing applied yet)
+        user.password = newPassword;
+        
+        // 5. Clear out the OTP data so it can't be reused
+        user.otp = undefined;
+        user.otpExpires = undefined;
+        await user.save();
+
+        res.status(200).json({ message: "Password has been successfully reset! You can now log in." });
+
+    } catch (error) {
+        console.error("Reset Password Error:", error);
+        res.status(500).json({ message: "Server error resetting password." });
+    }
+};
+
+module.exports = { registerUser, verifyOtp, loginUser, googleLoginUser ,facebookLoginUser,instagramLoginUser,appleLoginUser,forgotPassword,
+    resetPassword};
