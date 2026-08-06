@@ -51,6 +51,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService'; 
 import DataDeletion from './pages/DataDeletion'; 
 import MyProfile from './pages/MyProfile'; 
+import ForgotPassword from './pages/ForgotPassword';
 
 
 // 👇 1. SMART REDIRECTOR: Acts as a traffic cop for the base URL 👇
@@ -77,6 +78,8 @@ export default function App() {
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/testspaper" element={<TestPaper />} />
+
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         
         {/* EVERYTHING INSIDE THIS BLOCK WILL HAVE THE SIDEBAR! */}
         <Route element={<UserLayout />}>

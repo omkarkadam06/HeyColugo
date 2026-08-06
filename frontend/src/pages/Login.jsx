@@ -376,6 +376,16 @@ export default function Login() {
             {loading ? 'Logging in...' : 'Login'} {/* 👈 Dynamic label text loading state */}
           </button>
 
+
+          <div className="flex justify-between items-center mb-1">
+            {/* <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Password</label> */}
+            {/* 👇 Add this link 👇 */}
+            <Link to="/forgot-password" className="text-xs font-bold text-[#5B7B5B] hover:underline">
+              Forgot Password?
+            </Link>
+          </div>
+
+
           {/* Registration Fallback Link */}
           <div className="mt-6 text-center text-sm text-neutral/80">
             Not registered?{' '}

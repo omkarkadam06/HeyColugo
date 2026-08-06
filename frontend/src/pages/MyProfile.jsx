@@ -8,6 +8,44 @@ import { useNavigate } from 'react-router-dom';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+// --- IMAGE COMPRESSION HELPER ---
+const compressImage = (file, maxWidth = 800, quality = 0.7) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = img.width;
+        let height = img.height;
+        
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+        resolve(compressedBase64);
+      };
+      
+      img.onerror = (error) => reject(error);
+    };
+    
+    reader.onerror = (error) => reject(error);
+  });
+};
+
 export default function MyProfile() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -28,7 +66,7 @@ export default function MyProfile() {
     avatarUrl: ''
   });
 
-  // Gamified & Activity Stats
+  // Gamified & Activity Stats (Fully Dynamic)
   const [userStats, setUserStats] = useState({
     totalXP: 0,
     testsTaken: 0,
@@ -57,7 +95,7 @@ export default function MyProfile() {
           return;
         }
 
-        // Fetch User Identity & Preferences
+        // Fetch User Identity
         const profileRes = await fetch(`${API_BASE_URL}/api/students/profile`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -69,15 +107,14 @@ export default function MyProfile() {
 
         if (profileRes.ok) {
           const data = await profileRes.json();
-          setProfile({
+          setProfile(prev => ({
+            ...prev,
             fullName: data.fullName || '',
             email: data.email || '',
             phone: data.phone || '',
-            currentClass: data.currentClass || '10th',
-            educationBoard: data.educationBoard || 'cbse',
-            focusSubjects: data.focusSubjects || ['maths', 'science'],
             avatarUrl: data.avatarUrl || ''
-          });
+            // Note: We are ignoring the seed data for now since the UI is hidden
+          }));
         }
 
         if (statsRes.ok) {
@@ -105,30 +142,24 @@ export default function MyProfile() {
     setProfile(prev => ({ ...prev, [field]: value }));
   };
 
-  const toggleSubject = (subjectId) => {
-    setProfile(prev => {
-      const exists = prev.focusSubjects.includes(subjectId);
-      const updated = exists
-        ? prev.focusSubjects.filter(id => id !== subjectId)
-        : [...prev.focusSubjects, subjectId];
-      return { ...prev, focusSubjects: updated };
-    });
-  };
-
   const handleAvatarClick = () => {
     if (fileInputRef.current) {
       fileInputRef.current.click();
     }
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    // Create temporary local preview URL
-    const previewUrl = URL.createObjectURL(file);
-    setProfile(prev => ({ ...prev, avatarUrl: previewUrl }));
-    showToast("Profile image updated! Don't forget to save changes.", "success");
+    try {
+      const base64Image = await compressImage(file);
+      setProfile(prev => ({ ...prev, avatarUrl: base64Image }));
+      showToast("Profile image updated! Don't forget to save changes.", "success");
+    } catch (error) {
+      console.error("Error compressing image:", error);
+      showToast("Failed to process the image. Please try another.", "error");
+    }
   };
 
   const handleSaveChanges = async (e) => {
@@ -148,11 +179,8 @@ export default function MyProfile() {
       });
 
       if (response.ok) {
-        const updatedUser = await response.json();
-        // Update locally stored user data for seamless header updates
         const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
         localStorage.setItem('user', JSON.stringify({ ...currentUser, fullName: profile.fullName }));
-
         showToast("Profile details updated successfully!", "success");
       } else {
         showToast("Failed to save changes. Please try again.", "error");
@@ -181,7 +209,6 @@ export default function MyProfile() {
 
   return (
     <div className="flex-1 h-screen overflow-y-auto bg-[#FDFBF7] font-sans relative">
-      {/* --- CSS ANIMATIONS & GLASS CARDS --- */}
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes slideUpFade {
           from { opacity: 0; transform: translateY(20px); }
@@ -204,25 +231,20 @@ export default function MyProfile() {
         }
       `}} />
 
-      {/* Ambient Background Glows */}
       <div className="absolute top-12 left-1/3 w-80 h-80 bg-[#7C9A7B] rounded-full mix-blend-multiply filter blur-[110px] opacity-[0.08] pointer-events-none"></div>
       <div className="absolute top-1/2 right-10 w-80 h-80 bg-amber-300 rounded-full mix-blend-multiply filter blur-[110px] opacity-[0.08] pointer-events-none"></div>
 
       <div className="max-w-5xl mx-auto w-full p-4 sm:p-6 md:p-10 space-y-6 sm:space-y-8 pb-28 relative z-10">
         
-        {/* --- TOAST NOTIFICATION --- */}
         {notification && (
           <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border animate-in fade-in slide-in-from-top-3 ${
-            notification.type === 'success' 
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800' 
-              : 'bg-rose-50 border-rose-200 text-rose-800'
+            notification.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
           }`}>
             {notification.type === 'success' ? <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" /> : <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />}
             <span className="text-sm font-bold">{notification.message}</span>
           </div>
         )}
 
-        {/* --- PAGE HEADER --- */}
         <div className="animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-neutral-900 font-bold flex items-center gap-2.5 tracking-tight">
             My Profile <Sparkles className="w-6 h-6 text-amber-500" />
@@ -232,13 +254,10 @@ export default function MyProfile() {
           </p>
         </div>
 
-        {/* --- HERO BANNER & AVATAR CARD --- */}
         <div className="animate-slide-up-fade glass-card rounded-[32px] p-6 sm:p-8 relative overflow-hidden" style={{ animationDelay: '0.2s' }}>
           <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-100/30 rounded-full mix-blend-multiply filter blur-3xl opacity-60 pointer-events-none"></div>
 
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10 text-center sm:text-left">
-            
-            {/* Clickable Profile Avatar */}
             <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
               <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-[#7C9A7B] to-[#5B7B5B] p-1 shadow-lg">
                 <div className="w-full h-full rounded-full overflow-hidden bg-white flex items-center justify-center">
@@ -251,22 +270,12 @@ export default function MyProfile() {
                   )}
                 </div>
               </div>
-
-              {/* Camera Upload Badge */}
               <div className="absolute bottom-1 right-1 bg-neutral-900 text-white p-2 rounded-full shadow-md group-hover:scale-110 transition-transform">
                 <Camera className="w-4 h-4" />
               </div>
-
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                onChange={handleFileChange} 
-                accept="image/*" 
-                className="hidden" 
-              />
+              <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
             </div>
 
-            {/* Profile Header Details */}
             <div className="flex-1">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
@@ -276,12 +285,10 @@ export default function MyProfile() {
                   Active Learner
                 </span>
               </div>
-              
               <p className="text-xs sm:text-sm text-neutral-500 font-medium mb-4">
                 {profile.email} • {userStats.treeSpecies}
               </p>
 
-              {/* Mini Activity Stats Bar */}
               <div className="grid grid-cols-3 gap-2 sm:gap-4 max-w-md bg-neutral-50/80 p-3 sm:p-4 rounded-2xl border border-neutral-100">
                 <div className="text-center">
                   <p className="text-[10px] font-black uppercase text-neutral-400 tracking-wider">Level</p>
@@ -297,21 +304,15 @@ export default function MyProfile() {
                 </div>
               </div>
             </div>
-
           </div>
         </div>
 
-        {/* --- MAIN EDITABLE FORM --- */}
         <form onSubmit={handleSaveChanges} className="space-y-6">
-          
-          {/* SECTION 1: PERSONAL DETAILS */}
           <div className="animate-slide-up-fade glass-card rounded-[32px] p-6 sm:p-8 space-y-5" style={{ animationDelay: '0.3s' }}>
             <h3 className="font-serif text-lg sm:text-xl font-bold text-neutral-900 flex items-center gap-2">
               <User className="w-5 h-5 text-[#5B7B5B]" /> Personal Information
             </h3>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              
               <div className="space-y-1.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Full Name</label>
                 <input 
@@ -323,21 +324,14 @@ export default function MyProfile() {
                   required
                 />
               </div>
-
               <div className="space-y-1.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Email Address</label>
                 <div className="relative">
-                  <input 
-                    type="email"
-                    value={profile.email}
-                    disabled
-                    className="w-full bg-neutral-100 border border-neutral-200 rounded-xl px-4 py-3 text-sm font-medium text-neutral-500 cursor-not-allowed"
-                  />
+                  <input type="email" value={profile.email} disabled className="w-full bg-neutral-100 border border-neutral-200 rounded-xl px-4 py-3 text-sm font-medium text-neutral-500 cursor-not-allowed" />
                   <Shield className="w-4 h-4 text-neutral-400 absolute right-4 top-1/2 -translate-y-1/2" />
                 </div>
                 <p className="text-[10px] text-neutral-400">Email cannot be modified directly.</p>
               </div>
-
               <div className="space-y-1.5 sm:col-span-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Phone Number</label>
                 <input 
@@ -348,83 +342,85 @@ export default function MyProfile() {
                   className="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-sm font-medium text-neutral-900 focus:outline-none focus:border-[#5B7B5B] focus:bg-white transition-colors"
                 />
               </div>
-
             </div>
           </div>
 
-          {/* SECTION 2: CLASSROOM & LEARNING PREFERENCES */}
-          <div className="animate-slide-up-fade glass-card rounded-[32px] p-6 sm:p-8 space-y-6" style={{ animationDelay: '0.4s' }}>
-            <h3 className="font-serif text-lg sm:text-xl font-bold text-neutral-900 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#5B7B5B]" /> Learning Preferences
-            </h3>
+          {/* ==========================================
+              SECTION 2 IS COMMENTED OUT FOR LATER SPRINT
+              ========================================== */}
+          {/* 
+       <div className="animate-slide-up-fade glass-card rounded-[32px] p-6 sm:p-8 space-y-6" style={{ animationDelay: '0.4s' }}>
+ <h3 className="font-serif text-lg sm:text-xl font-bold text-neutral-900 flex items-center gap-2">
+   <BookOpen className="w-5 h-5 text-[#5B7B5B]" /> Learning Preferences
+ </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              
-              {/* Education Board Selector */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Education Board</label>
-                <select
-                  value={profile.educationBoard}
-                  onChange={(e) => handleInputChange('educationBoard', e.target.value)}
-                  className="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-sm font-bold text-neutral-900 focus:outline-none focus:border-[#5B7B5B] focus:bg-white transition-colors cursor-pointer capitalize"
-                >
-                  <option value="cbse">CBSE Board</option>
-                  <option value="icse">ICSE Board</option>
-                  <option value="state">State Board</option>
-                </select>
-              </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+   
+  
+   <div className="space-y-1.5">
+     <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Education Board</label>
+     <select
+       value={profile.educationBoard}
+       onChange={(e) => handleInputChange('educationBoard', e.target.value)}
+       className="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-sm font-bold text-neutral-900 focus:outline-none focus:border-[#5B7B5B] focus:bg-white transition-colors cursor-pointer capitalize"
+     >
+       <option value="cbse">CBSE Board</option>
+       <option value="icse">ICSE Board</option>
+       <option value="state">State Board</option>
+     </select>
+   </div>
 
-              {/* Classroom Grade Selector */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Current Grade</label>
-                <select
-                  value={profile.currentClass}
-                  onChange={(e) => handleInputChange('currentClass', e.target.value)}
-                  className="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-sm font-bold text-neutral-900 focus:outline-none focus:border-[#5B7B5B] focus:bg-white transition-colors cursor-pointer"
-                >
-                  <option value="6th">6th Grade</option>
-                  <option value="7th">7th Grade</option>
-                  <option value="8th">8th Grade</option>
-                  <option value="9th">9th Grade</option>
-                  <option value="10th">10th Grade</option>
-                  <option value="11th">11th Grade</option>
-                  <option value="12th">12th Grade</option>
-                </select>
-              </div>
+ 
+   <div className="space-y-1.5">
+     <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Current Grade</label>
+     <select
+       value={profile.currentClass}
+       onChange={(e) => handleInputChange('currentClass', e.target.value)}
+       className="w-full bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-3 text-sm font-bold text-neutral-900 focus:outline-none focus:border-[#5B7B5B] focus:bg-white transition-colors cursor-pointer"
+     >
+       <option value="6th">6th Grade</option>
+       <option value="7th">7th Grade</option>
+       <option value="8th">8th Grade</option>
+       <option value="9th">9th Grade</option>
+       <option value="10th">10th Grade</option>
+       <option value="11th">11th Grade</option>
+       <option value="12th">12th Grade</option>
+     </select>
+   </div>
 
-            </div>
+ </div>
 
-            {/* Priority Focus Subjects */}
-            <div className="space-y-3 pt-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-neutral-600 block">
-                Primary Focus Subjects
-              </label>
-              
-              <div className="flex flex-wrap gap-2.5">
-                {AVAILABLE_SUBJECTS.map((subject) => {
-                  const isSelected = profile.focusSubjects.includes(subject.id);
-                  return (
-                    <button
-                      type="button"
-                      key={subject.id}
-                      onClick={() => toggleSubject(subject.id)}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                        isSelected 
-                          ? 'bg-[#5B7B5B] text-white shadow-sm' 
-                          : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80'
-                      }`}
-                    >
-                      <span>{subject.label}</span>
-                      {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
-          </div>
+ <div className="space-y-3 pt-2">
+   <label className="text-xs font-bold uppercase tracking-wider text-neutral-600 block">
+     Primary Focus Subjects
+   </label>
+   
+   <div className="flex flex-wrap gap-2.5">
+     {AVAILABLE_SUBJECTS.map((subject) => {
+       const isSelected = profile.focusSubjects.includes(subject.id);
+       return (
+         <button
+           type="button"
+           key={subject.id}
+           onClick={() => toggleSubject(subject.id)}
+           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+             isSelected 
+               ? 'bg-[#5B7B5B] text-white shadow-sm' 
+               : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80'
+           }`}
+         >
+           <span>{subject.label}</span>
+           {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
+         </button>
+       );
+     })}
+   </div>
+ </div>
 
-          {/* --- SAVE ACTION BUTTON --- */}
+</div>
+          */}
+
           <div className="animate-slide-up-fade flex justify-end pt-2" style={{ animationDelay: '0.5s' }}>
             <button
               type="submit"
@@ -435,10 +431,13 @@ export default function MyProfile() {
               {saving ? 'Saving Profile...' : 'Save Profile Changes'}
             </button>
           </div>
-
         </form>
-
       </div>
     </div>
   );
 }
+
+
+
+
+ {/* SECTION 2: CLASSROOM & LEARNING PREFERENCES */}
