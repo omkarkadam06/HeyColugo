@@ -377,12 +377,13 @@ export default function Login() {
           </button>
 
 
-          <div className="flex justify-between items-center mb-1">
+          <div className="flex justify-end items-right  !m-0">
             {/* <label className="text-xs font-bold uppercase tracking-wider text-neutral-600">Password</label> */}
             {/* 👇 Add this link 👇 */}
             <Link to="/forgot-password" className="text-xs font-bold text-[#5B7B5B] hover:underline">
               Forgot Password?
             </Link>
+            
           </div>
 
 
