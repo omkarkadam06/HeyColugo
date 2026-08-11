@@ -81,7 +81,7 @@ export default function ForgotPassword() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#FDFBF7] font-sans relative px-4">
       {/* Ambient Background Glows */}
-      <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-[#7C9A7B] rounded-full mix-blend-multiply filter blur-[100px] opacity-20 pointer-events-none"></div>
+      <div className="absolute top-1/4 left-1/4  h-80 bg-[#7C9A7B] rounded-full mix-blend-multiply filter blur-[100px] opacity-20 pointer-events-none"></div>
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-amber-300 rounded-full mix-blend-multiply filter blur-[100px] opacity-20 pointer-events-none"></div>
 
       {/* Toast Notification */}
