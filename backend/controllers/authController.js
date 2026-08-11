@@ -7,14 +7,14 @@ const appleSigninAuth = require('apple-signin-auth');
 // Configure Email Transporter
 const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
-    port: 465,
-    secure: true, 
+    port: 587,         // Changed from 465 to 587
+    secure: false,     // MUST be false for port 587 (it upgrades to secure automatically)
+    requireTLS: true,  // Forces the secure upgrade
+    family: 4,         // Forces IPv4
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
-    },
-    // 👇 THIS IS THE MAGIC LINE THAT FIXES RENDER'S CRASH
-    family: 4 
+    }
 });
 
 // Initialize the Google client with credentials
