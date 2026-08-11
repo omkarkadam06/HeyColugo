@@ -1,0 +1,151 @@
+// @ts-nocheck
+const express = require('express');
+const router = express.Router();
+const User = require('../models/User'); 
+const TestAttempt = require('../models/TestAttempt'); 
+const TestPaper = require('../models/TestPaper'); 
+
+// GET /api/admin/analytics
+router.get('/', async (req, res) => {
+  try {
+    // 1. Fetch Raw Data
+    const students = await User.find({ role: { $ne: 'admin' } }).lean(); 
+    
+    const allAttempts = await TestAttempt.find({ status: { $in: ['submitted', 'evaluated'] } })
+      .populate('testPaperId', 'title totalMarks')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // 2. Initialize KPI Counters
+    let totalScorePercentage = 0;
+    let needsAttentionCount = 0;
+    
+    // 3. Process Student Roster Data
+    const studentMap = {};
+    
+    students.forEach((student) => {
+      studentMap[student._id.toString()] = {
+        _id: student._id,
+        name: student.fullName || student.name || 'Unknown Student',
+        grade: student.grade || "10", 
+        totalScorePercentage: 0,
+        testsTaken: 0,
+        recentActivity: [],
+        lastAttemptDate: null
+      };
+    });
+
+    // Process all test attempts
+    allAttempts.forEach((attempt) => {
+      const studentId = attempt.userId.toString();
+      if (!studentMap[studentId]) return;
+
+      const student = studentMap[studentId];
+      const testPaper = attempt.testPaperId || {};
+      
+      const maxMarks = testPaper.totalMarks || 100;
+      const secured = attempt.scoreSecured || 0;
+      const percentage = Math.round((secured / maxMarks) * 100);
+
+      totalScorePercentage += percentage;
+
+      student.testsTaken += 1;
+      student.totalScorePercentage += percentage;
+
+      if (!student.lastAttemptDate) {
+        student.lastAttemptDate = attempt.createdAt;
+      }
+
+      if (student.recentActivity.length < 2) {
+        student.recentActivity.push({
+          testName: testPaper.title || 'Unknown Test',
+          score: percentage
+        });
+      }
+    });
+
+    // 4. Finalize Student Array
+    const formattedStudentList = Object.values(studentMap)
+      .filter((student) => student.testsTaken > 0) 
+      .map((student) => {
+        const avgScore = Math.round(student.totalScorePercentage / student.testsTaken);
+        
+        let stage = 'Needs Care';
+        let mood = 'Frown';
+        if (avgScore >= 85) { stage = 'Fruiting'; mood = 'Excited'; }
+        else if (avgScore >= 70) { stage = 'Blooming'; mood = 'Good'; }
+        else if (avgScore >= 50) { stage = 'Growing'; mood = 'Okay'; }
+        else if (avgScore >= 35) { stage = 'Seedling'; mood = 'Worried'; }
+
+        if (avgScore < 50) needsAttentionCount += 1;
+
+        const lastDate = student.lastAttemptDate ? new Date(student.lastAttemptDate).getTime() : Date.now();
+        const daysSince = Math.floor((Date.now() - lastDate) / (1000 * 60 * 60 * 24));
+        const lastActiveStr = daysSince === 0 ? 'Today' : `${daysSince} days ago`;
+
+        return {
+          _id: student._id,
+          name: student.name,
+          grade: student.grade,
+          score: avgScore,
+          testsTaken: student.testsTaken,
+          stage,
+          mood,
+          lastActive: lastActiveStr,
+          recentActivity: student.recentActivity
+        };
+      });
+
+    // 5. Generate Trend Chart Data (Last 5 Months)
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const trendMap = {};
+    
+    for (let i = 4; i >= 0; i--) {
+      const d = new Date();
+      d.setMonth(d.getMonth() - i);
+      trendMap[monthNames[d.getMonth()]] = { month: monthNames[d.getMonth()], totalScore: 0, attempts: 0, activeUsers: new Set() };
+    }
+
+    allAttempts.forEach((attempt) => {
+      const month = monthNames[new Date(attempt.createdAt).getMonth()];
+      if (trendMap[month]) {
+        const testPaper = attempt.testPaperId || {};
+        const percentage = Math.round((attempt.scoreSecured / (testPaper.totalMarks || 100)) * 100);
+        trendMap[month].totalScore += percentage;
+        trendMap[month].attempts += 1;
+        trendMap[month].activeUsers.add(attempt.userId.toString());
+      }
+    });
+
+    const performanceData = Object.values(trendMap).map((data) => {
+      return {
+        month: data.month,
+        avgScore: data.attempts > 0 ? Math.round(data.totalScore / data.attempts) : 0,
+        activeStudents: data.activeUsers.size
+      };
+    });
+
+    // 6. Assemble Final Payload
+    const totalCompleted = allAttempts.length;
+    const globalAvgAccuracy = totalCompleted > 0 ? Math.round(totalScorePercentage / totalCompleted) : 0;
+
+    const responsePayload = {
+      kpis: {
+        totalEnrolled: students.length,
+        avgAccuracy: globalAvgAccuracy,
+        testsCompleted: totalCompleted,
+        needsAttention: needsAttentionCount
+      },
+      performanceData,
+      studentList: formattedStudentList
+    };
+
+    res.status(200).json(responsePayload);
+
+  } catch (error) {
+    console.error("Analytics Generation Error:", error);
+    res.status(500).json({ message: "Server error generating analytics.", error: error.message });
+  }
+});
+
+module.exports = router;

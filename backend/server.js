@@ -43,6 +43,11 @@ app.use('/api/tests', testRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api', uploadRoutes);
+app.use('/api/admin/questions', require('./routes/adminQuestionRoutes'));
+app.use('/api/admin/tests', require('./routes/adminTestRoutes'));
+// Add this near your other app.use statements
+app.use('/api/admin/analytics', require('./routes/adminAnalyticsRoutes'));
+app.use('/api/admin/growth', require('./routes/adminGrowthRoutes'));
 
 // Start the server listening for requests
 app.listen(PORT, () => {

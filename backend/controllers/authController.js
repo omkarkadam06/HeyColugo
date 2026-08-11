@@ -6,7 +6,9 @@ const { OAuth2Client } = require('google-auth-library');
 const appleSigninAuth = require('apple-signin-auth');
 // Configure Email Transporter
 const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true, // Forces a secure TLS connection
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
