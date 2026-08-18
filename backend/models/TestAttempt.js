@@ -1,26 +1,3 @@
-// const mongoose = require('mongoose');
-
-// const testAttemptSchema = new mongoose.Schema({
-//   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-//   testPaperId: { type: mongoose.Schema.Types.ObjectId, ref: 'TestPaper', required: true },
-  
-//   timeLeftSeconds: { type: Number, required: true },
-//   status: { type: String, enum: ['in_progress', 'submitted', 'evaluated'], default: 'in_progress' },
-//   checkMode: { type: String, enum: ['self', 'ai', 'expert'], default: 'ai' },
-  
-//   // 1. Used ONLY if they took a Subjective Test (stores photo/PDF link of written answers)
-//   uploadedFileUrl: { type: String, default: "" }, 
-  
-//   // 2. Used ONLY if they took an MCQ Test (stores selected radio buttons)
-//   // e.g., { "question_id_1": "Option A", "question_id_2": "Option C" }
-//   mcqAnswers: { type: Map, of: String, default: {} },
-
-//   scoreSecured: { type: Number, default: 0 },
-//   aiFeedback: { type: String, default: "" }
-// }, { timestamps: true });
-
-// module.exports = mongoose.model('TestAttempt', testAttemptSchema);
-
 
 const mongoose = require('mongoose');
 
@@ -29,13 +6,18 @@ const testAttemptSchema = new mongoose.Schema({
   testPaperId: { type: mongoose.Schema.Types.ObjectId, ref: 'TestPaper', required: true },
   
   timeLeftSeconds: { type: Number, required: true },
-  status: { type: String, enum: ['in_progress', 'submitted', 'evaluated'], default: 'in_progress' },
+  
+  // 👇 UPDATED: Added 'evaluation_failed' to the allowed statuses
+  status: { type: String, enum: ['in_progress', 'paused','submitted', 'evaluated', 'evaluation_failed'], default: 'in_progress' },
   checkMode: { type: String, enum: ['self', 'ai', 'expert'], default: 'ai' },
   
   // 1. Used for Subjective Tests if they upload a photo/PDF of their answer sheet
   uploadedFileUrl: { type: String, default: "" }, 
   
-  // 2. 👇 THE BIG UPGRADE: Replaces mcqAnswers. Handles BOTH MCQ and Subjective perfectly!
+  // 👇 NEW: Captures the exact reason the AI rejected the document
+  failureReason: { type: String, default: "" },
+
+  // 2. THE BIG UPGRADE: Replaces mcqAnswers. Handles BOTH MCQ and Subjective perfectly!
   responses: [{
     questionId: { type: mongoose.Schema.Types.ObjectId, required: true },
     userAnswer: { type: String, default: "" }, // What they clicked (MCQ) or typed (Subjective)
@@ -55,8 +37,7 @@ const testAttemptSchema = new mongoose.Schema({
   
   earnedBadges: [{ 
     type: String 
-  }],
-  // General feedback for the whole paper
+  }]
 }, { timestamps: true });
 
 module.exports = mongoose.model('TestAttempt', testAttemptSchema);

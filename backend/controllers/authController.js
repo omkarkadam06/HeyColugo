@@ -139,6 +139,47 @@ const verifyOtp = async (req, res) => {
     }
 };
 
+// ==========================================
+// 1. INITIATE FORGOT PASSWORD (SEND OTP)
+// ==========================================
+const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const normalizedEmail = email.toLowerCase();
+
+        // 1. Check if user exists
+        const user = await User.findOne({ email: normalizedEmail });
+        if (!user) {
+            return res.status(404).json({ message: "No account found with that email." });
+        }
+
+        // 2. Generate new 6-digit OTP
+        const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        const otpExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes validity
+
+        // 3. Save OTP to database
+        user.otp = generatedOtp;
+        user.otpExpires = otpExpiry;
+        await user.save();
+
+        // 4. Send the email
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: normalizedEmail,
+            subject: 'HeyColugo - Password Reset Request',
+            text: `Hello ${user.fullName},\n\nWe received a request to reset your password.\n\nYour reset OTP is: ${generatedOtp}\n\nThis OTP is valid for 15 minutes. If you did not request this, please ignore this email.`
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        res.status(200).json({ message: "Password reset OTP sent to your email." });
+
+    } catch (error) {
+        console.error("Forgot Password Error:", error);
+        res.status(500).json({ message: "Server error processing request." });
+    }
+};
+
 // 3. STANDARD FORM LOGIN USER LOGIC
 const loginUser = async (req, res) => {
     try {
@@ -460,46 +501,7 @@ const appleLoginUser = async (req, res) => {
     }
 };
 
-// ==========================================
-// 1. INITIATE FORGOT PASSWORD (SEND OTP)
-// ==========================================
-const forgotPassword = async (req, res) => {
-    try {
-        const { email } = req.body;
-        const normalizedEmail = email.toLowerCase();
 
-        // 1. Check if user exists
-        const user = await User.findOne({ email: normalizedEmail });
-        if (!user) {
-            return res.status(404).json({ message: "No account found with that email." });
-        }
-
-        // 2. Generate new 6-digit OTP
-        const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-        const otpExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes validity
-
-        // 3. Save OTP to database
-        user.otp = generatedOtp;
-        user.otpExpires = otpExpiry;
-        await user.save();
-
-        // 4. Send the email
-        const mailOptions = {
-            from: process.env.EMAIL_USER,
-            to: normalizedEmail,
-            subject: 'HeyColugo - Password Reset Request',
-            text: `Hello ${user.fullName},\n\nWe received a request to reset your password.\n\nYour reset OTP is: ${generatedOtp}\n\nThis OTP is valid for 15 minutes. If you did not request this, please ignore this email.`
-        };
-
-        await transporter.sendMail(mailOptions);
-
-        res.status(200).json({ message: "Password reset OTP sent to your email." });
-
-    } catch (error) {
-        console.error("Forgot Password Error:", error);
-        res.status(500).json({ message: "Server error processing request." });
-    }
-};
 
 // ==========================================
 // 2. VERIFY OTP & RESET PASSWORD (PLAIN TEXT)
