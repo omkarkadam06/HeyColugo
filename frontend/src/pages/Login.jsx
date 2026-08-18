@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'; // 👈 1. Updated to include useState
-import { ChevronLeft, Mail, Lock, ArrowRight, Leaf } from 'lucide-react';
+import { ChevronLeft, Mail, Lock, ArrowRight, Leaf, PlayCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 // import FacebookLogin from 'react-facebook-login/dist/facebook-login-render-props';
@@ -69,6 +69,8 @@ export default function Login() {
     }
   };
 
+
+
   // 👈 2. UPDATED GOOGLE LOGIN TRIGGER FUNCTION HERE
   const handleGoogleLoginSuccess = useGoogleLogin({
     flow: 'auth-code', // Secure production-ready approach
@@ -100,6 +102,7 @@ export default function Login() {
           // Already planted a seed! Take them straight to the main app dashboard space
           navigate('/dashboard', { replace: true });
         } else {
+   
           // Brand new profile! Route to the 10-step questionnaire screen setup layout
           navigate('/onboarding', { state: { email: data.user.email } });
         }
@@ -383,7 +386,7 @@ export default function Login() {
             <Link to="/forgot-password" className="text-xs font-bold text-[#5B7B5B] hover:underline">
               Forgot Password?
             </Link>
-            
+
           </div>
 
 
@@ -504,7 +507,7 @@ export default function Login() {
         </div>
 
         {/* Explore First Banner */}
-        <Link to="/explore" className="w-full max-w-md mt-8 p-4 border border-accent/30 rounded-2xl flex items-center justify-between hover:bg-accent/5 transition-colors group cursor-pointer">
+        {/* <Link to="/explore" className="w-full max-w-md mt-8 p-4 border border-accent/30 rounded-2xl flex items-center justify-between hover:bg-accent/5 transition-colors group cursor-pointer">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-accent/10 rounded-lg text-accent">
               <Leaf className="w-5 h-5" />
@@ -512,6 +515,20 @@ export default function Login() {
             <div>
               <h3 className="text-sm font-semibold text-neutral">Explore HeyColugo First</h3>
               <p className="text-xs text-neutral/60">Take a quick tour of the app</p>
+            </div>
+          </div>
+          <ArrowRight className="w-5 h-5 text-neutral/40 group-hover:text-primary transition-colors group-hover:translate-x-1" />
+        </Link> */}
+        <Link to="/explore" className="w-full max-w-md mt-8 p-4 border border-accent/30 rounded-2xl flex items-center justify-between hover:bg-accent/5 transition-colors group cursor-pointer">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-accent/10 rounded-lg text-accent">
+              {/* 👇 1. Changed icon to represent a video */}
+              <PlayCircle className="w-5 h-5 fill-accent/20" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-neutral">Explore HeyColugo First</h3>
+              {/* 👇 2. Updated text to match audit requirements */}
+              <p className="text-xs text-neutral/60">Watch our video tour (User flow & features)</p>
             </div>
           </div>
           <ArrowRight className="w-5 h-5 text-neutral/40 group-hover:text-primary transition-colors group-hover:translate-x-1" />

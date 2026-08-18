@@ -18,21 +18,21 @@ const SUBJECT_MAP_COMBINED = {
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'english', label: "English", icon: BookOpenText },
     { id: 'social', label: "Social Science", icon: Globe },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
   '7th': [
     { id: 'science', label: "Science", icon: Microscope },
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'english', label: "English", icon: BookOpenText },
     { id: 'social', label: "Social Science", icon: Globe },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
   '8th': [
     { id: 'science', label: "Science", icon: Microscope },
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'english', label: "English", icon: BookOpenText },
     { id: 'social', label: "Social Science", icon: Globe },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
 
   // --- 🔬 Secondary School (9th & 10th) - Mapped by Boards ---
@@ -41,14 +41,14 @@ const SUBJECT_MAP_COMBINED = {
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'social', label: "Social Science", icon: Globe },
     { id: 'english', label: "English", icon: BookOpenText },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
   '10th_cbse': [
     { id: 'science', label: "Science (PCB)", icon: Microscope },
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'social', label: "Social Science", icon: Globe },
     { id: 'english', label: "English", icon: BookOpenText },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
   '9th_icse': [
     { id: 'science', label: "Science (PCB)", icon: Microscope },
@@ -81,14 +81,14 @@ const SUBJECT_MAP_COMBINED = {
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'social', label: "Social Science", icon: Globe },
     { id: 'english', label: "English", icon: BookOpenText },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
   '10th': [
     { id: 'science', label: "Science", icon: Microscope },
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'social', label: "Social Science", icon: Globe },
     { id: 'english', label: "English", icon: BookOpenText },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
   '11th': [
     { id: 'physics', label: "Physics", icon: Atom },
@@ -96,7 +96,7 @@ const SUBJECT_MAP_COMBINED = {
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'biology', label: "Biology", icon: Sprout },
     { id: 'english', label: "English", icon: BookOpenText },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
   '12th': [
     { id: 'physics', label: "Physics", icon: Atom },
@@ -104,7 +104,7 @@ const SUBJECT_MAP_COMBINED = {
     { id: 'maths', label: "Mathematics", icon: Pi },
     { id: 'biology', label: "Biology", icon: Sprout },
     { id: 'english', label: "English", icon: BookOpenText },
-    { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+    // { id: 'other_sub', label: "Other", icon: MoreHorizontal },
   ],
 
   // --- 🚀 Higher Secondary (11th & 12th) - Split Streams ---
@@ -190,6 +190,7 @@ export default function Onboarding() {
     };
     loadDynamicSeeds();
   }, []);
+ 
 
   const QUESTIONS = [
     {
@@ -199,8 +200,8 @@ export default function Onboarding() {
       type: 'single',
       options: [
         { id: 'student', label: "I'm a Student", image: '/assets/Caracters/Student.webp' },
-        { id: 'parent', label: "I'm a Parent", image: '/assets/Caracters/Parent.webp' },
-        { id: 'teacher', label: "I'm a Teacher", image: '/assets/Caracters/Teacher.webp' },
+        // { id: 'parent', label: "I'm a Parent", image: '/assets/Caracters/Parent.webp' },
+        // { id: 'teacher', label: "I'm a Teacher", image: '/assets/Caracters/Teacher.webp' },
       ],
       mascotText: "Great! You're taking the first step.",
       mascotImage: '/assets/Caracters/HappySeed.webp',
@@ -219,7 +220,7 @@ export default function Onboarding() {
         { id: '10th', label: "10th", icon: Target },
         { id: '11th', label: "11th", icon: Atom },
         { id: '12th', label: "12th", icon: GraduationCap },
-        { id: 'other_class', label: "Other", icon: Sparkles },
+        // { id: 'other_class', label: "Other", icon: Sparkles },
       ],
       mascotText: "Nice! Every class is a new chapter of growth.",
       mascotImage: '/assets/Caracters/HappySeed.webp',
@@ -236,7 +237,7 @@ export default function Onboarding() {
         { id: 'state', label: "State Board", icon: Map },
         { id: 'ib', label: "IB", icon: Globe },
         { id: 'igcse', label: "IGCSE", icon: Compass },
-        { id: 'other_board', label: "Other", icon: Shapes },
+        // { id: 'other_board', label: "Other", icon: Shapes },
       ],
       mascotText: "Got it! We'll customize things just for you.",
       mascotImage: '/assets/Caracters/HappySeed.webp',
@@ -314,7 +315,7 @@ export default function Onboarding() {
                  { id: 'biology', label: "Biology", icon: Sprout },
                  { id: 'maths', label: "Mathematics", icon: Pi },
                  { id: 'english', label: "English", icon: BookOpenText },
-                 { id: 'other_sub', label: "Other", icon: MoreHorizontal },
+                //  { id: 'other_sub', label: "Other", icon: MoreHorizontal },
                ],
       mascotText: "Great choices! Let's make them your strength.",
       mascotImage: '/assets/Caracters/HappySeed.webp',
@@ -531,7 +532,7 @@ export default function Onboarding() {
                       >
                         <span className={`text-3xl mb-1 transition-transform duration-300 flex items-center justify-center w-12 h-12 overflow-hidden ${isSelected ? 'scale-110' : 'group-hover:scale-110 group-hover:-rotate-6'}`}>
                           {seed.logo ? (
-                            <img src={seed.logo} className="w-full h-full object-contain rounded-xl" alt="" />
+                            <img src={seed.logo} loading="lazy" className="w-full h-full object-contain rounded-xl" alt="" />
                           ) : (
                             "🌱"
                           )}
@@ -591,86 +592,86 @@ export default function Onboarding() {
   }
 
   // 2. Sneak Peek / How it Works View (Transitional screen)
-  if (step === 11) {
-    return (
-      <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/assets/Backgrounds/background2.webp')] lg:bg-[url('/assets/Backgrounds/DeskBG1.webp')]">
+  // if (step === 11) {
+  //   return (
+  //     <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/assets/Backgrounds/background2.webp')] lg:bg-[url('/assets/Backgrounds/DeskBG1.webp')]">
         
-        <h1 className="text-3xl md:text-4xl font-serif text-primary mb-2 flex items-center justify-center gap-2">
-          Your seed is growing! <Sprout className="w-8 h-8 text-success" />
-        </h1>
-        <p className="text-neutral/70 mb-8">Here's a sneak peek of your HeyColugo space.</p>
+  //       <h1 className="text-3xl md:text-4xl font-serif text-primary mb-2 flex items-center justify-center gap-2">
+  //         Your seed is growing! <Sprout className="w-8 h-8 text-success" />
+  //       </h1>
+  //       <p className="text-neutral/70 mb-8">Here's a sneak peek of your HeyColugo space.</p>
 
-        <div className="relative w-full max-w-2xl h-64 md:h-96 mb-12 rounded-3xl overflow-hidden flex items-center justify-center">
-          <img 
-            src="/assets/Caracters/HappySeed.webp" 
-            alt="HeyColugo Mascot" 
-            className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-xl transition-all duration-300 absolute left-0"
-          />
-          <img 
-            src="/assets/Caracters/FullTree.webp" 
-            alt="Sneak Peek Space" 
-            className="w-full h-full object-contain animate-float"
-          />
-        </div>
+  //       <div className="relative w-full max-w-2xl h-64 md:h-96 mb-12 rounded-3xl overflow-hidden flex items-center justify-center">
+  //         <img 
+  //           src="/assets/Caracters/HappySeed.webp" 
+  //           alt="HeyColugo Mascot" 
+  //           className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-xl transition-all duration-300 absolute left-0"
+  //         />
+  //         <img 
+  //           src="/assets/Caracters/FullTree.webp" 
+  //           alt="Sneak Peek Space" 
+  //           className="w-full h-full object-contain animate-float"
+  //         />
+  //       </div>
 
-        <div className="w-full max-w-4xl mb-12">
-          <h3 className="text-xl font-serif text-neutral mb-8 flex items-center justify-center gap-2">
-            How it works <Sprout className="w-5 h-5 text-success" />
-          </h3>
+  //       <div className="w-full max-w-4xl mb-12">
+  //         <h3 className="text-xl font-serif text-neutral mb-8 flex items-center justify-center gap-2">
+  //           How it works <Sprout className="w-5 h-5 text-success" />
+  //         </h3>
           
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative">
-            <div className="flex-1 flex flex-col items-center text-center px-2">
-              <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
-                <Heart className="w-6 h-6" />
-              </div>
-              <h4 className="font-semibold text-neutral text-sm mb-1 text-white">1. You answer gently</h4>
-              <p className="text-xs text-neutral/60 leading-relaxed ">Each answer nurtures your seed.</p>
-            </div>
+  //         <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative">
+  //           <div className="flex-1 flex flex-col items-center text-center px-2">
+  //             <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
+  //               <Heart className="w-6 h-6" />
+  //             </div>
+  //             <h4 className="font-semibold text-neutral text-sm mb-1 text-white">1. You answer gently</h4>
+  //             <p className="text-xs text-neutral/60 leading-relaxed ">Each answer nurtures your seed.</p>
+  //           </div>
 
-            <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
+  //           <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
 
-            <div className="flex-1 flex flex-col items-center text-center px-2">
-              <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
-                <Eye className="w-6 h-6" />
-              </div>
-              <h4 className="font-semibold text-neutral text-sm mb-1 text-white">2. We watch it grow</h4>
-              <p className="text-xs text-neutral/60 leading-relaxed">Your preferences help your plant become stronger.</p>
-            </div>
+  //           <div className="flex-1 flex flex-col items-center text-center px-2">
+  //             <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
+  //               <Eye className="w-6 h-6" />
+  //             </div>
+  //             <h4 className="font-semibold text-neutral text-sm mb-1 text-white">2. We watch it grow</h4>
+  //             <p className="text-xs text-neutral/60 leading-relaxed">Your preferences help your plant become stronger.</p>
+  //           </div>
 
-            <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
+  //           <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
 
-            <div className="flex-1 flex flex-col items-center text-center px-2">
-              <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
-                <ClipboardList className="w-6 h-6" />
-              </div>
-              <h4 className="font-semibold text-neutral text-sm mb-1 text-white">3. We personalize everything</h4>
-              <p className="text-xs text-neutral/60 leading-relaxed">Tests, plans & insights made just for you.</p>
-            </div>
+  //           <div className="flex-1 flex flex-col items-center text-center px-2">
+  //             <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
+  //               <ClipboardList className="w-6 h-6" />
+  //             </div>
+  //             <h4 className="font-semibold text-neutral text-sm mb-1 text-white">3. We personalize everything</h4>
+  //             <p className="text-xs text-neutral/60 leading-relaxed">Tests, plans & insights made just for you.</p>
+  //           </div>
 
-            <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
+  //           <ArrowRight className="hidden md:block w-6 h-6 text-mist-green self-center shrink-0" />
 
-            <div className="flex-1 flex flex-col items-center text-center px-2">
-              <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
-                <TrendingUp className="w-6 h-6" />
-              </div>
-              <h4 className="font-semibold text-neutral text-sm mb-1 text-white">4. You grow with confidence</h4>
-              <p className="text-xs text-neutral/60 leading-relaxed">Consistency today, excellence tomorrow.</p>
-            </div>
-          </div>
-        </div>
+  //           <div className="flex-1 flex flex-col items-center text-center px-2">
+  //             <div className="w-12 h-12 bg-mist-green/30 text-primary rounded-2xl flex items-center justify-center mb-3">
+  //               <TrendingUp className="w-6 h-6" />
+  //             </div>
+  //             <h4 className="font-semibold text-neutral text-sm mb-1 text-white">4. You grow with confidence</h4>
+  //             <p className="text-xs text-neutral/60 leading-relaxed">Consistency today, excellence tomorrow.</p>
+  //           </div>
+  //         </div>
+  //       </div>
 
-        <button 
-          onClick={() => setStep(12)}
-          className="w-full sm:w-auto bg-primary text-pale-cream px-10 py-4 rounded-full font-medium hover:bg-soft-moss transition-all duration-300 shadow-md flex items-center justify-center gap-2 group"
-        >
-          See My Space <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-        </button>
-      </div>
-    );
-  }
+  //       <button 
+  //         onClick={() => setStep(12)}
+  //         className="w-full sm:w-auto bg-primary text-pale-cream px-10 py-4 rounded-full font-medium hover:bg-soft-moss transition-all duration-300 shadow-md flex items-center justify-center gap-2 group"
+  //       >
+  //         See My Space <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+  //       </button>
+  //     </div>
+  //   );
+  // }
 
   // 3. Final Success View
-  if (step === 12) {
+  if (step === 11) {
     return (
       <div className="min-h-screen bg-base-100 flex flex-col items-center justify-center p-6 animate-slide-up text-center bg-cover bg-bottom animate-slide-up bg-[url('/assets/Backgrounds/background2.webp')] lg:bg-[url('/assets/Backgrounds/DeskBG1.webp')]">
         <h2 className="text-3xl font-serif text-primary mb-2 flex justify-center gap-2">All set! <Sparkles className="w-6 h-6 text-accent"/></h2>

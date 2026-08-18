@@ -36,7 +36,7 @@
 // }
 
 
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import VerifyOtp from './pages/VerifyOtp';
@@ -45,7 +45,9 @@ import UserLayout from './components/UserLayout'; // The new layout file!
 import Dashboard from './pages/Dashboard';
 import ScheduleTest from './pages/ScheduleTest'; // The 7-step test scheduler
 import TestPaper from './pages/TestPaper'; 
-import ResultPage from './pages/ResultPage'; 
+import ResultPage from './pages/ResultPage';
+
+import Explore from './pages/Explore';
 
 import PrivacyPolicy from './pages/PrivacyPolicy'; 
 import TermsOfService from './pages/TermsOfService'; 
@@ -63,7 +65,7 @@ const RootRedirect = () => {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         {/* 👇 2. Map the base URL to the Smart Redirector */}
         <Route path="/" element={<RootRedirect />} />
@@ -78,6 +80,8 @@ export default function App() {
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/testspaper" element={<TestPaper />} />
+
+        <Route path="/explore" element={<Explore />} />
 
         <Route path="/forgot-password" element={<ForgotPassword />} />
         
@@ -95,6 +99,6 @@ export default function App() {
         {/* 4. Fallback for broken links */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
