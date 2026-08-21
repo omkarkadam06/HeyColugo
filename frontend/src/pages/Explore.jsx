@@ -29,7 +29,7 @@ export default function Explore() {
         {/* Replace the src with your actual YouTube, Vimeo, or MP4 link */}
         <iframe 
           className="w-full h-full"
-          src="https://www.youtube.com/embed/aqz-KE-bpKQ"
+          src="/assets/Tour.mp4"
           title="HeyColugo Video Tour" 
           frameBorder="0" 
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 

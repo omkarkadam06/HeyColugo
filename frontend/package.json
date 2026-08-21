@@ -19,7 +19,8 @@
     "react-apple-signin-auth": "^1.2.1",
     "react-dom": "^19.2.6",
     "react-facebook-login": "^4.1.1",
-    "react-router-dom": "^7.15.1"
+    "react-router-dom": "^7.15.1",
+    "sweetalert2": "^11.26.25"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
