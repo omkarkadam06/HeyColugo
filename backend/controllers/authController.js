@@ -5,16 +5,30 @@ const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const appleSigninAuth = require('apple-signin-auth');
 // Configure Email Transporter
+// const transporter = nodemailer.createTransport({
+//     host: 'smtp.gmail.com',
+//     port: 587,         // Changed from 465 to 587
+//     secure: false,     // MUST be false for port 587 (it upgrades to secure automatically)
+//     requireTLS: true,  // Forces the secure upgrade
+//     family: 4,         // Forces IPv4
+//     auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASS
+//     }
+// });
 const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
-    port: 587,         // Changed from 465 to 587
-    secure: false,     // MUST be false for port 587 (it upgrades to secure automatically)
-    requireTLS: true,  // Forces the secure upgrade
-    family: 4,         // Forces IPv4
+    port: 465,             // 👈 Change to 465
+    secure: true,          // 👈 MUST be true for port 465
+    family: 4,             // 👈 CRITICAL FOR RENDER: Forces IPv4 instead of IPv6
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
-    }
+    },
+    // 👇 Add these timeout extensions so Render doesn't drop the connection
+    connectionTimeout: 20000, // 20 seconds
+    greetingTimeout: 20000,
+    socketTimeout: 20000,
 });
 
 // Initialize the Google client with credentials
