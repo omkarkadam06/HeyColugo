@@ -557,6 +557,29 @@ import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
 const FacebookLogin = fbLoginModule.default || fbLoginModule;
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+// 1. Array of varied, encouraging messages tailored to the HeyColugo growth theme
+const welcomeMessages = [
+  "Welcome back! Ready to grow today? 🌱",
+  "Your calm study sanctuary awaits. Let's begin! 🍃",
+  "Every session is a seed planted. Welcome back! 🪴",
+  "Consistency is key. Great to see you again! ✨",
+  "Let's nurture your knowledge today! 🌿",
+  "Back for more? You're doing great! 🌟"
+];
+
+// 2. SweetAlert Toast Configuration
+const Toast = Swal.mixin({
+  toast: true,
+  position: 'top-end',
+  showConfirmButton: false,
+  timer: 3000,
+  timerProgressBar: true,
+  customClass: {
+    popup: 'bg-white text-neutral-800 rounded-2xl shadow-lg border border-emerald-100',
+    title: 'font-sans font-bold text-sm'
+  }
+});
+
 export default function Login() {
   const navigate = useNavigate();
 
@@ -598,6 +621,16 @@ export default function Login() {
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
 
+      // 👇 ADD THIS: Select a random message and fire the Toast
+      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+      
+      Toast.fire({
+        icon: 'success',
+        iconColor: '#5B7B5B',
+        title: randomMessage
+      });
+      // 👆 END NEW CODE
+
       if (data.hasOnboarded) {
         navigate('/dashboard', { replace: true });
       } else {
@@ -638,6 +671,16 @@ export default function Login() {
 
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
+
+        // 👇 ADD THIS: Select a random message and fire the Toast
+      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+      
+      Toast.fire({
+        icon: 'success',
+        iconColor: '#5B7B5B',
+        title: randomMessage
+      });
+      // 👆 END NEW CODE
 
         if (data.hasOnboarded) {
           navigate('/dashboard', { replace: true });
@@ -689,6 +732,16 @@ export default function Login() {
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
 
+      // 👇 ADD THIS: Select a random message and fire the Toast
+      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+      
+      Toast.fire({
+        icon: 'success',
+        iconColor: '#5B7B5B',
+        title: randomMessage
+      });
+      // 👆 END NEW CODE
+
       if (data.hasOnboarded) {
         navigate('/dashboard', { replace: true });
       } else {
@@ -724,6 +777,16 @@ export default function Login() {
 
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
+
+      // 👇 ADD THIS: Select a random message and fire the Toast
+      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+      
+      Toast.fire({
+        icon: 'success',
+        iconColor: '#5B7B5B',
+        title: randomMessage
+      });
+      // 👆 END NEW CODE
 
       if (data.hasOnboarded) {
         navigate('/dashboard', { replace: true });
@@ -765,6 +828,16 @@ export default function Login() {
 
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
+
+      // 👇 ADD THIS: Select a random message and fire the Toast
+      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+      
+      Toast.fire({
+        icon: 'success',
+        iconColor: '#5B7B5B',
+        title: randomMessage
+      });
+      // 👆 END NEW CODE
 
       if (data.hasOnboarded) {
         navigate('/dashboard', { replace: true });
