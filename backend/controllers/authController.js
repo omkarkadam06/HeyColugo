@@ -16,6 +16,7 @@ const appleSigninAuth = require('apple-signin-auth');
 //         pass: process.env.EMAIL_PASS
 //     }
 // });
+
 const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 465,             // 👈 Change to 465
@@ -30,6 +31,7 @@ const transporter = nodemailer.createTransport({
     greetingTimeout: 20000,
     socketTimeout: 20000,
 });
+
 
 // Initialize the Google client with credentials
 const googleClient = new OAuth2Client(
