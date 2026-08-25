@@ -205,7 +205,10 @@ import { Mail, Lock, Key, ArrowRight, ArrowLeft, Sparkles, Eye, EyeOff } from 'l
 import { useNavigate, Link } from 'react-router-dom';
 import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
 
+// const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
