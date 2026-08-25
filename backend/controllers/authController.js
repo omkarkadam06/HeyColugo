@@ -1,36 +1,45 @@
 const User = require('../models/User');
 const Seed = require('../models/Seed'); // 👇 1. IMPORT THE SEED MODEL HERE
-const nodemailer = require('nodemailer');
+// const nodemailer = require('nodemailer');
+const brevo = require('@getbrevo/brevo');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const appleSigninAuth = require('apple-signin-auth');
-// Configure Email Transporter
+
+// 👈 2. INITIALIZE BREVO API CLIENT
+const defaultClient = brevo.ApiClient.instance;
+const apiKey = defaultClient.authentications['api-key'];
+apiKey.apiKey = process.env.BREVO_API_KEY;
+const apiInstance = new brevo.TransactionalEmailsApi();
+
+// Reusable Helper to Send Emails via Brevo API
+const sendBrevoEmail = async ({ to, subject, textContent }) => {
+    const sendSmtpEmail = new brevo.SendSmtpEmail();
+    sendSmtpEmail.sender = { 
+        name: "HeyColugo", 
+        email: "aaswacontact@gmail.com" // 👈 YOUR VERIFIED SENDER EMAIL
+    };
+    sendSmtpEmail.to = [{ email: to }];
+    sendSmtpEmail.subject = subject;
+    sendSmtpEmail.textContent = textContent;
+
+    return await apiInstance.sendTransacEmail(sendSmtpEmail);
+};
+
 // const transporter = nodemailer.createTransport({
 //     host: 'smtp.gmail.com',
-//     port: 587,         // Changed from 465 to 587
-//     secure: false,     // MUST be false for port 587 (it upgrades to secure automatically)
-//     requireTLS: true,  // Forces the secure upgrade
-//     family: 4,         // Forces IPv4
+//     port: 465,             // 👈 Change to 465
+//     secure: true,          // 👈 MUST be true for port 465
+//     family: 4,             // 👈 CRITICAL FOR RENDER: Forces IPv4 instead of IPv6
 //     auth: {
 //         user: process.env.EMAIL_USER,
 //         pass: process.env.EMAIL_PASS
-//     }
+//     },
+//     // 👇 Add these timeout extensions so Render doesn't drop the connection
+//     connectionTimeout: 20000, // 20 seconds
+//     greetingTimeout: 20000,
+//     socketTimeout: 20000,
 // });
-
-const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 465,             // 👈 Change to 465
-    secure: true,          // 👈 MUST be true for port 465
-    family: 4,             // 👈 CRITICAL FOR RENDER: Forces IPv4 instead of IPv6
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    },
-    // 👇 Add these timeout extensions so Render doesn't drop the connection
-    connectionTimeout: 20000, // 20 seconds
-    greetingTimeout: 20000,
-    socketTimeout: 20000,
-});
 
 
 // Initialize the Google client with credentials
@@ -41,6 +50,164 @@ const googleClient = new OAuth2Client(
 );
 
 // 1. REGISTRATION LOGIC (With Overwrite Protection)
+// const registerUser = async (req, res) => {
+//     try {
+//         const { fullName, email, password, referenceCode } = req.body;
+//         const normalizedEmail = email.toLowerCase(); // Matches schema lowercase constraint
+
+//         // Check if user already exists
+//         const existingUser = await User.findOne({ email: normalizedEmail });
+
+//         // Block registration ONLY if they are already fully verified
+//         if (existingUser && existingUser.isVerified) {
+//             return res.status(400).json({ message: "Email already registered and verified!" });
+//         }
+
+//         // Generate 6-digit OTP
+//         const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+//         const otpExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour window
+
+//         const istExpiryString = otpExpiry.toLocaleString("en-IN", {
+//             timeZone: "Asia/Kolkata",
+//             hour: "2-digit",
+//             minute: "2-digit",
+//             hour12: true
+//         });
+
+//         if (existingUser && !existingUser.isVerified) {
+//             // Update their record instead of stacking duplicates
+//             existingUser.fullName = fullName;
+//             existingUser.password = password; 
+//             existingUser.referenceCode = referenceCode;
+//             existingUser.otp = generatedOtp;
+//             existingUser.otpExpires = otpExpiry;
+//             await existingUser.save();
+//         } else {
+//             // Create brand new unverified profile if they don't exist at all
+//             const newUser = new User({
+//                 fullName,
+//                 email: normalizedEmail,
+//                 password,
+//                 referenceCode,
+//                 otp: generatedOtp,
+//                 otpExpires: otpExpiry
+//             });
+//             await newUser.save();
+//         }
+
+//         // Send OTP via Email
+//         const mailOptions = {
+//             from: process.env.EMAIL_USER,
+//             to: normalizedEmail,
+//             subject: 'Welcome to HeyColugo - Verify Your Email',
+//             text: `Hello ${fullName},\n\nYour OTP code for verification is: ${generatedOtp}.\n\nIt is valid for 1 hour (until ${istExpiryString} IST).`
+//         };
+
+//         await transporter.sendMail(mailOptions);
+//         res.status(201).json({ message: "Registration successful! OTP sent to your email." });
+
+//     } catch (error) {
+//         res.status(500).json({ message: "Server error", error: error.message });
+//     }
+// };
+
+// 2. OTP VERIFICATION LOGIC (With explicit selection)
+// const verifyOtp = async (req, res) => {
+//     try {
+//         const { email, otp } = req.body;
+//         const normalizedEmail = email.toLowerCase();
+
+//         // Force selection of the hidden model fields explicitly
+//         const user = await User.findOne({ email: normalizedEmail }).select('+otp +otpExpires');
+//         if (!user) return res.status(404).json({ message: "User not found" });
+
+//         const dbExpiryTime = new Date(user.otpExpires).getTime();
+//         const serverTime = Date.now();
+
+//         if (user.otp === otp && dbExpiryTime > serverTime) {
+//             user.isVerified = true;
+//             user.otp = undefined; // Strip tokens on verification success
+//             user.otpExpires = undefined;
+//             await user.save();
+
+//             let token;
+//             try {
+//                 if (!process.env.JWT_SECRET) {
+//                     console.error("⚠️ WARNING: JWT_SECRET is undefined!");
+//                 }
+//                 token = jwt.sign(
+//                     { userId: user._id, email: user.email },
+//                     process.env.JWT_SECRET || 'heycolugo_secret_session_key_2026',
+//                     { expiresIn: '7d' }
+//                 );
+//             } catch (jwtError) {
+//                 console.error("❌ JWT Generation failed:", jwtError.message);
+//             }
+
+//             // Note: Since this is a brand new verification, hasOnboarded is always false
+//             return res.status(200).json({
+//                 message: "Email verified successfully!",
+//                 token: token,
+//                 hasOnboarded: false, 
+//                 user: {
+//                     id: user._id,
+//                     fullName: user.fullName,
+//                     email: user.email
+//                 }
+//             });
+//         } else {
+//             return res.status(400).json({ message: "Invalid or expired OTP." });
+//         }
+//     } catch (error) {
+//         console.error("🔥 verifyOtp Controller Crashed:", error.message);
+//         res.status(500).json({ message: "Verification failed", error: error.message });
+//     }
+// };
+
+// ==========================================
+// 1. INITIATE FORGOT PASSWORD (SEND OTP)
+// ==========================================
+// const forgotPassword = async (req, res) => {
+//     try {
+//         const { email } = req.body;
+//         const normalizedEmail = email.toLowerCase();
+
+//         // 1. Check if user exists
+//         const user = await User.findOne({ email: normalizedEmail });
+//         if (!user) {
+//             return res.status(404).json({ message: "No account found with that email." });
+//         }
+
+//         // 2. Generate new 6-digit OTP
+//         const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+//         const otpExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes validity
+
+//         // 3. Save OTP to database
+//         user.otp = generatedOtp;
+//         user.otpExpires = otpExpiry;
+//         await user.save();
+
+//         // 4. Send the email
+//         const mailOptions = {
+//             from: process.env.EMAIL_USER,
+//             to: normalizedEmail,
+//             subject: 'HeyColugo - Password Reset Request',
+//             text: `Hello ${user.fullName},\n\nWe received a request to reset your password.\n\nYour reset OTP is: ${generatedOtp}\n\nThis OTP is valid for 15 minutes. If you did not request this, please ignore this email.`
+//         };
+
+//         await transporter.sendMail(mailOptions);
+
+//         res.status(200).json({ message: "Password reset OTP sent to your email." });
+
+//     } catch (error) {
+//         console.error("Forgot Password Error:", error);
+//         res.status(500).json({ message: "Server error processing request." });
+//     }
+// };
+
+// ==========================================
+// 1. REGISTRATION LOGIC (With Overwrite Protection)
+// ==========================================
 const registerUser = async (req, res) => {
     try {
         const { fullName, email, password, referenceCode } = req.body;
@@ -86,23 +253,24 @@ const registerUser = async (req, res) => {
             await newUser.save();
         }
 
-        // Send OTP via Email
-        const mailOptions = {
-            from: process.env.EMAIL_USER,
+        // 🌟 Send OTP via Brevo API 🌟
+        await sendBrevoEmail({
             to: normalizedEmail,
             subject: 'Welcome to HeyColugo - Verify Your Email',
-            text: `Hello ${fullName},\n\nYour OTP code for verification is: ${generatedOtp}.\n\nIt is valid for 1 hour (until ${istExpiryString} IST).`
-        };
+            textContent: `Hello ${fullName},\n\nYour OTP code for verification is: ${generatedOtp}.\n\nIt is valid for 1 hour (until ${istExpiryString} IST).`
+        });
 
-        await transporter.sendMail(mailOptions);
         res.status(201).json({ message: "Registration successful! OTP sent to your email." });
 
     } catch (error) {
+        console.error("🔥 Registration Error:", error);
         res.status(500).json({ message: "Server error", error: error.message });
     }
 };
 
+// ==========================================
 // 2. OTP VERIFICATION LOGIC (With explicit selection)
+// ==========================================
 const verifyOtp = async (req, res) => {
     try {
         const { email, otp } = req.body;
@@ -156,7 +324,7 @@ const verifyOtp = async (req, res) => {
 };
 
 // ==========================================
-// 1. INITIATE FORGOT PASSWORD (SEND OTP)
+// 3. INITIATE FORGOT PASSWORD (SEND OTP)
 // ==========================================
 const forgotPassword = async (req, res) => {
     try {
@@ -178,20 +346,17 @@ const forgotPassword = async (req, res) => {
         user.otpExpires = otpExpiry;
         await user.save();
 
-        // 4. Send the email
-        const mailOptions = {
-            from: process.env.EMAIL_USER,
+        // 4. 🌟 Send Password Reset OTP via Brevo API 🌟
+        await sendBrevoEmail({
             to: normalizedEmail,
             subject: 'HeyColugo - Password Reset Request',
-            text: `Hello ${user.fullName},\n\nWe received a request to reset your password.\n\nYour reset OTP is: ${generatedOtp}\n\nThis OTP is valid for 15 minutes. If you did not request this, please ignore this email.`
-        };
-
-        await transporter.sendMail(mailOptions);
+            textContent: `Hello ${user.fullName || 'Explorer'},\n\nWe received a request to reset your password.\n\nYour reset OTP is: ${generatedOtp}\n\nThis OTP is valid for 15 minutes. If you did not request this, please ignore this email.`
+        });
 
         res.status(200).json({ message: "Password reset OTP sent to your email." });
 
     } catch (error) {
-        console.error("Forgot Password Error:", error);
+        console.error("🔥 Forgot Password Error:", error);
         res.status(500).json({ message: "Server error processing request." });
     }
 };
