@@ -1,29 +1,32 @@
 const User = require('../models/User');
 const Seed = require('../models/Seed'); // 👇 1. IMPORT THE SEED MODEL HERE
 // const nodemailer = require('nodemailer');
-const brevo = require('@getbrevo/brevo');
+const { BrevoClient } = require('@getbrevo/brevo');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const appleSigninAuth = require('apple-signin-auth');
 
-// 👈 2. INITIALIZE BREVO API CLIENT
-const defaultClient = brevo.ApiClient.instance;
-const apiKey = defaultClient.authentications['api-key'];
-apiKey.apiKey = process.env.BREVO_API_KEY;
-const apiInstance = new brevo.TransactionalEmailsApi();
+const brevo = new BrevoClient({ 
+    apiKey: process.env.BREVO_API_KEY 
+});
 
-// Reusable Helper to Send Emails via Brevo API
+// 👇 2. UPDATED HELPER FUNCTION (Much cleaner now!)
 const sendBrevoEmail = async ({ to, subject, textContent }) => {
-    const sendSmtpEmail = new brevo.SendSmtpEmail();
-    sendSmtpEmail.sender = { 
-        name: "HeyColugo", 
-        email: "aaswacontact@gmail.com" // 👈 YOUR VERIFIED SENDER EMAIL
-    };
-    sendSmtpEmail.to = [{ email: to }];
-    sendSmtpEmail.subject = subject;
-    sendSmtpEmail.textContent = textContent;
-
-    return await apiInstance.sendTransacEmail(sendSmtpEmail);
+    try {
+        await brevo.transactionalEmails.sendTransacEmail({
+            subject: subject,
+            textContent: textContent,
+            sender: { 
+                name: "HeyColugo Support", 
+                email: "aaswacontact@gmail.com" // 👈 Your verified email
+            },
+            to: [{ email: to }]
+        });
+        console.log(`Email successfully sent to ${to}`);
+    } catch (error) {
+        console.error("Brevo Email Delivery Failed:", error);
+        throw error;
+    }
 };
 
 // const transporter = nodemailer.createTransport({
