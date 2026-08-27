@@ -559,12 +559,16 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // 1. Array of varied, encouraging messages tailored to the HeyColugo growth theme
 const welcomeMessages = [
-  "Welcome back! Ready to grow today? 🌱",
-  "Your calm study sanctuary awaits. Let's begin! 🍃",
-  "Every session is a seed planted. Welcome back! 🪴",
-  "Consistency is key. Great to see you again! ✨",
-  "Let's nurture your knowledge today! 🌿",
-  "Back for more? You're doing great! 🌟"
+ "Deep roots make strong trees. Let's grow a little more today! 🌳",
+  "Small steps lead to beautiful growth. Welcome back! 🌿",
+  "No rush, no stress. Just steady, beautiful progress. 🍃",
+  "Watering your mind today? We're so glad you're here. 💧",
+  "Your potential is ready to bloom. Let's get started! 🌸",
+  "Bring the sunshine! Let's nurture your goals today. ☀️",
+  "Every effort you make today blossoms tomorrow. 🌱",
+  "Breathe in, focus out. Your study sanctuary is ready. 🧘",
+  "A magnificent forest starts with a single seed. Keep going! 🌲",
+  "Showing up is half the journey. Proud of you for being here! ✨"
 ];
 
 
@@ -1095,7 +1099,7 @@ export default function Login() {
         {/* Footer Terms */}
         <p className="mt-8 text-[10px] sm:text-xs text-neutral-400 text-center font-medium leading-relaxed">
           By continuing, you agree to our <br className="sm:hidden" />
-          <a href="#" className="underline hover:text-[#5B7B5B] transition-colors">Terms of Use</a> and <a href="#" className="underline hover:text-[#5B7B5B] transition-colors">Privacy Policy</a>
+          <a onClick={() => { navigate('/TermsOfService'); }} className="underline hover:text-[#5B7B5B] transition-colors cursor-pointer">Terms of Use</a> and <a onClick={() => { navigate('/PrivacyPolicy');  }} className="underline hover:text-[#5B7B5B] transition-colors cursor-pointer">Privacy Policy</a>
         </p>
 
       </div>

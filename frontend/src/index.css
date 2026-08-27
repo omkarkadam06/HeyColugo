@@ -7,12 +7,57 @@ body {
   @apply text-neutral bg-base-100;
 }
 
-/* Custom HeyColugo SweetAlert2 Styling */
+/* =========================================
+   Custom HeyColugo SweetAlert2 Styling 
+   (Global & Desktop Defaults)
+   ========================================= */
 .swal2-popup {
   border-radius: 24px !important; /* Matches your glass-card rounded corners */
+  padding: 2em !important; 
 }
 
-/* Optional: Make the confirm/cancel buttons match your theme's rounded buttons too */
 .swal2-confirm, .swal2-cancel {
   border-radius: 14px !important;
+}
+
+/* =========================================
+   📱 Mobile-Friendly Adjustments
+   Triggers on screens smaller than 640px (Tailwind 'sm')
+   ========================================= */
+@media (max-width: 640px) {
+  /* Shrink the overall box and tighten padding */
+  .swal2-popup {
+    width: 90% !important; /* Prevents touching the screen edges */
+    padding: 1.25em !important; /* Tighter internal spacing */
+    border-radius: 20px !important; /* Slightly tighter corners for smaller screens */
+  }
+  
+  /* Shrink the icon to save vertical space */
+  .swal2-icon {
+    transform: scale(0.75) !important; 
+    margin: 0.5em auto 0.5em auto !important;
+  }
+
+  /* Make the title more compact */
+  .swal2-title {
+    font-size: 1.25rem !important; /* Equivalent to text-xl */
+    padding: 0 !important;
+  }
+
+  /* Reduce body text size and margin */
+  .swal2-html-container {
+    font-size: 0.9rem !important; /* Equivalent to text-sm */
+    margin: 0.5em 0 0 0 !important;
+  }
+
+  /* Tighten the gap above the buttons */
+  .swal2-actions {
+    margin-top: 1em !important;
+  }
+  
+  /* Make buttons slightly more compact */
+  .swal2-confirm, .swal2-cancel {
+    padding: 0.5em 1.2em !important;
+    font-size: 0.9rem !important;
+  }
 }

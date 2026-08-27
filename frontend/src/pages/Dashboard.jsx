@@ -2082,13 +2082,46 @@ export default function Dashboard() {
                     </div>
 
                     {/* Right: The Tree Image */}
-                    <div className="w-1/2 flex items-end justify-center relative h-24 sm:h-32 md:h-40">
+                    {/* <div className="w-1/2 flex items-end justify-center relative h-24 sm:h-32 md:h-40">
                       <img
                         src={companionTree.stageImage}
                         alt={companionTree.species}
                         className="h-full object-contain animate-float drop-shadow-xl z-10"
                       />
                       <div className="absolute bottom-1 w-20 sm:w-28 h-4 bg-black/10 rounded-[100%] blur-[8px]"></div>
+                    </div> */}
+                    {/* Right: The Tree Image (Fixed 3D Flip) */}
+                    <div className="w-1/2 flex items-end justify-center relative h-24 sm:h-32 md:h-40 group cursor-pointer [perspective:1000px]">
+                      
+                      {/* 1. Floating Wrapper (Isolates the float from the flip) */}
+                      <div className="relative w-full h-full animate-float z-10">
+                        
+                        {/* 2. The Flipping Card */}
+                        <div className="w-full h-full relative transition-all duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
+                          
+                          {/* Front Side: Current Stage Image */}
+                          <div className="absolute inset-0 [backface-visibility:hidden] flex items-end justify-center">
+                            <img
+                              src={companionTree.stageImage}
+                              alt={companionTree.species}
+                              className="h-full object-contain drop-shadow-xl"
+                            />
+                          </div>
+
+                          {/* Back Side: Tree Logo/Avatar Image */}
+                          <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] flex items-center justify-center">
+                            <img
+                              src={companionTree.logo || currentTree.imagePath}
+                              alt="Tree Logo"
+                              className="h-[85%] sm:h-[90%] object-contain drop-shadow-xl"
+                            />
+                          </div>
+
+                        </div>
+                      </div>
+
+                      {/* 3. Floor Shadow (Stays static on the ground) */}
+                      <div className="absolute bottom-1 w-20 sm:w-28 h-4 bg-black/10 rounded-[100%] blur-[8px] transition-all duration-700 group-hover:scale-x-75 group-hover:opacity-50"></div>
                     </div>
                   </div>
                 </div>

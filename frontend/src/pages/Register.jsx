@@ -601,7 +601,7 @@ export default function Register() {
             </div>
 
             {/* Real-time Validation Checklist */}
-            {formData.password && (
+            {/* {formData.password && (
               <div className="p-1 animate-in fade-in slide-in-from-top-1">
                 {isPasswordValid ? (
                   <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-2 rounded-xl w-fit">
@@ -625,6 +625,43 @@ export default function Register() {
                     <div className={`flex items-center gap-1.5 transition-colors ${validations.number ? 'text-emerald-600 font-bold' : 'text-neutral-400 font-medium'}`}>
                       {validations.number ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
                       <span>1 Number</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )} */}
+
+
+            {formData.password && (
+              <div className="p-1 animate-in fade-in slide-in-from-top-1">
+                {isPasswordValid ? (
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-2 rounded-xl w-fit shadow-sm">
+                    <Check className="w-4 h-4" />
+                    <span>Strong password ready!</span>
+                  </div>
+                ) : (
+                  /* 👇 Adjusted gap-y and col-span to keep it beautifully aligned on narrow mobile screens */
+                  <div className="grid grid-cols-3 gap-x-1 gap-y-1 text-[9px] sm:text-xs">
+                    <div className={`flex items-center gap-1.5 transition-colors ${validations.length ? 'text-emerald-600 font-bold' : 'text-neutral-400 font-medium'}`}>
+                      {validations.length ? <Check className="w-3.5 h-3.5 shrink-0" /> : <X className="w-3.5 h-3.5 shrink-0" />}
+                      <span>8+ Characters</span>
+                    </div>
+                    <div className={`flex items-center gap-1.5 transition-colors ${validations.uppercase ? 'text-emerald-600 font-bold' : 'text-neutral-400 font-medium'}`}>
+                      {validations.uppercase ? <Check className="w-3.5 h-3.5 shrink-0" /> : <X className="w-3.5 h-3.5 shrink-0" />}
+                      <span>1 Uppercase</span>
+                    </div>
+                    <div className={`flex items-center gap-1.5 transition-colors ${validations.lowercase ? 'text-emerald-600 font-bold' : 'text-neutral-400 font-medium'}`}>
+                      {validations.lowercase ? <Check className="w-3.5 h-3.5 shrink-0" /> : <X className="w-3.5 h-3.5 shrink-0" />}
+                      <span>1 Lowercase</span>
+                    </div>
+                    <div className={`flex items-center gap-1.5 transition-colors ${validations.number ? 'text-emerald-600 font-bold' : 'text-neutral-400 font-medium'}`}>
+                      {validations.number ? <Check className="w-3.5 h-3.5 shrink-0" /> : <X className="w-3.5 h-3.5 shrink-0" />}
+                      <span>1 Number</span>
+                    </div>
+                    {/* 👇 Added Special Character Validation (Spans full width on very small screens, half on sm+) */}
+                    <div className={`flex items-center gap-1.5 transition-colors col-span-2 sm:col-span-1 ${validations.special ? 'text-emerald-600 font-bold' : 'text-neutral-400 font-medium'}`}>
+                      {validations.special ? <Check className="w-3.5 h-3.5 shrink-0" /> : <X className="w-3.5 h-3.5 shrink-0" />}
+                      <span>1 Special Character</span>
                     </div>
                   </div>
                 )}
@@ -749,10 +786,10 @@ export default function Register() {
           <ArrowRight className="w-5 h-5 text-neutral-400 group-hover:text-emerald-600 transition-colors group-hover:translate-x-1" />
         </Link>
 
-        {/* Footer Terms */}
+       {/* Footer Terms */}
         <p className="mt-8 text-[10px] sm:text-xs text-neutral-400 text-center font-medium leading-relaxed">
           By continuing, you agree to our <br className="sm:hidden" />
-          <a href="#" className="underline hover:text-[#5B7B5B] transition-colors">Terms of Use</a> and <a href="#" className="underline hover:text-[#5B7B5B] transition-colors">Privacy Policy</a>
+          <a onClick={() => { navigate('/TermsOfService'); }} className="underline hover:text-[#5B7B5B] transition-colors cursor-pointer">Terms of Use</a> and <a onClick={() => { navigate('/PrivacyPolicy');  }} className="underline hover:text-[#5B7B5B] transition-colors cursor-pointer">Privacy Policy</a>
         </p>
 
       </div>

@@ -643,9 +643,9 @@ export default function UserLayout() {
           w-72 shrink-0
         `}
       >
-        <div className="flex items-center justify-between p-5 mb-2">
+        <div className="flex items-center justify-between p-1 mb-2">
           <div className={`flex flex-col items-center justify-center w-full transition-all duration-300 ${isDesktopCollapsed ? 'scale-90' : 'scale-100'}`}>
-            <div className="w-12 h-12 bg-white text-[#5B7B5B] rounded-[16px] flex items-center justify-center mb-2 shadow-sm border border-neutral-200/60">
+            <div className="w-20 h-20 bg-white text-[#5B7B5B] rounded-[16px] flex items-center justify-center mb-2 shadow-sm border border-neutral-200/60">
               <img src="/assets/Logos/HeyColugoLogo.webp" alt="HeyColugo Logo" className="w-full h-full object-contain rounded-[14px] drop-shadow-sm p-1" />
             </div>
             {!isDesktopCollapsed && (
@@ -662,6 +662,81 @@ export default function UserLayout() {
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {/* <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 space-y-1.5 hide-scroll">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            
+            // 👇 3. DYNAMIC ACTIVE STATE
+            const isActive = item.type === 'scroll' 
+              ? location.hash === `#${item.id}` 
+              : location.pathname.includes(item.id) || (item.id === 'dashboard' && location.pathname === '/');
+
+            return (
+              <button
+                key={item.id}
+                title={isDesktopCollapsed ? item.label : ""}
+                onClick={() => {
+                  setIsMobileOpen(false);
+                  
+                  // 👇 4. SCROLL LOGIC
+                  if (item.type === 'scroll') {
+                    const isCurrentlyOnDashboard = location.pathname === '/dashboard' || location.pathname === '/';
+                    if (isCurrentlyOnDashboard) {
+                      const element = document.getElementById(item.id);
+                      if (element) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        window.history.pushState(null, '', `#${item.id}`);
+                      }
+                    } else {
+                      navigate(`/dashboard#${item.id}`);
+                    }
+                  } else {
+                    navigate(`/${item.id}`);
+                  }
+                }}
+                className={`
+                  w-full flex items-center rounded-[16px] transition-all duration-300 group relative overflow-hidden
+                  ${isActive 
+                    ? 'bg-gradient-to-r from-[#F0F5F0] to-[#E2EBE2] text-[#5B7B5B] font-bold shadow-sm border border-[#5B7B5B]/20' 
+                    : 'text-neutral-500 hover:bg-white hover:text-neutral-900 border border-transparent hover:border-neutral-200/60 hover:shadow-sm'
+                  }
+                
+                  ${isDesktopCollapsed 
+                    ? 'flex-col justify-center gap-1.5 px-1 py-3' 
+                    : 'flex-row justify-start gap-3 px-4 py-3.5'
+                  }
+                `}
+              >
+                <div className={`relative flex items-center justify-center ${isDesktopCollapsed ? '' : 'w-8 h-8'}`}>
+                  <Icon className={`w-5 h-5 shrink-0 transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`} />
+                </div>
+                
+                <div className={`flex flex-col whitespace-nowrap transition-all duration-300 ${
+                  isDesktopCollapsed ? 'w-full text-center' : 'w-48 text-left'
+                }`}>
+                
+                  <span className={`transition-all duration-300 ${
+                    isDesktopCollapsed 
+                      ? 'text-[9px] leading-none font-bold tracking-wide' 
+                      : 'text-sm font-semibold'
+                  }`}>
+                    {item.label}
+                  </span>
+                  
+                
+                  <div className={`transition-all duration-300 ${
+                    isDesktopCollapsed ? 'h-0 opacity-0 overflow-hidden' : 'h-auto opacity-100 mt-0.5'
+                  }`}>
+                    {item.subtitle && (
+                      <span className="text-[10px] text-neutral-400 font-medium">{item.subtitle}</span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </nav> */}
 
         <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 space-y-1.5 hide-scroll">
           {NAV_ITEMS.map((item) => {
@@ -701,32 +776,30 @@ export default function UserLayout() {
                     ? 'bg-gradient-to-r from-[#F0F5F0] to-[#E2EBE2] text-[#5B7B5B] font-bold shadow-sm border border-[#5B7B5B]/20' 
                     : 'text-neutral-500 hover:bg-white hover:text-neutral-900 border border-transparent hover:border-neutral-200/60 hover:shadow-sm'
                   }
-                  /* 👇 Toggle between vertical (closed) and horizontal (open) layout */
-                  ${isDesktopCollapsed 
-                    ? 'flex-col justify-center gap-1.5 px-1 py-3' 
-                    : 'flex-row justify-start gap-3 px-4 py-3.5'
-                  }
+                  /* 👇 Always horizontal on mobile, conditionally vertical on desktop */
+                  flex-row justify-start gap-3 px-4 py-3.5
+                  ${isDesktopCollapsed ? 'md:flex-col md:justify-center md:gap-1.5 md:px-1 md:py-3' : ''}
                 `}
               >
-                <div className={`relative flex items-center justify-center ${isDesktopCollapsed ? '' : 'w-8 h-8'}`}>
+                <div className={`relative flex items-center justify-center w-8 h-8 ${isDesktopCollapsed ? 'md:w-auto md:h-auto' : ''}`}>
                   <Icon className={`w-5 h-5 shrink-0 transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`} />
                 </div>
                 
-                <div className={`flex flex-col whitespace-nowrap transition-all duration-300 ${
-                  isDesktopCollapsed ? 'w-full text-center' : 'w-48 text-left'
+                <div className={`flex flex-col whitespace-nowrap transition-all duration-300 w-48 text-left ${
+                  isDesktopCollapsed ? 'md:w-full md:text-center' : ''
                 }`}>
-                  {/* 👇 Title shrinks when collapsed */}
-                  <span className={`transition-all duration-300 ${
+                  {/* 👇 Title logic: defaults to full text, shrinks only on desktop if collapsed */}
+                  <span className={`transition-all duration-300 text-sm font-semibold ${
                     isDesktopCollapsed 
-                      ? 'text-[9px] leading-none font-bold tracking-wide' 
-                      : 'text-sm font-semibold'
+                      ? 'md:text-[9px] md:leading-none md:font-bold md:tracking-wide' 
+                      : ''
                   }`}>
                     {item.label}
                   </span>
                   
-                  {/* 👇 Subtitle hides when collapsed */}
-                  <div className={`transition-all duration-300 ${
-                    isDesktopCollapsed ? 'h-0 opacity-0 overflow-hidden' : 'h-auto opacity-100 mt-0.5'
+                  {/* 👇 Subtitle logic: defaults to visible, hides only on desktop if collapsed */}
+                  <div className={`transition-all duration-300 h-auto opacity-100 mt-0.5 overflow-hidden ${
+                    isDesktopCollapsed ? 'md:h-0 md:opacity-0 md:mt-0' : ''
                   }`}>
                     {item.subtitle && (
                       <span className="text-[10px] text-neutral-400 font-medium">{item.subtitle}</span>
