@@ -567,13 +567,19 @@ const welcomeMessages = [
   "Back for more? You're doing great! 🌟"
 ];
 
+
 // 2. SweetAlert Toast Configuration
 const Toast = Swal.mixin({
   toast: true,
   position: 'top-end',
   showConfirmButton: false,
-  timer: 3000,
+  timer: 7000, // 👈 1. INCREASED to 5000 (5 seconds)
   timerProgressBar: true,
+  // 👇 2. ADDED: Pauses the timer if they hover or touch it
+  didOpen: (toast) => {
+    toast.onmouseenter = Swal.stopTimer;
+    toast.onmouseleave = Swal.resumeTimer;
+  },
   customClass: {
     popup: 'bg-white text-neutral-800 rounded-2xl shadow-lg border border-emerald-100',
     title: 'font-sans font-bold text-sm'
