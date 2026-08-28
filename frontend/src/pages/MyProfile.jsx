@@ -246,7 +246,7 @@ export default function MyProfile() {
         )}
 
         <div className="animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-neutral-900 font-bold flex items-center gap-2.5 tracking-tight">
+          <h1 className="text-lg sm:text-xl lg:text-xl font-serif text-neutral-900 font-bold flex items-center gap-2.5 tracking-tight">
             My Profile <Sparkles className="w-6 h-6 text-amber-500" />
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 mt-1 font-medium">

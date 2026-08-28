@@ -2164,10 +2164,12 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="bg-neutral-900 text-white p-3 rounded-[12px] flex items-center justify-center gap-2 shadow-sm mt-3">
-                  <p className="text-[9px] sm:text-[10px] font-bold tracking-wide">Building a strong habit. Keep going!</p>
-                  <Sparkles className="w-3 h-3 text-amber-400" />
-                </div>
+                <div className=" text-green p-3 rounded-[12px] flex items-center justify-center gap-2 mt-3 border-2 border-[#5B7B5B] shadow-[0_0_15px_rgba(91,123,91,0.3)] transition-all duration-300 hover:border-[#7C9A7B] hover:shadow-[0_0_20px_rgba(124,154,123,0.5)]">
+  <p className="text-[9px] sm:text-[10px] font-bold tracking-wide text-[#5B7B5B]">
+    Building a strong habit. Keep going!
+  </p>
+  <Sparkles className="w-3 h-3 text-amber-400 animate-pulse" />
+</div>
               </div>
             </div>
 
@@ -2469,6 +2471,7 @@ export default function Dashboard() {
               className="animate-slide-up-fade glass-card rounded-[24px] p-4 sm:p-5 flex flex-col mt-2"
               style={{ animationDelay: '0.9s' }}
             >
+                <span className="absolute top-2 right-2 bg-[#5B7B5B] text-white text-[7px] font-black uppercase px-1.5 py-0.5 rounded-full z-10"> Coming Soon.</span>
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 mb-3">
                 <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Explore & Excel</h3>
                 <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Shine brighter. Go deeper.</p>

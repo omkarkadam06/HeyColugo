@@ -648,12 +648,24 @@ export default function UserLayout() {
             <div className="w-20 h-20 bg-white text-[#5B7B5B] rounded-[16px] flex items-center justify-center mb-2 shadow-sm border border-neutral-200/60">
               <img src="/assets/Logos/HeyColugoLogo.webp" alt="HeyColugo Logo" className="w-full h-full object-contain rounded-[14px] drop-shadow-sm p-1" />
             </div>
-            {!isDesktopCollapsed && (
+            {/* {!isDesktopCollapsed && (
               <>
                 <h2 className="text-xl font-serif text-neutral-900 font-bold tracking-tight">HeyColugo</h2>
                 <p className="text-[9px] text-[#7C9A7B] tracking-widest uppercase font-bold mt-1">Study Natural</p>
               </>
-            )}
+            )} */}
+            <div className={`flex flex-col items-center justify-center w-full transition-all duration-300 ${isDesktopCollapsed ? 'md:scale-90' : 'scale-100'}`}>
+            {/* <div className="w-20 h-20 bg-white text-[#5B7B5B] rounded-[16px] flex items-center justify-center mb-2 shadow-sm border border-neutral-200/60">
+              <img src="/assets/Logos/HeyColugoLogo.webp" alt="HeyColugo Logo" className="w-full h-full object-contain rounded-[14px] drop-shadow-sm p-1" />
+            </div> */}
+            
+            {/* 👇 CSS Wrapper: Always visible on mobile, hides on desktop when collapsed 👇 */}
+            <div className={`flex flex-col items-center ${isDesktopCollapsed ? 'md:hidden' : ''}`}>
+              <h2 className="text-xl font-serif text-neutral-900 font-bold tracking-tight">HeyColugo</h2>
+              <p className="text-[9px] text-[#7C9A7B] tracking-widest uppercase font-bold mt-1">Study Natural</p>
+            </div>
+            {/* 👆 END CSS WRAPPER 👆 */}
+          </div>
           </div>
           <button 
             className="md:hidden absolute top-5 right-4 text-neutral-400 hover:text-neutral-900 bg-white p-1.5 rounded-full shadow-sm border border-neutral-200"
@@ -823,8 +835,21 @@ export default function UserLayout() {
       {/* --- MAIN CONTENT AREA --- */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative transition-all duration-300 bg-transparent pb-[70px] md:pb-0">
         
-        {/* --- GLOBAL HEADER --- */}
-        <header className="flex items-center justify-between px-4 sm:px-6 py-4 lg:px-8 bg-white/80 backdrop-blur-xl shrink-0 border-b border-neutral-200/60 z-30 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+  {/* --- GLOBAL HEADER --- */}
+        <header className="relative flex items-center justify-between px-4 sm:px-6 py-4 lg:px-8 bg-white/80 backdrop-blur-xl shrink-0 border-b mb-3 border-neutral-200/60 z-30 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+          
+          {/* 👇 FLOATING CENTER LOGO FOR MOBILE 👇 */}
+          <div className="md:hidden absolute left-1/2 -translate-x-1/2 -bottom-5 z-[60]">
+            <div className="w-10 h-10 bg-[#FDFBF7] rounded-full border-b-[1px] border-[#5B7B5B] shadow-md flex items-center justify-center p-0.5">
+              <img 
+                src="/assets/Logos/HeyColugoLogo.webp" 
+                alt="HeyColugo" 
+                className="w-full h-full object-contain rounded-full" 
+              />
+            </div>
+          </div>
+          {/* 👆 END FLOATING CENTER LOGO 👆 */}
+
           <div className="flex items-center gap-3 sm:gap-4">
             <button className="md:hidden p-2 bg-white rounded-[12px] shadow-sm border border-neutral-200 text-neutral-600 hover:text-neutral-900" onClick={() => setIsMobileOpen(true)}>
               <Menu className="w-5 h-5" />
@@ -893,19 +918,19 @@ export default function UserLayout() {
                </button>
 
                {isProfileOpen && (
-                 <div className="absolute right-0 mt-2 w-40 bg-white border border-mist-green/40 rounded-2xl shadow-lg z-50 py-2 animate-in fade-in slide-in-from-top-2">
+                 <div className="absolute right-0 mt-2 w-40 bg-white border border-mist-green/40 rounded-2xl shadow-lg z-[100] py-2 animate-in fade-in slide-in-from-top-2">
                    <button onClick={() => { navigate('/MyProfile'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">My Profile</button>
                    <div className="w-full h-px bg-neutral-100 my-1"></div>
                      <button onClick={() => { navigate('/PrivacyPolicy'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">Privacy Policy</button>
                    <div className="w-full h-px bg-neutral-100 my-1"></div>
                     <button onClick={() => { navigate('/TermsOfService'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">Terms Service</button>
-                  <div className="w-full h-px bg-neutral-100 my-1"></div>
+                   <div className="w-full h-px bg-neutral-100 my-1"></div>
                      <button onClick={() => { navigate('/DataDeletion'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">Data Deletion</button>
                    <div className="w-full h-px bg-neutral-100 my-1"></div>
                   <button onClick={() => { localStorage.removeItem('token'); localStorage.removeItem('user'); navigate('/login', { replace: true }); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors">Logout</button>
                  </div>
                )}
-           </div>
+            </div>
 
           </div>
         </header>
