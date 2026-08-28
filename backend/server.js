@@ -49,6 +49,9 @@ app.use('/api/admin/tests', require('./routes/adminTestRoutes'));
 app.use('/api/admin/analytics', require('./routes/adminAnalyticsRoutes'));
 app.use('/api/admin/growth', require('./routes/adminGrowthRoutes'));
 
+// 👇 ADD THIS LINE: Initialize your background cron jobs
+require('./cron/testScheduler');
+
 // Start the server listening for requests
 app.listen(PORT, () => {
     console.log(`📡 Server is live on port ${PORT}`);

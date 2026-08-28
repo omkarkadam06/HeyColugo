@@ -237,6 +237,8 @@ exports.getTopicStats = async (req, res) => {
         customName: profile.seedName || "My Tree",
         species: treeBase.name || "Mystery Tree",
         subtitle: treeBase.subtitle || "Every effort bears fruit",
+
+        logo: treeBase.logo || "",
         
         currentLevel: calculatedLevel,
         maxLevel: maxLevel,
