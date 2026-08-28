@@ -708,11 +708,17 @@ export default function Login() {
   });
 
   // --- 3. INSTAGRAM LOGIN ---
-  const INSTAGRAM_APP_ID = "YOUR_INSTAGRAM_APP_ID_HERE"; 
-  const REDIRECT_URI = "http://localhost:5173/login";
+  // const INSTAGRAM_APP_ID = "1027474213210092"; 
+  
 
   const handleInstagramClick = () => {
+    // 1. Pull the ID directly from your .env file
+    const INSTAGRAM_APP_ID = import.meta.env.VITE_INSTAGRAM_APP_ID;
+    const REDIRECT_URI = "https://heycolugo.com/#/login";
+  
+    // 2. The variable is now injected into the URL
     const authUrl = `https://api.instagram.com/oauth/authorize?client_id=${INSTAGRAM_APP_ID}&redirect_uri=${REDIRECT_URI}&scope=user_profile,user_media&response_type=code`;
+    
     window.location.href = authUrl;
   };
 

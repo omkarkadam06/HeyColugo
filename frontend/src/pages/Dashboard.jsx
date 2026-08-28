@@ -2080,17 +2080,6 @@ export default function Dashboard() {
                         Timeline <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                       </button>
                     </div>
-
-                    {/* Right: The Tree Image */}
-                    {/* <div className="w-1/2 flex items-end justify-center relative h-24 sm:h-32 md:h-40">
-                      <img
-                        src={companionTree.stageImage}
-                        alt={companionTree.species}
-                        className="h-full object-contain animate-float drop-shadow-xl z-10"
-                      />
-                      <div className="absolute bottom-1 w-20 sm:w-28 h-4 bg-black/10 rounded-[100%] blur-[8px]"></div>
-                    </div> */}
-                    {/* Right: The Tree Image (Fixed 3D Flip) */}
                     <div className="w-1/2 flex items-end justify-center relative h-24 sm:h-32 md:h-40 group cursor-pointer [perspective:1000px]">
                       
                       {/* 1. Floating Wrapper (Isolates the float from the flip) */}
@@ -2109,9 +2098,17 @@ export default function Dashboard() {
                           </div>
 
                           {/* Back Side: Tree Logo/Avatar Image */}
-                          <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] flex items-center justify-center">
+                          {/* <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] flex items-center justify-center">
                             <img
                               src={companionTree.logo || currentTree.imagePath}
+                              alt="Tree Logo"
+                              className="h-[85%] sm:h-[90%] object-contain drop-shadow-xl"
+                            />
+                          </div> */}
+                          <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] flex items-center justify-center">
+                            <img
+                              // 👇 Updated to match your MongoDB schema's "logo" field
+                              src={companionTree.logo || currentTree?.logo || "/assets/Logos/HeyColugoLogo.webp"} 
                               alt="Tree Logo"
                               className="h-[85%] sm:h-[90%] object-contain drop-shadow-xl"
                             />
