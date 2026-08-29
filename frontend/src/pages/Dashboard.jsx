@@ -2135,7 +2135,7 @@ export default function Dashboard() {
                   <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Small steps. Real progress.</p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 flex-1">
+                <div className="grid grid-cols-4 gap-2 sm:gap-3 flex-1">
                   <div className="bg-gradient-to-br from-neutral-50 to-white border border-neutral-100 rounded-[12px] p-2.5 flex flex-col items-center text-center shadow-sm hover:shadow-md transition-shadow">
                     <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white rounded-lg shadow-sm flex items-center justify-center mb-1"><BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500" /></div>
                     <p className="text-lg sm:text-xl font-serif text-neutral-900 font-bold mb-0.5">{stats.testsTaken}</p>
