@@ -56,10 +56,11 @@ export default function Explore() {
 
   // 👇 1. UPDATE YOUR YOUTUBE VIDEOS HERE
   // You can find the Video ID in the YouTube URL (e.g., v=THIS_IS_THE_ID)
-  
+ 
   const [playlist] = useState([
-    { id: "duwpeetwA-o", title: "Welcome to HeyColugo!" },
-     { id: "oEqvZSA9jpg", title: "How to Schedule Your First Test" }
+      { id: "U-5G98GwcDI", title: "Complete Platform Tour & Features Walkthrough" },
+    { id: "duwpeetwA-o", title: "Welcome to HeyColugo!" }
+   
     // { id: "JGwWNGJdvx8", title: "Understanding Your Growth Tree" },
     // { id: "3JZ_D3ELwOQ", title: "Mastering the AI Evaluation Tool" },
     // { id: "V-_O7nl0Ii0", title: "Taking Mindful Breaks Effectively" }
