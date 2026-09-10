@@ -1071,13 +1071,15 @@ export default function Onboarding() {
   }, []);
   
   const QUESTIONS = [
-    {
+{
       id: 1,
       title: "Who are you?",
       subtitle: "This helps us personalize your experience.",
       type: 'single',
       options: [
         { id: 'student', label: "I'm a Student", image: '/assets/Caracters/Student.webp' },
+        { id: 'parent', label: "I'm a Parent", image: '/assets/Caracters/Parent.webp', disabled: true },
+        { id: 'teacher', label: "I'm a Teacher", image: '/assets/Caracters/Teacher.webp', disabled: true },
       ],
       mascotText: "Great! You're taking the first step.",
       mascotImage: '/assets/Caracters/HappySeed.webp',
@@ -1405,7 +1407,7 @@ export default function Onboarding() {
                 <p className="text-[10px] sm:text-xs text-neutral-500 font-medium">Pick a tree that matches your personality.</p>
               </div>
             
-              <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 w-full">
+              {/* <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 w-full">
                 {loadingTrees ? (
                   <div className="col-span-full py-10 flex flex-col items-center justify-center gap-3 text-neutral-400 w-full">
                     <div className="w-6 h-6 border-2 border-[#5B7B5B] border-t-transparent rounded-full animate-spin"></div>
@@ -1442,6 +1444,46 @@ export default function Onboarding() {
                     );
                   })
                 )}
+              </div> */}
+           
+           <div className="relative z-10 flex flex-wrap justify-center gap-3 w-full">
+                {loadingTrees ? (
+                  <div className="w-full py-10 flex flex-col items-center justify-center gap-3 text-neutral-400">
+                    <div className="w-6 h-6 border-2 border-[#5B7B5B] border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest">Syncing ecosystem...</p>
+                  </div>
+                ) : (
+                  dbTrees.map((seed) => {
+                    const isSelected = selectedSeed === seed._id;
+                    return (
+                      <button
+                        key={seed._id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedSeed(seed._id);
+                          setShowTreeModal(true); // Open Modal immediately!
+                        }}
+                        // 👇 UPDATED: Added precise width calculations to match grid columns
+                        className={`w-[calc(50%-6px)] sm:w-[calc(33.333%-8px)] flex flex-col items-center justify-center pb-2 sm:pb-2 rounded-[20px] border-2 transition-all duration-300 group ${
+                          isSelected 
+                            ? 'border-[#5B7B5B] bg-[#F0F5F0] shadow-sm' 
+                            : 'border-mist-green/30 bg-white hover:border-[#7C9A7B]/60 hover:shadow-sm'
+                        }`}
+                      >
+                        <span className={`transition-transform duration-300 flex items-center justify-center  mb-2 ${isSelected ? 'scale-105' : 'group-hover:scale-105 group-hover:-rotate-3'}`}>
+                          {seed.logo ? (
+                            <img src={seed.logo} loading="lazy" className="w-full h-full object-contain drop-shadow-md" alt="" />
+                          ) : (
+                            <span className="text-4xl">🌱</span>
+                          )}
+                        </span>
+                        <span className="text-xs sm:text-sm font-bold text-neutral-800 leading-tight w-full text-center">
+                          {seed.name}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}   
               </div>
             </div>
           </div>
@@ -1565,7 +1607,7 @@ export default function Onboarding() {
             <p className="text-xs sm:text-sm text-neutral-500 font-medium mt-1.5 text-left sm:text-center">{currentQuestion.subtitle}</p>
           </div>
 
-          {/* Options Grid / Input */}
+       {/* Options Grid / Input */}
           <div className="flex-1 animate-slide-up-fade w-full" key={`content-${step}`}>
             {currentQuestion.type === 'text' ? (
               <textarea
@@ -1589,23 +1631,35 @@ export default function Onboarding() {
                   return (
                     <button
                       key={opt.id}
-                      onClick={() => handleSelection(opt.id, currentQuestion.type)}
+                      disabled={opt.disabled} // 👈 1. Stops native click events
+                      onClick={() => !opt.disabled && handleSelection(opt.id, currentQuestion.type)}
                       style={opt.bgImage ? { backgroundImage: `url(${opt.bgImage})` } : {}}
                       className={`relative rounded-[20px] border-2 flex transition-all duration-200 group overflow-hidden shadow-sm
                         ${opt.bgImage
-                          ? 'flex-col items-center justify-end p-3 sm:p-4 h-32 sm:h-40 bg-cover bg-center border-transparent hover:scale-[1.02]' 
+                          ? 'flex-col items-center justify-end p-3 sm:p-4 h-32 sm:h-40 bg-cover bg-center border-transparent' 
                           : opt.image 
                             ? 'flex-row items-center p-0 pr-4 sm:pr-6 h-20 sm:h-24' 
                             : opt.desc 
                               ? 'flex-row items-center p-3 sm:p-4 text-left' 
                               : 'flex-col items-center justify-center p-3 sm:p-5 gap-2 sm:gap-3' 
                         }
-                        ${isSelected 
-                          ? (opt.bgImage ? 'shadow-lg ring-4 ring-[#5B7B5B]/30' : 'border-[#5B7B5B] bg-[#F0F5F0]')
-                          : (!opt.bgImage ? 'border-neutral-200 bg-white hover:border-[#7C9A7B]/50 hover:bg-neutral-50' : '')
+                        
+                        /* 👇 2. Conditional Styling for Disabled vs Active vs Inactive */
+                        ${opt.disabled 
+                          ? 'opacity-60 cursor-not-allowed grayscale-[60%] bg-neutral-50 border-neutral-200' // Disabled styles
+                          : isSelected 
+                            ? (opt.bgImage ? 'shadow-lg ring-4 ring-[#5B7B5B]/30 hover:scale-[1.02]' : 'border-[#5B7B5B] bg-[#F0F5F0]')
+                            : (!opt.bgImage ? 'border-neutral-200 bg-white hover:border-[#7C9A7B]/50 hover:bg-neutral-50' : 'hover:scale-[1.02]')
                         }
                       `}
                     >
+                      {/* 👇 3. "Coming Soon" Badge for Disabled Options */}
+                      {opt.disabled && (
+                        <div className="absolute top-2 right-2 z-40 bg-neutral-200/90 backdrop-blur-sm text-neutral-500 text-[8px] sm:text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                          Coming Soon
+                        </div>
+                      )}
+
                       {isSelected && (
                         <div className={`absolute z-30 ${
                           opt.bgImage ? 'top-2 right-2' : 
@@ -1636,7 +1690,7 @@ export default function Onboarding() {
                       ) : opt.desc ? (
                         <>
                           <div className={`p-2 sm:p-2.5 rounded-[12px] mr-3 sm:mr-4 shrink-0 transition-colors ${isSelected ? 'bg-white shadow-sm' : 'bg-neutral-50 group-hover:bg-white group-hover:shadow-sm'}`}>
-                            <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-[#5B7B5B]' : 'text-neutral-500 group-hover:text-[#5B7B5B]'}`} />
+                            {Icon && <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-[#5B7B5B]' : 'text-neutral-500 group-hover:text-[#5B7B5B]'}`} />}
                           </div>
                           <div className="flex flex-col flex-1 pr-5 sm:pr-8">
                             <span className={`font-bold text-xs sm:text-sm mb-0.5 ${isSelected ? 'text-[#5B7B5B]' : 'text-neutral-800'}`}>
@@ -1650,7 +1704,7 @@ export default function Onboarding() {
                       ) : (
                         <>
                           <div className={`p-1.5 sm:p-2 rounded-[10px] ${isSelected ? 'bg-white shadow-sm' : 'bg-neutral-50 group-hover:bg-white group-hover:shadow-sm'}`}>
-                            <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-[#5B7B5B]' : 'text-neutral-500 group-hover:text-[#5B7B5B]'}`} />
+                            {Icon && <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-[#5B7B5B]' : 'text-neutral-500 group-hover:text-[#5B7B5B]'}`} />}
                           </div>
                           <span className={`font-bold text-[10px] sm:text-xs text-center leading-tight px-1 ${isSelected ? 'text-[#5B7B5B]' : 'text-neutral-700'}`}>
                             {opt.label}
