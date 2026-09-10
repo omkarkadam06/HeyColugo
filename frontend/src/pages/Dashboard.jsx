@@ -1352,13 +1352,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
 import calmMusic from '/assets/calm-music.mp3';
+// import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import {
   LayoutDashboard, FileText, Map, Sprout, Lightbulb, Heart,
   Trophy, User, Settings, Menu, X, Bell, Calendar, ChevronDown,
   Smile, Frown, Meh, BarChart2, MoreVertical, ArrowUpRight, Shield, Link, Book,
   TrendingUp, CalendarCheck, Target, Cloud, BookOpen, Wind, Sparkles, Leaf, Brain, Star, Telescope, Compass, Rocket, Award, ArrowRight,
-  Microscope, Pi, BookOpenText, Landmark, FlaskConical, Atom, Shapes, Globe
+  Microscope, Pi, BookOpenText, Landmark, FlaskConical, Atom, Shapes, Globe,ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -1376,6 +1377,7 @@ const SUBJECT_META = {
 };
 
 export default function Dashboard() {
+  const scrollContainerRef = useRef(null);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -1886,9 +1888,9 @@ export default function Dashboard() {
                 </button>
               </div>
 
-              {/* Upcoming Tests */}
+  {/* Upcoming Tests */}
               <div
-                className="animate-slide-up-fade lg:col-span-8 glass-card rounded-[20px] sm:rounded-[24px] p-4 flex flex-col"
+                className="animate-slide-up-fade lg:col-span-8 glass-card rounded-[20px] sm:rounded-[24px] p-4 flex flex-col relative group"
                 style={{ animationDelay: '0.2s' }}
               >
                 <div className="flex items-center justify-between mb-3 sm:mb-4">
@@ -1900,130 +1902,162 @@ export default function Dashboard() {
                   )}
                 </div>
 
-                {/* 👇 Compact Max-Height constraints the list to save space! */}
-                <div className="space-y-2.5 sm:space-y-3 flex-1 overflow-y-auto pr-1 hide-scroll max-h-[160px] sm:max-h-[200px]">
-                  {loadingTests ? (
-                    <div className="flex flex-col items-center justify-center h-full text-neutral-400 gap-2 py-6">
-                      <div className="w-6 h-6 border-2 border-[#5B7B5B]/20 border-t-[#5B7B5B] rounded-full animate-spin"></div>
-                      <p className="text-[10px] sm:text-xs font-medium tracking-wide">Loading your schedule...</p>
-                    </div>
-                  ) : upcomingTests.length > 0 ? (
-                    upcomingTests.map((test, idx) => {
-                      const SubjectIcon = test.meta.icon;
-                      const bgColors = ['bg-emerald-50', 'bg-orange-50', 'bg-purple-50', 'bg-blue-50'];
-                      const iconColors = ['text-emerald-600', 'text-orange-500', 'text-purple-600', 'text-blue-600'];
-                      const iconBg = bgColors[idx % bgColors.length];
-                      const iconColor = iconColors[idx % iconColors.length];
-                      const isCompleted = test.isToday && completedSubjects?.includes(test.subjectId);
+                {/* Wrapper for Arrows and Scroll Container */}
+                <div className="relative w-full flex items-center">
+                  
+                  {/* Left Desktop Scroll Arrow */}
+                  {upcomingTests.length > 0 && (
+                    <button 
+                      onClick={() => scrollContainerRef.current?.scrollBy({ left: -300, behavior: 'smooth' })}
+                      className="hidden sm:flex absolute -left-2 z-10 bg-white/90 backdrop-blur-sm shadow-md border border-neutral-200/50 rounded-full p-1.5 text-neutral-600 hover:text-[#5B7B5B] hover:scale-105 transition-all opacity-0 group-hover:opacity-100"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                  )}
 
-                      return (
-                        <div key={test.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 rounded-[16px] border border-neutral-100 hover:border-[#7C9A7B]/30 hover:shadow-sm transition-all duration-300 gap-3 bg-white">
-                          <div className="flex items-center gap-3">
-                            <div className={`w-10 h-10 ${iconBg} rounded-[12px] flex items-center justify-center ${iconColor} shrink-0 shadow-inner`}>
-                              <SubjectIcon className="w-5 h-5" />
-                            </div>
-                            <div>
-                              <h4 className="font-bold text-neutral-900 text-xs sm:text-sm leading-tight mb-0.5">{test.meta.label} <span className="text-neutral-300 font-normal mx-1">|</span> <span className="font-medium text-neutral-600">{test.config.format}</span></h4>
-                              <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium max-w-[180px] sm:max-w-[220px] truncate">{test.config.chapter}</p>
-                            </div>
-                          </div>
+                  {/* Scroll Container */}
+                  <div 
+                    ref={scrollContainerRef}
+                    className="flex flex-row gap-3 sm:gap-4 overflow-x-auto pb-2 hide-scroll snap-x snap-mandatory w-full"
+                  >
+                    {loadingTests ? (
+                      <div className="w-full flex flex-col items-center justify-center min-h-[120px] text-neutral-400 gap-2 py-6">
+                        <div className="w-6 h-6 border-2 border-[#5B7B5B]/20 border-t-[#5B7B5B] rounded-full animate-spin"></div>
+                        <p className="text-[10px] sm:text-xs font-medium tracking-wide">Loading your schedule...</p>
+                      </div>
+                    ) : upcomingTests.length > 0 ? (
+                      upcomingTests.map((test, idx) => {
+                        const SubjectIcon = test.meta.icon;
+                        const bgColors = ['bg-emerald-50', 'bg-orange-50', 'bg-purple-50', 'bg-blue-50'];
+                        const iconColors = ['text-emerald-600', 'text-orange-500', 'text-purple-600', 'text-blue-600'];
+                        const iconBg = bgColors[idx % bgColors.length];
+                        const iconColor = iconColors[idx % iconColors.length];
+                        const isCompleted = test.isToday && completedSubjects?.includes(test.subjectId);
 
-                          <div className="flex flex-row sm:flex-col md:flex-row items-center justify-between sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
-                            <div className="flex flex-col gap-1">
-                              <span className="flex items-center gap-1.5 text-[9px] font-semibold text-neutral-500">
-                                <BarChart2 className="w-3 h-3" /> {test.config.difficulty}
-                              </span>
-                              <span className={`flex items-center gap-1.5 text-[9px] font-bold ${test.isToday ? 'text-emerald-600' : 'text-neutral-400'}`}>
-                                <Calendar className="w-3 h-3" /> {test.dateLabel}
-                              </span>
+                        return (
+                          // 👇 UPDATED: Removed sm:flex-row so it stays vertical. Changed sm:w-[380px] to sm:w-[280px] for better vertical proportions.
+                          <div key={test.id} className="shrink-0 w-[85%] sm:w-[280px] snap-start flex flex-col justify-between p-3 sm:p-4 rounded-[16px] border border-neutral-100 hover:border-[#7C9A7B]/30 hover:shadow-sm transition-all duration-300 gap-3 bg-white">
+                            
+                            {/* Top Section: Icon & Title */}
+                            <div className="flex items-center gap-3">
+                              <div className={`w-10 h-10 ${iconBg} rounded-[12px] flex items-center justify-center ${iconColor} shrink-0 shadow-inner`}>
+                                <SubjectIcon className="w-5 h-5" />
+                              </div>
+                              <div>
+                                <h4 className="font-bold text-neutral-900 text-xs sm:text-sm leading-tight mb-0.5">{test.meta.label} <span className="text-neutral-300 font-normal mx-1">|</span> <span className="font-medium text-neutral-600">{test.config.format}</span></h4>
+                                <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium max-w-[180px] truncate">{test.config.chapter}</p>
+                              </div>
                             </div>
 
-                            {test.isToday ? (
-                              test.completedAttemptData?.status === 'paused' ? (
-                                <button
-                                  className="w-auto sm:w-auto bg-amber-500 text-white px-4 py-1.5 sm:py-2 rounded-[10px] text-[10px] font-bold hover:bg-amber-600 shadow-sm transition-all whitespace-nowrap"
-                                  onClick={() => navigate('/testspaper', {
-                                    state: { isResume: true, testAttemptId: test.completedAttemptData._id }
-                                  })}
-                                >
-                                  Resume ⏯️
-                                </button>
-                              ) : isCompleted ? (
-                                (test.config.format !== 'MCQ' && test.completedAttemptData?.checkMode === 'ai') ? (
-                                  test.completedAttemptData?.status === 'evaluated' ? (
-                                    <button
-                                      onClick={() => setSelectedReport(test.completedAttemptData)}
-                                      className="w-auto sm:w-auto bg-emerald-50 text-emerald-700 px-4 py-1.5 sm:py-2 rounded-[10px] text-[10px] font-bold border border-emerald-200/50 hover:bg-emerald-100 transition-colors whitespace-nowrap"
-                                    >
-                                      View Report
-                                    </button>
-                                  ) : test.completedAttemptData?.status === 'evaluation_failed' ? (
-                                    <div className="flex flex-col items-center sm:items-end gap-0.5 w-full sm:w-auto">
+                            {/* 👇 UPDATED: Removed desktop overrides so the border-top and flex-row stats remain on all screen sizes */}
+                            <div className="flex flex-row items-center justify-between gap-3 w-full pt-3 border-t border-neutral-100">
+                              <div className="flex flex-col gap-1">
+                                <span className="flex items-center gap-1.5 text-[9px] font-semibold text-neutral-500">
+                                  <BarChart2 className="w-3 h-3" /> {test.config.difficulty}
+                                </span>
+                                <span className={`flex items-center gap-1.5 text-[9px] font-bold ${test.isToday ? 'text-emerald-600' : 'text-neutral-400'}`}>
+                                  <Calendar className="w-3 h-3" /> {test.dateLabel}
+                                </span>
+                              </div>
+
+                              {test.isToday ? (
+                                test.completedAttemptData?.status === 'paused' ? (
+                                  <button
+                                    className="w-auto bg-amber-500 text-white px-4 py-1.5 rounded-[10px] text-[10px] font-bold hover:bg-amber-600 shadow-sm transition-all whitespace-nowrap"
+                                    onClick={() => navigate('/testspaper', {
+                                      state: { isResume: true, testAttemptId: test.completedAttemptData._id }
+                                    })}
+                                  >
+                                    Resume ⏯️
+                                  </button>
+                                ) : isCompleted ? (
+                                  (test.config.format !== 'MCQ' && test.completedAttemptData?.checkMode === 'ai') ? (
+                                    test.completedAttemptData?.status === 'evaluated' ? (
                                       <button
-                                        onClick={() => Swal.fire({
-                                          title: 'Evaluation Failed ⚠️',
-                                          text: `Reason: ${test.completedAttemptData?.failureReason || 'Your uploaded document could not be read.'}\n\nPlease try taking this test again.`,
-                                          icon: 'error',
-                                          confirmButtonColor: '#d33'
-                                        })}
-                                        className="w-full sm:w-auto bg-red-50 text-red-600 px-3 py-1.5 rounded-[10px] text-[9px] font-bold border border-red-200 hover:bg-red-100 whitespace-nowrap flex justify-center items-center gap-1"
+                                        onClick={() => setSelectedReport(test.completedAttemptData)}
+                                        className="w-auto bg-emerald-50 text-emerald-700 px-4 py-1.5 rounded-[10px] text-[10px] font-bold border border-emerald-200/50 hover:bg-emerald-100 transition-colors whitespace-nowrap"
                                       >
-                                        Failed ❌
+                                        View Report
                                       </button>
-                                    </div>
+                                    ) : test.completedAttemptData?.status === 'evaluation_failed' ? (
+                                      <div className="flex flex-col items-end gap-0.5 w-auto">
+                                        <button
+                                          onClick={() => Swal.fire({
+                                            title: 'Evaluation Failed ⚠️',
+                                            text: `Reason: ${test.completedAttemptData?.failureReason || 'Your uploaded document could not be read.'}\n\nPlease try taking this test again.`,
+                                            icon: 'error',
+                                            confirmButtonColor: '#d33'
+                                          })}
+                                          className="w-auto bg-red-50 text-red-600 px-3 py-1.5 rounded-[10px] text-[9px] font-bold border border-red-200 hover:bg-red-100 whitespace-nowrap flex justify-center items-center gap-1"
+                                        >
+                                          Failed ❌
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button disabled className="w-auto bg-amber-50 text-amber-600 px-4 py-1.5 rounded-[10px] text-[9px] font-bold border border-amber-100 flex justify-center items-center gap-1 whitespace-nowrap">
+                                        <span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span></span> Grading...
+                                      </button>
+                                    )
                                   ) : (
-                                    <button disabled className="w-full sm:w-auto bg-amber-50 text-amber-600 px-4 py-1.5 rounded-[10px] text-[9px] font-bold border border-amber-100 flex justify-center items-center gap-1 whitespace-nowrap">
-                                      <span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span></span> Grading...
+                                    <button disabled className="w-auto bg-neutral-50 text-neutral-500 px-4 py-1.5 rounded-[10px] text-[10px] font-bold border border-neutral-200 cursor-not-allowed whitespace-nowrap">
+                                      Done ✅
                                     </button>
                                   )
                                 ) : (
-                                  <button disabled className="w-full sm:w-auto bg-neutral-50 text-neutral-500 px-4 py-1.5 rounded-[10px] text-[10px] font-bold border border-neutral-200 cursor-not-allowed whitespace-nowrap">
-                                    Done ✅
+                                  <button
+                                    className="w-auto bg-neutral-900 text-white px-4 py-1.5 rounded-[10px] text-[10px] font-bold hover:bg-[#5B7B5B] transition-all shadow-sm whitespace-nowrap"
+                                    onClick={() => navigate('/testspaper', {
+                                      state: {
+                                        subject: test.subject || test.subjectId || 'maths',
+                                        testType: test.config.testType,
+                                        format: test.config.format,
+                                        difficulty: test.config.difficulty,
+                                        chapters: test.config.chapters || test.config.chapter,
+                                        focusType: test.config.focusType,
+                                        topics: test.config.topics,
+                                        board: test.board || "cbse",
+                                        grade: test.grade || "10th"
+                                      }
+                                    })}
+                                  >
+                                    Start Test
                                   </button>
                                 )
                               ) : (
-                                <button
-                                  className="w-auto sm:w-auto bg-neutral-900 text-white px-4 py-1.5 sm:py-2 rounded-[10px] text-[10px] font-bold hover:bg-[#5B7B5B] transition-all shadow-sm whitespace-nowrap"
-                                  onClick={() => navigate('/testspaper', {
-                                    state: {
-                                      subject: test.subject || test.subjectId || 'maths',
-                                      testType: test.config.testType,
-                                      format: test.config.format,
-                                      difficulty: test.config.difficulty,
-                                      chapters: test.config.chapters || test.config.chapter,
-                                      focusType: test.config.focusType,
-                                      topics: test.config.topics,
-                                      board: test.board || "cbse",
-                                      grade: test.grade || "10th"
-                                    }
-                                  })}
-                                >
-                                  Start Test
+                                <button disabled className="w-auto bg-neutral-100 text-neutral-400 px-4 py-1.5 rounded-[10px] text-[10px] font-bold cursor-not-allowed whitespace-nowrap">
+                                  Waiting
                                 </button>
-                              )
-                            ) : (
-                              <button disabled className="w-auto sm:w-auto bg-neutral-100 text-neutral-400 px-4 py-1.5 sm:py-2 rounded-[10px] text-[10px] font-bold cursor-not-allowed whitespace-nowrap">
-                                Waiting
-                              </button>
-                            )}
+                              )}
+                            </div>
                           </div>
+                        );
+                      })
+                    ) : (
+                      <div className="w-full flex flex-col items-center justify-center min-h-[140px] text-center bg-neutral-50/50 rounded-[16px] border border-dashed border-neutral-200 p-6">
+                        <div className="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center mb-3">
+                          <CalendarCheck className="w-5 h-5 text-[#7C9A7B]" />
                         </div>
-                      );
-                    })
-                  ) : (
-                    <div className="flex flex-col items-center justify-center h-full text-center bg-neutral-50/50 rounded-[16px] border border-dashed border-neutral-200 p-6">
-                      <div className="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center mb-3">
-                        <CalendarCheck className="w-5 h-5 text-[#7C9A7B]" />
+                        <h4 className="font-serif text-neutral-900 text-sm font-bold mb-1">No upcoming tests</h4>
+                        <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium mb-3">Set up a routine to start growing.</p>
+                        <button onClick={() => navigate('/scheduletest')} className="bg-neutral-900 text-white px-4 py-2 rounded-[10px] text-[9px] sm:text-[10px] font-bold hover:bg-[#5B7B5B] transition-colors">
+                          Schedule a Test
+                        </button>
                       </div>
-                      <h4 className="font-serif text-neutral-900 text-sm font-bold mb-1">No upcoming tests</h4>
-                      <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium mb-3">Set up a routine to start growing.</p>
-                      <button onClick={() => navigate('/scheduletest')} className="bg-neutral-900 text-white px-4 py-2 rounded-[10px] text-[9px] sm:text-[10px] font-bold hover:bg-[#5B7B5B] transition-colors">
-                        Schedule a Test
-                      </button>
-                    </div>
+                    )}
+                  </div>
+
+                  {/* Right Desktop Scroll Arrow */}
+                  {upcomingTests.length > 0 && (
+                    <button 
+                      onClick={() => scrollContainerRef.current?.scrollBy({ left: 300, behavior: 'smooth' })}
+                      className="hidden sm:flex absolute -right-2 z-10 bg-white/90 backdrop-blur-sm shadow-md border border-neutral-200/50 rounded-full p-1.5 text-neutral-600 hover:text-[#5B7B5B] hover:scale-105 transition-all opacity-0 group-hover:opacity-100"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
                   )}
                 </div>
               </div>
+              
             </div>
 
             {/* --- ROW 2: GROWTH TREE & JOURNEY THIS WEEK (🌟 Prominent Top Placement) --- */}
@@ -2534,7 +2568,7 @@ export default function Dashboard() {
             {/* Footer Branding */}
             <div className="pt-4 pb-4 flex items-center justify-center gap-2 text-neutral-400">
               <Sprout className="w-3 h-3 text-[#7C9A7B] opacity-60" />
-              <p className="text-[8px] font-bold uppercase tracking-widest">HeyColugo is with you, every step.</p>
+              <p className="text-[8px] font-bold uppercase tracking-widest">SMALL STEPS, BIG LEAPS.</p>
               <Heart className="w-3 h-3 text-[#7C9A7B] opacity-60" />
             </div>
 

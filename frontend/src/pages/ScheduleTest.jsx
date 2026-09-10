@@ -2975,7 +2975,7 @@ export default function ScheduleTest() {
           <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-2.5 sm:gap-4 w-full md:w-auto justify-center md:justify-start">
               <div className="p-1 sm:p-1.5 bg-white rounded-lg border border-[#7C9A7B]/30"><img src="/assets/Caracters/ColugoBadge.webp" alt="HeyColugo Bookmark" className="w-10 h-10 sm:w-14 sm:h-14 object-contain mx-auto group-hover:scale-110 transition-transform opacity-80" /></div>
-              <div><p className="font-bold text-[10px] sm:text-xs text-neutral-800">HeyColugo Bookmark</p><p className="text-[8px] sm:text-[10px] text-neutral-500 font-medium">Your trust. Our promise.</p></div>
+              <div><p className="font-bold text-[10px] sm:text-xs text-neutral-800">HeyColugo Bookmark</p><p className="text-[8px] sm:text-[10px] text-neutral-500 font-medium">SMALL STEPS, BIG LEAPS.</p></div>
             </div>
             <p className="text-[9px] sm:text-[10px] font-bold text-center text-[#5B7B5B] leading-relaxed w-full md:w-auto">Every test you take is a step forward.<br className="hidden sm:block" /> Keep believing. We're with you!</p>
             <div className="flex items-center gap-2 no-print w-full md:w-auto justify-center">

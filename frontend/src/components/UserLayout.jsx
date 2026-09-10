@@ -492,6 +492,19 @@ const NAV_ITEMS = [
   { id: 'settings', label: 'Settings', icon: Settings, type: 'route' },
 ];
 
+// 👇 1. ADDED 'type' TO DISTINGUISH BETWEEN ROUTES AND SCROLL SECTIONS
+const BNAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, type: 'route' },
+  { id: 'tests', label: 'Tests', icon: FileText, subtitle: 'Topic / Chapter / Full', type: 'route' },
+  { id: 'journey', label: 'My Journey', icon: Map, type: 'scroll' },
+  { id: 'resultpage', label: 'Growth Tree', icon: Sprout, type: 'scroll' },
+  // { id: 'insights', label: 'Insights', icon: Lightbulb, type: 'scroll' },
+  { id: 'wellbeing', label: 'Wellbeing', icon: Heart, type: 'scroll' },
+  // { id: 'achievements', label: 'Achievements', icon: Trophy, type: 'scroll' },
+  // { id: 'MyProfile', label: 'Profile', icon: User, type: 'route' },
+  // { id: 'settings', label: 'Settings', icon: Settings, type: 'route' },
+];
+
 export default function UserLayout() {
   const token = localStorage.getItem('token');
   const rawUser = localStorage.getItem("user");
@@ -789,7 +802,7 @@ export default function UserLayout() {
                     : 'text-neutral-500 hover:bg-white hover:text-neutral-900 border border-transparent hover:border-neutral-200/60 hover:shadow-sm'
                   }
                   /* 👇 Always horizontal on mobile, conditionally vertical on desktop */
-                  flex-row justify-start gap-3 px-4 py-3.5
+                  flex-row justify-start gap-3 px-4 py-1 md:py-3.5
                   ${isDesktopCollapsed ? 'md:flex-col md:justify-center md:gap-1.5 md:px-1 md:py-3' : ''}
                 `}
               >
@@ -836,10 +849,10 @@ export default function UserLayout() {
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative transition-all duration-300 bg-transparent pb-[70px] md:pb-0">
         
   {/* --- GLOBAL HEADER --- */}
-        <header className="relative flex items-center justify-between px-4 sm:px-6 py-4 lg:px-8 bg-white/80 backdrop-blur-xl shrink-0 border-b mb-3 border-neutral-200/60 z-30 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+        <header className="relative flex items-center justify-between px-4 sm:px-6 py-2 md:py-4 lg:px-8 bg-white/80 backdrop-blur-xl shrink-0 border-b mb-0 border-neutral-200/60 z-30 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
           
           {/* 👇 FLOATING CENTER LOGO FOR MOBILE 👇 */}
-          <div className="md:hidden absolute left-1/2 -translate-x-1/2 -bottom-5 z-[60]">
+          {/* <div className="md:hidden absolute left-1/2 -translate-x-1/2 -bottom-5 z-[60]">
             <div className="w-10 h-10 bg-[#FDFBF7] rounded-full border-b-[1px] border-[#5B7B5B] shadow-md flex items-center justify-center p-0.5">
               <img 
                 src="/assets/Logos/HeyColugoLogo.webp" 
@@ -847,19 +860,27 @@ export default function UserLayout() {
                 className="w-full h-full object-contain rounded-full" 
               />
             </div>
-          </div>
+            
+          </div> */}
           {/* 👆 END FLOATING CENTER LOGO 👆 */}
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <button className="md:hidden p-2 bg-white rounded-[12px] shadow-sm border border-neutral-200 text-neutral-600 hover:text-neutral-900" onClick={() => setIsMobileOpen(true)}>
+            {/* <button className="md:hidden p-2 bg-white rounded-[12px] shadow-sm border border-neutral-200 text-neutral-600 hover:text-neutral-900" onClick={() => setIsMobileOpen(true)}>
               <Menu className="w-5 h-5" />
-            </button>
+            </button> */}
+                  <div className=" md:hidden w-14 h-14 bg-[#FDFBF7] rounded-full border-[1px] border-[#5B7B5B] shadow-md flex items-center justify-center p-0.5">
+              <img 
+                src="/assets/Logos/HeyColugoLogo.webp" 
+                alt="HeyColugo" 
+                className="w-full h-full object-contain rounded-full" 
+              />
+            </div>
             <button className="hidden md:flex p-2 bg-white rounded-[12px] shadow-sm border border-neutral-200 text-neutral-600 hover:bg-neutral-50 transition-colors" onClick={() => setIsDesktopCollapsed(!isDesktopCollapsed)}>
               <Menu className="w-5 h-5" />
             </button>
             
             <div>
-              <h1 className="text-lg sm:text-xl lg:text-2xl font-serif text-neutral-900 font-bold flex items-center gap-2 tracking-tight">
+              <h1 className="text-sm sm:text-xl lg:text-2xl font-serif text-neutral-900 font-bold flex items-center gap-2 tracking-tight">
                 Hi, {user?.fullName?.split(' ')[0] || "User"}! <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-[#5B7B5B] hidden sm:block animate-pulse" />
               </h1>
               <p className="text-[10px] sm:text-xs text-neutral-500 hidden md:block mt-0.5 font-medium">
@@ -868,14 +889,14 @@ export default function UserLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-1 sm:gap-4">
             <div className="hidden lg:flex items-center gap-2 bg-[#F0F5F0] border border-[#5B7B5B]/20 px-4 py-2 rounded-full shadow-inner text-xs text-[#5B7B5B] font-bold tracking-wide">
               <Calendar className="w-3.5 h-3.5" /> {formattedDate}
             </div>
 
             {/* --- NOTIFICATION BELL --- */}
             <div className="relative">
-              <button onClick={() => setIsNotifOpen(!isNotifOpen)} className="relative p-2.5 bg-white rounded-[14px] shadow-sm border border-neutral-200 text-neutral-600 hover:border-[#5B7B5B] hover:text-[#5B7B5B] transition-all focus:outline-none">
+              <button onClick={() => setIsNotifOpen(!isNotifOpen)} className="relative p-1 md:p-2.5 bg-white rounded-[14px] shadow-sm border border-neutral-200 text-neutral-600 hover:border-[#5B7B5B] hover:text-[#5B7B5B] transition-all focus:outline-none">
                 <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
                 {unreadCount > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-black flex items-center justify-center rounded-full border-2 border-white shadow-sm">{unreadCount}</span>}
               </button>
@@ -912,9 +933,9 @@ export default function UserLayout() {
             </div>
 
             <div className="relative">
-               <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="flex items-center gap-2 p-1.5 pr-2.5 sm:pr-3 bg-white rounded-full shadow-sm border border-neutral-200 hover:border-[#5B7B5B]/50 transition-all focus:outline-none">
-                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-[#7C9A7B] to-[#5B7B5B] flex items-center justify-center text-white font-bold text-xs shadow-inner uppercase">{user?.fullName ? user.fullName.charAt(0) : "O"}</div>
-                <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-500 transition-transform duration-300 ${isProfileOpen ? 'rotate-180 text-[#5B7B5B]' : ''}`} />
+               <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="flex items-center gap-0 md:gap-2 p-1 md:p-1.5 sm:pr-3 bg-white rounded-full shadow-sm border border-neutral-200 hover:border-[#5B7B5B]/50 transition-all focus:outline-none">
+                 <div className="w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-[#7C9A7B] to-[#5B7B5B] flex items-center justify-center text-white font-bold text-xs shadow-inner uppercase">{user?.fullName ? user.fullName.charAt(0) : "O"}</div>
+                <ChevronDown className={`hidden md:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-500 transition-transform duration-300 ${isProfileOpen ? 'rotate-180 text-[#5B7B5B]' : ''}`} />
                </button>
 
                {isProfileOpen && (
@@ -931,6 +952,9 @@ export default function UserLayout() {
                  </div>
                )}
             </div>
+               <button className="md:hidden p-1 md:p-2 bg-white rounded-[12px] shadow-sm border border-neutral-200 text-neutral-600 hover:text-neutral-900" onClick={() => setIsMobileOpen(true)}>
+              <Menu className="w-4 h-4" />
+            </button>
 
           </div>
         </header>
@@ -940,10 +964,12 @@ export default function UserLayout() {
 
       </main>
 
-      {/* --- MOBILE BOTTOM NAVIGATION (GLASS DOCK) --- */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white/90 backdrop-blur-xl border-t border-neutral-200/60 shadow-[0_-10px_40px_rgba(0,0,0,0.06)] pb-safe">
-        <div className="flex items-center gap-1 overflow-x-auto hide-scroll px-2 py-2">
-          {NAV_ITEMS.map((item) => {
+  {/* --- MOBILE BOTTOM NAVIGATION (GLASS DOCK) --- */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white/90 backdrop-blur-xl border-t border-neutral-200/60 shadow-[0_-10px_40px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]">
+        
+        {/* CHANGED: Used justify-around, max-w-[420px], and mx-auto to perfectly distribute icons on both narrow (iPhone SE) and wide (Pro Max) phones */}
+        <div className="flex items-center justify-around w-full max-w-[420px] mx-auto px-1 py-1.5">
+          {BNAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = item.type === 'scroll' 
               ? location.hash === `#${item.id}` 
@@ -968,14 +994,16 @@ export default function UserLayout() {
                     navigate(`/${item.id}`);
                   }
                 }}
-                className={`flex flex-col items-center justify-center shrink-0 min-w-[64px] py-1.5 px-1 rounded-[16px] transition-all duration-300 ${
+                // CHANGED: Added flex-1 and removed fixed min-w-[64px] so buttons share space equally without overlapping
+                className={`flex-1 flex flex-col items-center justify-center py-1 px-0.5 rounded-[16px] transition-all duration-300 tap-highlight-transparent ${
                   isActive ? 'text-[#5B7B5B]' : 'text-neutral-400 hover:text-neutral-900'
                 }`}
               >
-                <div className={`p-2 rounded-xl mb-1 transition-all duration-300 ${isActive ? 'bg-gradient-to-br from-[#F0F5F0] to-[#E2EBE2] shadow-inner border border-[#5B7B5B]/20 scale-110' : 'bg-transparent'}`}>
-                  <Icon className={`w-5 h-5 ${isActive ? 'fill-[#5B7B5B]/10' : ''}`} />
+                <div className={`p-1.5 sm:p-2 rounded-xl mb-1 transition-all duration-300 ${isActive ? 'bg-gradient-to-br from-[#F0F5F0] to-[#E2EBE2] shadow-inner border border-[#5B7B5B]/20 scale-110' : 'bg-transparent'}`}>
+                  <Icon className={`w-[18px] h-[18px] sm:w-5 sm:h-5 ${isActive ? 'fill-[#5B7B5B]/10' : ''}`} />
                 </div>
-                <span className={`text-[9px] whitespace-nowrap transition-all duration-300 ${isActive ? 'font-black tracking-wide' : 'font-medium'}`}>
+                {/* CHANGED: Added truncate and w-full to prevent long text from breaking onto a second line and ruining the layout */}
+                <span className={`text-[9px] sm:text-[10px] w-full text-center truncate px-0.5 transition-all duration-300 ${isActive ? 'font-black tracking-wide' : 'font-medium'}`}>
                   {item.label}
                 </span>
               </button>

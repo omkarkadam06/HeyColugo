@@ -547,7 +547,7 @@
 
 
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, Mail, Lock, ArrowRight, Leaf, PlayCircle } from 'lucide-react';
+import { ChevronLeft, Mail, Lock, ArrowRight, Leaf, PlayCircle , Eye, EyeOff} from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 import fbLoginModule from 'react-facebook-login/dist/facebook-login-render-props';
@@ -572,27 +572,73 @@ const welcomeMessages = [
 ];
 
 
-// 2. SweetAlert Toast Configuration
-const Toast = Swal.mixin({
-  toast: true,
-  position: 'top-end',
-  showConfirmButton: false,
-  timer: 7000, // 👈 1. INCREASED to 5000 (5 seconds)
-  timerProgressBar: true,
-  // 👇 2. ADDED: Pauses the timer if they hover or touch it
-  didOpen: (toast) => {
-    toast.onmouseenter = Swal.stopTimer;
-    toast.onmouseleave = Swal.resumeTimer;
-  },
-  customClass: {
-    popup: 'bg-white text-neutral-800 rounded-2xl shadow-lg border border-emerald-100',
-    title: 'font-sans font-bold text-sm'
+// // 2. SweetAlert Toast Configuration
+// const Toast = Swal.mixin({
+//   toast: true,
+//   position: 'top-end',
+//   showConfirmButton: false,
+//   timer: 7000, // 👈 1. INCREASED to 5000 (5 seconds)
+//   timerProgressBar: true,
+//   // 👇 2. ADDED: Pauses the timer if they hover or touch it
+//   didOpen: (toast) => {
+//     toast.onmouseenter = Swal.stopTimer;
+//     toast.onmouseleave = Swal.resumeTimer;
+//   },
+//   customClass: {
+//     popup: 'bg-white text-neutral-800 rounded-2xl shadow-lg border border-emerald-100',
+//     title: 'font-sans font-bold text-sm'
+//   }
+// });
+
+// 2. Dynamic SweetAlert Toast Configuration
+const Toast = {
+  fire: (options) => {
+    // Check screen size at the exact moment the toast is called
+    const isMobile = window.innerWidth < 640;
+
+    return Swal.fire({
+      // Turn off toast mode on mobile to allow true screen centering
+      toast: !isMobile, 
+      position: isMobile ? 'center' : 'top-end',
+      
+      showConfirmButton: false,
+      timer: 14000, // 10 seconds
+      timerProgressBar: true,
+      backdrop: false, // Ensures the background remains transparent on mobile
+      
+      didOpen: (toast) => {
+        toast.onmouseenter = Swal.stopTimer;
+        toast.onmouseleave = Swal.resumeTimer;
+      },
+      
+      customClass: {
+        // Compact layout for mobile, standard for desktop
+        popup: `bg-white text-neutral-800 shadow-lg border border-emerald-100 transition-all ${
+          isMobile 
+            ? 'rounded-[16px] p-2.5 w-auto max-w-[85%] flex items-center gap-2' 
+            : 'rounded-2xl p-4'
+        }`,
+        
+        // Smaller font and tighter line-height on mobile
+        title: `font-sans font-bold ${
+          isMobile 
+            ? 'text-[12px] m-0 p-0 leading-snug' 
+            : 'text-sm'
+        }`,
+        
+        // Shrink the icon on mobile to match the compact text
+        icon: isMobile ? 'scale-75 m-0' : ''
+      },
+      
+      // Merge in any specific options passed to Toast.fire() (like icon and title)
+      ...options 
+    });
   }
-});
+};
 
 export default function Login() {
   const navigate = useNavigate();
-
+const [showPassword, setShowPassword] = useState(false);
   // --- STATES ---
   const [formData, setFormData] = useState({
     email: '',
@@ -887,15 +933,15 @@ export default function Login() {
 
         {/* Logo Area */}
         <div className="absolute top-8 w-full flex flex-col items-center justify-center z-10">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-white flex items-center justify-center bg-white/80 backdrop-blur-md mb-2 p-1.5 shadow-lg transition-all duration-300">
+          <div className="w-28 h-28 sm:w-40 sm:h-40 rounded-full border-2 border-white flex items-center justify-center bg-white/80 backdrop-blur-md mb-2 p-1.5 shadow-lg transition-all duration-300">
             <img
               src="/assets/Logos/HeyColugoLogo.webp"
               alt="HeyColugo Logo"
               className="w-full h-full object-contain rounded-full drop-shadow-sm"
             />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif text-neutral-900 font-bold tracking-tight mt-1 drop-shadow-md">HeyColugo</h1>
-          <p className="text-xs sm:text-sm text-neutral-800 font-medium mt-0.5 drop-shadow-md">Study the HeyColugo Way</p>
+          {/* <h1 className="text-2xl sm:text-3xl font-serif text-neutral-900 font-bold tracking-tight mt-1 drop-shadow-md">HeyColugo</h1> */}
+          {/* <p className="text-xs sm:text-sm text-neutral-800 font-medium mt-0.5 drop-shadow-md">Study the HeyColugo Way</p> */}
         </div>
 
         {/* Animated Baby Seed Character */}
@@ -903,7 +949,7 @@ export default function Login() {
           <img
             src="/assets/Caracters/ReadingSeed.webp"
             alt="HeyColugo Mascot"
-            className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-2xl transition-all duration-300"
+            className="w-20 sm:w-20 md:w-40 h-auto drop-shadow-2xl transition-all duration-300"
           />
         </div>
       </div>
@@ -938,20 +984,34 @@ export default function Login() {
             />
           </div>
 
-          {/* Password */}
+      {/* Password */}
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <Lock className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-neutral-400 group-focus-within:text-[#5B7B5B] transition-colors" />
             </div>
+            
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               name="password"
               value={formData.password}
               onChange={handleChange}
               required
               placeholder="Password"
-              className="w-full pl-11 pr-4 py-3.5 sm:py-4 bg-neutral-50 border border-neutral-200 rounded-[16px] text-sm font-medium text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:bg-white focus:border-[#5B7B5B] focus:ring-4 focus:ring-[#5B7B5B]/10 transition-all shadow-sm"
+              className="w-full pl-11 pr-12 py-3.5 sm:py-4 bg-neutral-50 border border-neutral-200 rounded-[16px] text-sm font-medium text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:bg-white focus:border-[#5B7B5B] focus:ring-4 focus:ring-[#5B7B5B]/10 transition-all shadow-sm"
             />
+            
+            {/* Show/Hide Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 pr-4 flex items-center text-neutral-400 hover:text-neutral-600 focus:outline-none transition-colors"
+            >
+              {showPassword ? (
+                <Eye className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              ) : (
+                <EyeOff className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              )}
+            </button>
           </div>
 
           {/* Forgot Password Link */}

@@ -507,17 +507,18 @@ export default function Register() {
           <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-neutral-800" />
         </button>
 
+      
         {/* Logo Area */}
         <div className="absolute top-8 w-full flex flex-col items-center justify-center z-10">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-white flex items-center justify-center bg-white/80 backdrop-blur-md mb-2 p-1.5 shadow-lg transition-all duration-300">
+          <div className="w-28 h-28 sm:w-40 sm:h-40  rounded-full border-2 border-white flex items-center justify-center bg-white/80 backdrop-blur-md mb-2 p-1.5 shadow-lg transition-all duration-300">
             <img
               src="/assets/Logos/HeyColugoLogo.webp"
               alt="HeyColugo Logo"
               className="w-full h-full object-contain rounded-full drop-shadow-sm"
             />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif text-neutral-900 font-bold tracking-tight mt-1 drop-shadow-md">HeyColugo</h1>
-          <p className="text-xs sm:text-sm text-neutral-800 font-medium mt-0.5 drop-shadow-md">Study the HeyColugo Way</p>
+          {/* <h1 className="hidden md:block text-2xl sm:text-3xl font-serif text-neutral-900 font-bold tracking-tight mt-1 drop-shadow-md">HeyColugo</h1> */}
+          {/* <p className="hidden md:block text-xs sm:text-sm text-neutral-800 font-medium mt-0.5 drop-shadow-md">Study the HeyColugo Way</p> */}
         </div>
 
         {/* Animated Baby Seed Character */}
@@ -525,7 +526,7 @@ export default function Register() {
           <img
             src="/assets/Caracters/ReadingSeed.webp"
             alt="HeyColugo Mascot"
-            className="w-24 sm:w-32 md:w-40 h-auto drop-shadow-2xl transition-all duration-300"
+            className="w-20 sm:w-20 md:w-40 h-auto drop-shadow-2xl transition-all duration-300"
           />
         </div>
       </div>
@@ -596,7 +597,7 @@ export default function Register() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute inset-y-0 right-0 pr-4 flex items-center text-neutral-400 hover:text-[#5B7B5B] transition-colors"
               >
-                {showPassword ? <EyeOff className="h-4.5 w-4.5 sm:h-5 sm:w-5" /> : <Eye className="h-4.5 w-4.5 sm:h-5 sm:w-5" />}
+                {showPassword ? <Eye className="h-4.5 w-4.5 sm:h-5 sm:w-5" /> : <EyeOff className="h-4.5 w-4.5 sm:h-5 sm:w-5" />}
               </button>
             </div>
 

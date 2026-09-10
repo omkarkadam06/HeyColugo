@@ -872,6 +872,19 @@ export default function ResultPage() {
   const [resultData, setResultData] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const getGreetingMessage = (score) => {
+    if (score === 100) return "Flawless!";
+    if (score >= 90) return "Outstanding!";
+    if (score >= 80) return "Excellent work!";
+    if (score >= 70) return "Great job!";
+    if (score >= 60) return "Good effort!";
+    if (score >= 50) return "Solid foundation!";
+    if (score >= 40) return "Keep it up!";
+    if (score >= 30) return "Making progress!";
+    if (score >= 20) return "Keep practicing!";
+    if (score >= 10) return "Taking root!";
+    return "Room to grow!";
+  };
   // --- BADGE DICTIONARY ---
   const getBadgeDetails = (badgeName) => {
     const dict = {
@@ -1284,9 +1297,17 @@ export default function ResultPage() {
               </div>
             </div>
 
-            <div className="text-center w-full bg-neutral-50/50 p-3 sm:p-4 rounded-[16px] border border-neutral-100">
+            {/* <div className="text-center w-full bg-neutral-50/50 p-3 sm:p-4 rounded-[16px] border border-neutral-100">
               <h3 className="text-sm sm:text-base font-bold text-[#5B7B5B] mb-0.5">{percentage}% Good job!</h3>
               <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">You scored better than <span className="font-bold text-neutral-700">{fakePercentile}%</span> of students.</p>
+            </div> */}
+         <div className="text-center w-full bg-neutral-50/50 p-3 sm:p-4 rounded-[16px] border border-neutral-100">
+              <h3 className="text-sm sm:text-base font-bold text-[#5B7B5B] mb-0.5">
+                {percentage}% {getGreetingMessage(percentage)}
+              </h3>
+              <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">
+                You scored better than <span className="font-bold text-neutral-700">{fakePercentile}%</span> of students.
+              </p>
             </div>
           </div>
 

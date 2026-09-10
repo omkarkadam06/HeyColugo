@@ -1455,7 +1455,7 @@ export default function TestPaper() {
 
 
   // 🌟 ADVANCED BRANDED MULTI-PAGE PDF GENERATOR 🌟
-  const downloadAnswerKey = async () => {
+const downloadAnswerKey = async () => {
     const doc = new jsPDF();
     const margin = 15;
     const maxLineWidth = 175; // Reduced slightly to enforce a strict right margin
@@ -1489,8 +1489,27 @@ export default function TestPaper() {
       // Header Background
       doc.setFillColor(240, 245, 240); // Soft green #F0F5F0
       doc.rect(0, 0, 210, 24, 'F');
+
+      // 👇 ADDED WATERMARK LOGIC 👇
+      if (logoData) {
+        try {
+          // Set opacity to 10% for the watermark
+          doc.setGState(new doc.GState({ opacity: 0.08 })); 
+          const wmSize = 130; // Size of the watermark
+          const wmX = (210 - wmSize) / 2; // Center horizontally on A4 (210mm wide)
+          const wmY = (297 - wmSize) / 2; // Center vertically on A4 (297mm high)
+          
+          doc.addImage(logoData, 'PNG', wmX, wmY, wmSize, wmSize);
+          
+          // Restore 100% opacity for the regular text and header logo
+          doc.setGState(new doc.GState({ opacity: 1.0 })); 
+        } catch (e) {
+          console.warn("Watermark transparency failed", e);
+        }
+      }
+      // 👆 END WATERMARK LOGIC 👆
       
-      // Brand Title & Logo
+      // Brand Title & Logo (Header)
       if (logoData) {
         doc.addImage(logoData, 'PNG', margin, 6, 12, 12);
         doc.setFontSize(16);
@@ -1553,8 +1572,6 @@ export default function TestPaper() {
       const qText = `Q${i + 1}. ${qData.questionText || qData.text || 'Question text missing'} [${q.marksAllocated || qData.marks || 1} Marks]`;
       const aText = `Answer:\n${qData.sampleAnswer || 'No sample answer provided.'}`;
 
-      // 👇 THE FIX: You MUST set the correct font & size BEFORE calling splitTextToSize!
-      
       // Prepare Question Text (Size 11, Bold)
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
@@ -1822,13 +1839,13 @@ export default function TestPaper() {
       <div id="normal-ui" className="flex-1 flex flex-col h-screen bg-[#FDFBF7] font-sans relative overflow-hidden">
 
         {/* --- STICKY HEADER --- */}
-        <header className="bg-white/90 backdrop-blur-xl border-b border-neutral-200/60 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between shadow-sm shrink-0 z-40">
+        <header className="bg-white/90 backdrop-blur-xl border-b border-neutral-200/60 px-3 sm:px-6 py-1 sm:py-3 flex items-center justify-between shadow-sm shrink-0 z-40">
           <div className="flex items-center gap-2 sm:gap-4">
             <button onClick={() => navigate(-1)} className="p-1.5 sm:p-2 border border-neutral-200 rounded-[10px] hover:bg-neutral-50 transition-colors shadow-sm">
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-neutral-600" />
             </button>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 bg-mist-green/30 text-primary rounded-full flex items-center justify-center shadow-inner border border-mist-green/50 shrink-0">
+              <div className="w-16 h-16 sm:w-16 sm:h-16 bg-mist-green/30 text-primary rounded-full flex items-center justify-center shadow-inner border border-mist-green/50 shrink-0">
                 <img src="/assets/Logos/HeyColugoLogo.webp" alt="Logo" className="w-full h-full object-contain rounded-full drop-shadow-sm p-0.5" />
               </div>
               <h1 className="text-sm sm:text-base font-serif text-[#5B7B5B] font-bold hidden sm:block tracking-tight">HeyColugo</h1>
@@ -1890,7 +1907,7 @@ export default function TestPaper() {
         {/* --- MAIN SCROLLABLE CONTENT --- */}
         <div className="flex-1 overflow-y-scroll hide-scroll pb-[100px] md:pb-28 relative">
           
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#7C9A7B] rounded-full mix-blend-multiply filter blur-[120px] opacity-[0.05] pointer-events-none"></div>
+          <div className="absolute top-0 left-1/4 w-auto h-96 bg-[#7C9A7B] rounded-full mix-blend-multiply filter blur-[120px] opacity-[0.05] pointer-events-none"></div>
 
           <div className="max-w-[1200px] mx-auto w-full p-3 sm:p-5 md:p-6 space-y-4 sm:space-y-6 relative z-10">
 
@@ -2042,9 +2059,9 @@ export default function TestPaper() {
                   </div>
 
                   {/* RIGHT: NAVIGATOR & TOOLS (Hidden on Mobile) */}
-                  <div className="hidden xl:flex flex-col gap-4">
+                  <div className=" xl:flex flex-col gap-4">
 
-                    <div className="glass-card rounded-[20px] p-5 flex flex-col animate-slide-up-fade" style={{ animationDelay: '0.4s' }}>
+                    <div className="hidden md:block glass-card rounded-[20px] p-5 flex flex-col animate-slide-up-fade" style={{ animationDelay: '0.4s' }}>
                       <h3 className="font-serif text-[#5B7B5B] font-bold flex items-center justify-between mb-1.5 text-base">
                         Navigator <LayoutDashboard className="w-4 h-4 opacity-50" />
                       </h3>

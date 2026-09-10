@@ -61,3 +61,40 @@ body {
     font-size: 0.9rem !important;
   }
 }
+
+
+
+
+/* watermark pdf */
+
+
+/* Global Print Styles */
+@media print {
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    /* Replace with your logo path */
+    background-image: url('/assets/Logos/HeyColugoLogo.webp'); 
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 50%; /* Adjust logo size */
+    opacity: 0.1; /* Keep it light so text is readable */
+    /* z-index: -999; */
+    pointer-events: none;
+  }
+
+  /* Force browsers to render background graphics */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Optional: Ensure your main app container has a transparent background */
+  #root {
+    background: transparent !important;
+  }
+}
