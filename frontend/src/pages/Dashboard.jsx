@@ -1477,7 +1477,20 @@ export default function Dashboard() {
   const [timeLeft, setTimeLeft] = useState(120);
   const audioRef = useRef(null);
   const wellbeingRef = useRef(null);
+// 🌟 NEW: Badge Tab & Modal States
+  const [activeBadgeTab, setActiveBadgeTab] = useState('platform'); // 'platform' | 'parents' | 'teachers'
+  const [showAllBadgesModal, setShowAllBadgesModal] = useState(false);
 
+  // 🌟 NEW: Parent & Teacher Badges (Ready for backend integration)
+  const [parentBadges] = useState([
+    { badgeName: "Kept Going", sender: "Mom", date: "May 26", icon: Award, color: "text-orange-500", bg: "from-orange-100 to-amber-50", pill: "bg-orange-50 text-orange-600 border-orange-200/60" },
+    { badgeName: "Consistency Star", sender: "Dad", date: "May 27", icon: Star, color: "text-blue-500", bg: "from-blue-100 to-sky-50", pill: "bg-blue-50 text-blue-600 border-blue-200/60" }
+  ]);
+
+  const [teacherBadges] = useState([
+    { badgeName: "Practice Champion", sender: "Mr. Arjun", date: "May 28", icon: Trophy, color: "text-purple-600", bg: "from-purple-100 to-fuchsia-50", pill: "bg-purple-50 text-purple-600 border-purple-200/60" },
+    { badgeName: "Curiosity Badge", sender: "Ms. Sen", date: "May 29", icon: Leaf, color: "text-emerald-600", bg: "from-emerald-100 to-teal-50", pill: "bg-emerald-50 text-emerald-600 border-emerald-200/60" }
+  ]);
   useEffect(() => {
     const lastScrolledDate = sessionStorage.getItem('scrolledDate');
     if (lastScrolledDate !== todayStr) {
@@ -2365,52 +2378,170 @@ export default function Dashboard() {
               </div>
 
               {/* Achievements: Compact layout */}
+             {/* 🌟 ACHIEVEMENTS: Multi-Source Partitioned Compact Layout 🌟 */}
               <div
-                className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col"
+                className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between"
                 id="achievements"
                 style={{ animationDelay: '0.8s' }}
               >
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Achievements</h3>
-                  <button className="text-[8px] sm:text-[9px] font-bold text-[#7C9A7B] bg-neutral-100/50 px-2 py-1 rounded-full">View All</button>
+                <div>
+                  {/* Header */}
+                  <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Achievements</h3>
+                      <span className="text-[9px] font-black bg-[#5B7B5B]/10 text-[#5B7B5B] px-2 py-0.5 rounded-full">
+                        {earnedBadges.length + parentBadges.length + teacherBadges.length}
+                      </span>
+                    </div>
+                    <button 
+                      onClick={() => setShowAllBadgesModal(true)}
+                      className="text-[8px] sm:text-[9px] font-bold text-[#7C9A7B] hover:text-[#5B7B5B] bg-neutral-100/80 hover:bg-[#F0F5F0] px-2.5 py-1 rounded-full transition-colors"
+                    >
+                      View All
+                    </button>
+                  </div>
+
+                  {/* Partitioned Source Tabs (Platform | Parents | Teachers) */}
+                  <div className="grid grid-cols-3 gap-1 bg-neutral-100/80 p-1 rounded-[12px] mb-3.5 border border-neutral-200/40">
+                    <button
+                      onClick={() => setActiveBadgeTab('platform')}
+                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
+                        activeBadgeTab === 'platform'
+                          ? 'bg-white text-[#5B7B5B] shadow-sm'
+                          : 'text-neutral-500 hover:text-neutral-800'
+                      }`}
+                    >
+                      <Sparkles className="w-2.5 h-2.5 shrink-0" />
+                      <span className="truncate">Self ({earnedBadges.length})</span>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveBadgeTab('parents')}
+                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
+                        activeBadgeTab === 'parents'
+                          ? 'bg-white text-orange-600 shadow-sm'
+                          : 'text-neutral-500 hover:text-neutral-800'
+                      }`}
+                    >
+                      <Heart className="w-2.5 h-2.5 shrink-0" />
+                      <span className="truncate">Parents ({parentBadges.length})</span>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveBadgeTab('teachers')}
+                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
+                        activeBadgeTab === 'teachers'
+                          ? 'bg-white text-purple-600 shadow-sm'
+                          : 'text-neutral-500 hover:text-neutral-800'
+                      }`}
+                    >
+                      <BookOpen className="w-2.5 h-2.5 shrink-0" />
+                      <span className="truncate">Teachers ({teacherBadges.length})</span>
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-around gap-1 flex-1">
-                  {earnedBadges.length > 0 ? (
-                    [...earnedBadges]
-                      .sort((a, b) => new Date(b.lastEarned) - new Date(a.lastEarned))
-                      .slice(0, 3)
-                      .map((badge, idx) => {
-                        const ui = getDashboardBadgeUI(badge.badgeName);
-                        const Icon = ui.icon;
-                        const nameParts = badge.badgeName.split(' ');
-                        const firstName = nameParts[0];
-                        const secondName = nameParts.slice(1).join(' ');
+                {/* Badge Display Area */}
+                <div className="flex items-center justify-around gap-1 flex-1 min-h-[95px]">
+                  
+                  {/* 1. PLATFORM / ACTIVITY BADGES (Your existing backend logic) */}
+                  {activeBadgeTab === 'platform' && (
+                    earnedBadges.length > 0 ? (
+                      [...earnedBadges]
+                        .sort((a, b) => new Date(b.lastEarned) - new Date(a.lastEarned))
+                        .slice(0, 3)
+                        .map((badge, idx) => {
+                          const ui = getDashboardBadgeUI(badge.badgeName);
+                          const Icon = ui.icon;
+                          const nameParts = badge.badgeName.split(' ');
+                          const firstName = nameParts[0];
+                          const secondName = nameParts.slice(1).join(' ');
 
+                          return (
+                            <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
+                              <div className="relative">
+                                <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${ui.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
+                                  <Icon className={`w-5 h-5 ${ui.color} ${badge.badgeName === 'Reflection Star' ? 'fill-amber-500' : ''}`} />
+                                </div>
+                                {badge.count > 1 && (
+                                  <div className="absolute -top-1.5 -right-1.5 bg-neutral-900 text-white text-[8px] font-black px-1.5 py-0 rounded-full border border-white">
+                                    x{badge.count}
+                                  </div>
+                                )}
+                              </div>
+                              <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
+                                {firstName}<br />{secondName}
+                              </p>
+                              <span className="mt-1 text-[6px] sm:text-[7px] font-extrabold text-[#5B7B5B] bg-[#F0F5F0] px-1.5 py-0.5 rounded-full">
+                                Activity
+                              </span>
+                            </div>
+                          );
+                        })
+                    ) : (
+                      <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
+                        <Trophy className="w-6 h-6 mb-1 opacity-20" />
+                        <p className="text-[9px] font-medium italic">Take tests to earn activity badges!</p>
+                      </div>
+                    )
+                  )}
+
+                  {/* 2. PARENTS BADGES */}
+                  {activeBadgeTab === 'parents' && (
+                    parentBadges.length > 0 ? (
+                      parentBadges.slice(0, 3).map((badge, idx) => {
+                        const Icon = badge.icon;
+                        const nameParts = badge.badgeName.split(' ');
                         return (
                           <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
-                            <div className="relative">
-                              <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[14px] bg-gradient-to-br ${ui.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
-                                <Icon className={`w-5 h-5 ${ui.color} ${badge.badgeName === 'Reflection Star' ? 'fill-amber-500' : ''}`} />
-                              </div>
-                              {badge.count > 1 && (
-                                <div className="absolute -top-1.5 -right-1.5 bg-neutral-900 text-white text-[8px] font-black px-1.5 py-0 rounded-full border border-white">
-                                  x{badge.count}
-                                </div>
-                              )}
+                            <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${badge.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
+                              <Icon className={`w-5 h-5 ${badge.color} ${badge.badgeName.includes('Star') ? 'fill-blue-400' : ''}`} />
                             </div>
                             <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
-                              {firstName}<br />{secondName}
+                              {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
                             </p>
+                            <span className={`mt-1 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border ${badge.pill}`}>
+                              By {badge.sender}
+                            </span>
                           </div>
                         );
                       })
-                  ) : (
-                    <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
-                      <Trophy className="w-6 h-6 mb-1.5 opacity-20" />
-                      <p className="text-[9px] font-medium italic">Take tests to earn badges!</p>
-                    </div>
+                    ) : (
+                      <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
+                        <Heart className="w-6 h-6 mb-1 opacity-20" />
+                        <p className="text-[9px] font-medium italic">Parent appreciation badges appear here!</p>
+                      </div>
+                    )
                   )}
+
+                  {/* 3. TEACHERS BADGES */}
+                  {activeBadgeTab === 'teachers' && (
+                    teacherBadges.length > 0 ? (
+                      teacherBadges.slice(0, 3).map((badge, idx) => {
+                        const Icon = badge.icon;
+                        const nameParts = badge.badgeName.split(' ');
+                        return (
+                          <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
+                            <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${badge.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
+                              <Icon className={`w-5 h-5 ${badge.color}`} />
+                            </div>
+                            <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
+                              {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
+                            </p>
+                            <span className={`mt-1 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[68px] ${badge.pill}`}>
+                              {badge.sender}
+                            </span>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
+                        <BookOpen className="w-6 h-6 mb-1 opacity-20" />
+                        <p className="text-[9px] font-medium italic">Teacher appreciation badges appear here!</p>
+                      </div>
+                    )
+                  )}
+
                 </div>
               </div>
             </div>
@@ -2582,7 +2713,95 @@ export default function Dashboard() {
           report={selectedReport}
           onClose={() => setSelectedReport(null)}
         />
+{/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL 🌟 */}
+        {showAllBadgesModal && (
+          <div className="fixed inset-0 bg-neutral-900/60 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-4">
+            <div className="bg-[#FDFBF7] border border-white/50 rounded-[24px] max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-[0.98] duration-200">
+              
+              <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3 shrink-0">
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-amber-500" />
+                  <h3 className="font-serif text-base sm:text-lg font-bold text-neutral-900">Your Badge Collection</h3>
+                </div>
+                <button onClick={() => setShowAllBadgesModal(false)} className="w-7 h-7 flex items-center justify-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 font-bold">✕</button>
+              </div>
 
+              <div className="overflow-y-auto hide-scroll space-y-5 pr-1">
+                
+                {/* Section 1: Platform & Tests */}
+                <div>
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] mb-2.5 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" /> Test Performance & Activity ({earnedBadges.length})
+                  </h4>
+                  {earnedBadges.length > 0 ? (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                      {earnedBadges.map((b, i) => {
+                        const ui = getDashboardBadgeUI(b.badgeName);
+                        const Icon = ui.icon;
+                        return (
+                          <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex flex-col items-center text-center shadow-sm relative">
+                            <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${ui.bg} flex items-center justify-center mb-1.5`}>
+                              <Icon className={`w-5 h-5 ${ui.color}`} />
+                            </div>
+                            {b.count > 1 && <span className="absolute top-1.5 right-1.5 bg-neutral-900 text-white text-[8px] font-black px-1.5 rounded-full">x{b.count}</span>}
+                            <p className="text-[9px] font-bold text-neutral-800 leading-tight">{b.badgeName}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : <p className="text-xs text-neutral-400 italic">No activity badges earned yet.</p>}
+                </div>
+
+                {/* Section 2: By Parents */}
+                <div className="border-t border-neutral-200/50 pt-4">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-2.5 flex items-center gap-1.5">
+                    <Heart className="w-3.5 h-3.5" /> Given By Parents ({parentBadges.length})
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {parentBadges.map((b, i) => {
+                      const Icon = b.icon;
+                      return (
+                        <div key={i} className="bg-white p-3 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-sm">
+                          <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${b.bg} flex items-center justify-center shrink-0`}>
+                            <Icon className={`w-5 h-5 ${b.color}`} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
+                            <p className="text-[9px] font-bold text-orange-600">From {b.sender} • {b.date}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Section 3: By Teachers */}
+                <div className="border-t border-neutral-200/50 pt-4">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-purple-600 mb-2.5 flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" /> Given By Teachers ({teacherBadges.length})
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {teacherBadges.map((b, i) => {
+                      const Icon = b.icon;
+                      return (
+                        <div key={i} className="bg-white p-3 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-sm">
+                          <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${b.bg} flex items-center justify-center shrink-0`}>
+                            <Icon className={`w-5 h-5 ${b.color}`} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
+                            <p className="text-[9px] font-bold text-purple-600">By {b.sender} • {b.date}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
@@ -2629,6 +2848,8 @@ const AiReportModal = ({ report, onClose }) => {
     </div>
   );
 };
+
+
 
 // Internal icon fallbacks
 function Calculator(props) {

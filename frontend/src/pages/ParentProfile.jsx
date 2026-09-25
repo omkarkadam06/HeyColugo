@@ -360,13 +360,13 @@ export default function ParentProfile() {
                 <span className="text-xs font-bold">Link Another Child</span>
               </button>
 
-              <button onClick={handleInviteCoParent} className="w-full flex items-center justify-between p-3 rounded-[16px] bg-orange-50/50 hover:bg-orange-50 border border-orange-100/50 transition-colors active:scale-[0.98]">
+              {/* <button onClick={handleInviteCoParent} className="w-full flex items-center justify-between p-3 rounded-[16px] bg-orange-50/50 hover:bg-orange-50 border border-orange-100/50 transition-colors active:scale-[0.98]">
                 <div className="flex items-center gap-2 text-orange-600">
                   <UserPlus className="w-4 h-4" />
                   <span className="text-xs font-bold">Invite Co-Parent</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-orange-300" />
-              </button>
+              </button> */}
             </div>
           </div>
 
