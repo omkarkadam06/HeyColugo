@@ -942,6 +942,9 @@ export default function UserLayout() {
                  <div className="absolute right-0 mt-2 w-40 bg-white border border-mist-green/40 rounded-2xl shadow-lg z-[100] py-2 animate-in fade-in slide-in-from-top-2">
                    <button onClick={() => { navigate('/MyProfile'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">My Profile</button>
                    <div className="w-full h-px bg-neutral-100 my-1"></div>
+
+                                        <button onClick={() => { navigate('/parent/dashboard'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">Parent Dash</button>
+                   <div className="w-full h-px bg-neutral-100 my-1"></div>
                      <button onClick={() => { navigate('/PrivacyPolicy'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">Privacy Policy</button>
                    <div className="w-full h-px bg-neutral-100 my-1"></div>
                     <button onClick={() => { navigate('/TermsOfService'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">Terms Service</button>

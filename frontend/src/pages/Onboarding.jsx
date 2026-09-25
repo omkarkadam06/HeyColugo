@@ -1078,7 +1078,8 @@ export default function Onboarding() {
       type: 'single',
       options: [
         { id: 'student', label: "I'm a Student", image: '/assets/Caracters/Student.webp' },
-        { id: 'parent', label: "I'm a Parent", image: '/assets/Caracters/Parent.webp', disabled: true },
+        { id: 'parent', label: "I'm a Parent", image: '/assets/Caracters/Parent.webp' },
+          //  { id: 'parent', label: "I'm a Parent", image: '/assets/Caracters/Parent.webp', disabled: true },
         { id: 'teacher', label: "I'm a Teacher", image: '/assets/Caracters/Teacher.webp', disabled: true },
       ],
       mascotText: "Great! You're taking the first step.",
