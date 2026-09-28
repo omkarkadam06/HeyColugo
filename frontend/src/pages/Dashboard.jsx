@@ -2412,7 +2412,7 @@ export default function Dashboard() {
                       }`}
                     >
                       <Sparkles className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Self ({earnedBadges.length})</span>
+                      <span className="truncate">Growth Moments ({earnedBadges.length})</span>
                     </button>
 
                     <button
@@ -2424,7 +2424,7 @@ export default function Dashboard() {
                       }`}
                     >
                       <Heart className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Parents ({parentBadges.length})</span>
+                      <span className="truncate">Parent Recognition ({parentBadges.length})</span>
                     </button>
 
                     <button
@@ -2436,7 +2436,7 @@ export default function Dashboard() {
                       }`}
                     >
                       <BookOpen className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Teachers ({teacherBadges.length})</span>
+                      <span className="truncate">Teacher Recognition ({teacherBadges.length})</span>
                     </button>
                   </div>
                 </div>

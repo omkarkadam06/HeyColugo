@@ -796,8 +796,8 @@ const [selectedBadgeId, setSelectedBadgeId] = useState('kept_going');
 const [badgeSender, setBadgeSender] = useState('');
 
 const [lovedOneBadges, setLovedOneBadges] = useState([
-  { id: 1, sender: "From You (Mom)", isParent: true, badgeId: 'kept_going', date: "May 26" },
-  { id: 2, sender: "From You (Dad)", isParent: true, badgeId: 'consistency', date: "May 27" },
+  { id: 1, sender: "From Mom", isParent: true, badgeId: 'kept_going', date: "May 26" },
+  { id: 2, sender: "From Dad", isParent: true, badgeId: 'consistency', date: "May 27" },
   { id: 3, sender: "From Mr. Arjun", initial: "A", isParent: false, badgeId: 'practice', date: "May 28" },
   { id: 4, sender: "From Ms. Sen", initial: "S", isParent: false, badgeId: 'curiosity', date: "May 29" }
 ]);
@@ -1461,7 +1461,7 @@ const handleGiveBadgeSubmit = (e) => {
                       }`}
                     >
                       <Sparkles className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Self ({earnedBadges.length})</span>
+                      <span className="truncate">Growth Moments ({earnedBadges.length})</span>
                     </button>
 
                     <button
@@ -1473,7 +1473,7 @@ const handleGiveBadgeSubmit = (e) => {
                       }`}
                     >
                       <Heart className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Parents ({parentBadges.length})</span>
+                      <span className="truncate">Parent Recognition ({parentBadges.length})</span>
                     </button>
 
                     <button
@@ -1485,7 +1485,7 @@ const handleGiveBadgeSubmit = (e) => {
                       }`}
                     >
                       <BookOpen className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Teachers ({teacherBadges.length})</span>
+                      <span className="truncate">Teacher Recognition ({teacherBadges.length})</span>
                     </button>
                   </div>
                 </div>
