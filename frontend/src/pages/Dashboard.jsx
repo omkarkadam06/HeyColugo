@@ -1477,20 +1477,60 @@ export default function Dashboard() {
   const [timeLeft, setTimeLeft] = useState(120);
   const audioRef = useRef(null);
   const wellbeingRef = useRef(null);
-// 🌟 NEW: Badge Tab & Modal States
+
+
+
+
+
+
+
+
+// 🌟 Badge Tab & Modal States
   const [activeBadgeTab, setActiveBadgeTab] = useState('platform'); // 'platform' | 'parents' | 'teachers'
   const [showAllBadgesModal, setShowAllBadgesModal] = useState(false);
 
-  // 🌟 NEW: Parent & Teacher Badges (Ready for backend integration)
+  // 🌟 Meaningful Descriptions & 3D Medal Rim Styles for Every Badge
+  const getBadgeMeaning = (badgeName) => {
+    const meanings = {
+      "Growing Mind": { meaning: "Steadily improving scores & mastering new concepts.", rim: "from-emerald-400 via-teal-200 to-emerald-600", shadow: "shadow-[0_5px_0_#047857,0_10px_18px_rgba(16,185,129,0.28)]", ribbon: "#059669" },
+      "Curious Explorer": { meaning: "Diving deep into diverse subjects with curiosity.", rim: "from-sky-400 via-blue-200 to-blue-600", shadow: "shadow-[0_5px_0_#1D4ED8,0_10px_18px_rgba(59,130,246,0.28)]", ribbon: "#2563EB" },
+      "Deep Thinker": { meaning: "Excelling in analytical & conceptual questions.", rim: "from-purple-400 via-fuchsia-200 to-purple-700", shadow: "shadow-[0_5px_0_#6D28D9,0_10px_18px_rgba(147,51,234,0.28)]", ribbon: "#7C3AED" },
+      "Consistency Champion": { meaning: "Showing up daily to build unstoppable study habits.", rim: "from-amber-400 via-yellow-200 to-orange-500", shadow: "shadow-[0_5px_0_#B45309,0_10px_18px_rgba(245,158,11,0.3)]", ribbon: "#D97706" },
+      "Strong Roots": { meaning: "Building rock-solid fundamentals across core topics.", rim: "from-emerald-500 via-green-200 to-teal-700", shadow: "shadow-[0_5px_0_#065F46,0_10px_18px_rgba(5,150,105,0.28)]", ribbon: "#047857" },
+      "Purposeful Learner": { meaning: "Setting clear learning targets and hitting them.", rim: "from-teal-400 via-cyan-200 to-teal-600", shadow: "shadow-[0_5px_0_#0F766E,0_10px_18px_rgba(20,184,166,0.28)]", ribbon: "#0D9488" },
+      "Resilient Learner": { meaning: "Bouncing back stronger after challenging tests.", rim: "from-indigo-400 via-blue-200 to-indigo-700", shadow: "shadow-[0_5px_0_#3730A3,0_10px_18px_rgba(99,102,241,0.28)]", ribbon: "#4F46E5" },
+      "Connection Maker": { meaning: "Linking ideas across chapters like a pro.", rim: "from-pink-400 via-rose-200 to-rose-600", shadow: "shadow-[0_5px_0_#BE185D,0_10px_18px_rgba(244,63,94,0.28)]", ribbon: "#E11D48" },
+      "Lifelong Learner": { meaning: "Dedicated to continuous reading and self-growth.", rim: "from-cyan-400 via-sky-200 to-cyan-700", shadow: "shadow-[0_5px_0_#0E7490,0_10px_18px_rgba(6,182,212,0.28)]", ribbon: "#0891B2" },
+      "Reflection Star": { meaning: "Taking mindful breaks & reflecting on progress.", rim: "from-yellow-300 via-amber-100 to-amber-500", shadow: "shadow-[0_5px_0_#B45309,0_10px_18px_rgba(234,179,8,0.35)]", ribbon: "#CA8A04" },
+      "Kept Going": { meaning: "For never giving up this week and staying determined.", rim: "from-orange-400 via-amber-200 to-rose-500", shadow: "shadow-[0_5px_0_#C2410C,0_10px_18px_rgba(249,115,22,0.3)]", ribbon: "#EA580C" },
+      "Consistency Star": { meaning: "For studying consistently with focus and dedication.", rim: "from-blue-400 via-sky-200 to-indigo-600", shadow: "shadow-[0_5px_0_#1E40AF,0_10px_18px_rgba(59,130,246,0.3)]", ribbon: "#2563EB" },
+      "Practice Champion": { meaning: "Great effort and persistence in solving tough questions!", rim: "from-purple-400 via-fuchsia-200 to-indigo-600", shadow: "shadow-[0_5px_0_#5B21B6,0_10px_18px_rgba(168,85,247,0.3)]", ribbon: "#9333EA" },
+      "Curiosity Badge": { meaning: "For asking smart, insightful questions in class.", rim: "from-emerald-400 via-teal-200 to-green-600", shadow: "shadow-[0_5px_0_#15803D,0_10px_18px_rgba(16,185,129,0.3)]", ribbon: "#16A34A" }
+    };
+    return meanings[badgeName] || {
+      meaning: "Earned through dedication, effort, and consistent learning.",
+      rim: "from-amber-400 via-yellow-200 to-amber-600",
+      shadow: "shadow-[0_5px_0_#B45309,0_10px_18px_rgba(245,158,11,0.28)]",
+      ribbon: "#D97706"
+    };
+  };
+
   const [parentBadges] = useState([
-    { badgeName: "Kept Going", sender: "Mom", date: "May 26", icon: Award, color: "text-orange-500", bg: "from-orange-100 to-amber-50", pill: "bg-orange-50 text-orange-600 border-orange-200/60" },
-    { badgeName: "Consistency Star", sender: "Dad", date: "May 27", icon: Star, color: "text-blue-500", bg: "from-blue-100 to-sky-50", pill: "bg-blue-50 text-blue-600 border-blue-200/60" }
+    { badgeName: "Kept Going", sender: "Mom", date: "May 26", icon: Award, color: "text-orange-600", bg: "from-orange-100 to-amber-50", pill: "bg-orange-50 text-orange-600 border-orange-200/60" },
+    { badgeName: "Consistency Star", sender: "Dad", date: "May 27", icon: Star, color: "text-blue-600", bg: "from-blue-100 to-sky-50", pill: "bg-blue-50 text-blue-600 border-blue-200/60" }
   ]);
 
   const [teacherBadges] = useState([
     { badgeName: "Practice Champion", sender: "Mr. Arjun", date: "May 28", icon: Trophy, color: "text-purple-600", bg: "from-purple-100 to-fuchsia-50", pill: "bg-purple-50 text-purple-600 border-purple-200/60" },
     { badgeName: "Curiosity Badge", sender: "Ms. Sen", date: "May 29", icon: Leaf, color: "text-emerald-600", bg: "from-emerald-100 to-teal-50", pill: "bg-emerald-50 text-emerald-600 border-emerald-200/60" }
   ]);
+
+
+
+
+
+
+  
   useEffect(() => {
     const lastScrolledDate = sessionStorage.getItem('scrolledDate');
     if (lastScrolledDate !== todayStr) {
@@ -2378,37 +2418,73 @@ export default function Dashboard() {
               </div>
 
               {/* Achievements: Compact layout */}
-             {/* 🌟 ACHIEVEMENTS: Multi-Source Partitioned Compact Layout 🌟 */}
+          {/* 🌟 ACHIEVEMENTS: 3D Direct Badges + Aurora Background + Hover Zoom 🌟 */}
               <div
-                className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between"
+                className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-visible"
                 id="achievements"
                 style={{ animationDelay: '0.8s' }}
               >
-                <div>
-                  {/* Header */}
+                {/* 🌟 Keyframes for 3D Floating, Sheen, and Background Aurora */}
+                <style dangerouslySetInnerHTML={{
+                  __html: `
+                  @keyframes auroraFloat {
+                    0%, 100% { transform: translate(0px, 0px) scale(1); }
+                    50% { transform: translate(12px, -10px) scale(1.12); }
+                  }
+                  @keyframes badge3DFloat {
+                    0%, 100% { transform: translateY(0px) rotateX(8deg) rotateY(-6deg); }
+                    50% { transform: translateY(-4px) rotateX(12deg) rotateY(6deg); }
+                  }
+                  @keyframes medalShine {
+                    0% { transform: translateX(-140%) rotate(25deg); }
+                    35%, 100% { transform: translateX(180%) rotate(25deg); }
+                  }
+                  .animate-aurora-1 { animation: auroraFloat 6s ease-in-out infinite; }
+                  .animate-aurora-2 { animation: auroraFloat 8s ease-in-out infinite reverse; }
+                  .animate-badge-3d { animation: badge3DFloat 3.6s ease-in-out infinite; transform-style: preserve-3d; }
+                  .group:hover .animate-badge-3d { animation-play-state: paused; transform: scale(1.32) translateY(-6px) rotateX(0deg) rotateY(0deg); }
+                  .medal-shine-bar { animation: medalShine 4.5s ease-in-out infinite; }
+                `}} />
+
+                {/* 🌟 ANIMATED BACKGROUND LAYER */}
+                <div className="absolute inset-0 rounded-[20px] sm:rounded-[24px] overflow-hidden pointer-events-none z-0">
+                  <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl opacity-40 transition-colors duration-700 animate-aurora-1 ${
+                    activeBadgeTab === 'platform' ? 'bg-emerald-300' : activeBadgeTab === 'parents' ? 'bg-orange-300' : 'bg-purple-300'
+                  }`} />
+                  <div className={`absolute -bottom-12 -right-8 w-40 h-40 rounded-full blur-2xl opacity-35 transition-colors duration-700 animate-aurora-2 ${
+                    activeBadgeTab === 'platform' ? 'bg-amber-200' : activeBadgeTab === 'parents' ? 'bg-rose-200' : 'bg-indigo-200'
+                  }`} />
+                  <div className="absolute inset-0 opacity-[0.18]" style={{ backgroundImage: 'radial-gradient(#5B7B5B 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
+                </div>
+
+                {/* --- HEADER & TABS --- */}
+                <div className="relative z-10">
                   <div className="flex items-center justify-between mb-2.5">
                     <div className="flex items-center gap-1.5">
-                      <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Achievements</h3>
-                      <span className="text-[9px] font-black bg-[#5B7B5B]/10 text-[#5B7B5B] px-2 py-0.5 rounded-full">
+                      <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm">
+                        <Trophy className="w-3.5 h-3.5" />
+                      </div>
+                      <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight font-bold">Achievements</h3>
+                      <span className="text-[9px] font-black bg-white/90 text-[#5B7B5B] border border-[#5B7B5B]/20 px-2 py-0.5 rounded-full shadow-sm">
                         {earnedBadges.length + parentBadges.length + teacherBadges.length}
                       </span>
                     </div>
                     <button 
                       onClick={() => setShowAllBadgesModal(true)}
-                      className="text-[8px] sm:text-[9px] font-bold text-[#7C9A7B] hover:text-[#5B7B5B] bg-neutral-100/80 hover:bg-[#F0F5F0] px-2.5 py-1 rounded-full transition-colors"
+                      className="text-[8px] sm:text-[9px] font-bold text-[#5B7B5B] hover:text-white bg-white/90 hover:bg-[#5B7B5B] border border-[#5B7B5B]/20 px-2.5 py-1 rounded-full transition-all shadow-sm"
                     >
                       View All
                     </button>
                   </div>
 
-                  {/* Partitioned Source Tabs (Platform | Parents | Teachers) */}
-                  <div className="grid grid-cols-3 gap-1 bg-neutral-100/80 p-1 rounded-[12px] mb-3.5 border border-neutral-200/40">
+                  {/* Partitioned Tabs */}
+                  <div className="grid grid-cols-3 gap-1 bg-white/70 backdrop-blur-md p-1 rounded-[12px] mb-3 border border-white/80 shadow-inner">
                     <button
                       onClick={() => setActiveBadgeTab('platform')}
                       className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
                         activeBadgeTab === 'platform'
-                          ? 'bg-white text-[#5B7B5B] shadow-sm'
-                          : 'text-neutral-500 hover:text-neutral-800'
+                          ? 'bg-gradient-to-r from-[#5B7B5B] to-[#7C9A7B] text-white shadow-sm'
+                          : 'text-neutral-600 hover:text-neutral-900'
                       }`}
                     >
                       <Sparkles className="w-2.5 h-2.5 shrink-0" />
@@ -2419,8 +2495,8 @@ export default function Dashboard() {
                       onClick={() => setActiveBadgeTab('parents')}
                       className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
                         activeBadgeTab === 'parents'
-                          ? 'bg-white text-orange-600 shadow-sm'
-                          : 'text-neutral-500 hover:text-neutral-800'
+                          ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm'
+                          : 'text-neutral-600 hover:text-neutral-900'
                       }`}
                     >
                       <Heart className="w-2.5 h-2.5 shrink-0" />
@@ -2431,8 +2507,8 @@ export default function Dashboard() {
                       onClick={() => setActiveBadgeTab('teachers')}
                       className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
                         activeBadgeTab === 'teachers'
-                          ? 'bg-white text-purple-600 shadow-sm'
-                          : 'text-neutral-500 hover:text-neutral-800'
+                          ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm'
+                          : 'text-neutral-600 hover:text-neutral-900'
                       }`}
                     >
                       <BookOpen className="w-2.5 h-2.5 shrink-0" />
@@ -2441,10 +2517,10 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Badge Display Area */}
-                <div className="flex items-center justify-around gap-1 flex-1 min-h-[95px]">
+                {/* --- DIRECT 3D BADGE DISPLAY STAGE --- */}
+                <div className="flex items-center justify-around gap-1.5 flex-1 min-h-[115px] relative z-20 [perspective:800px] pt-1">
                   
-                  {/* 1. PLATFORM / ACTIVITY BADGES (Your existing backend logic) */}
+                  {/* 1. PLATFORM BADGES */}
                   {activeBadgeTab === 'platform' && (
                     earnedBadges.length > 0 ? (
                       [...earnedBadges]
@@ -2452,36 +2528,59 @@ export default function Dashboard() {
                         .slice(0, 3)
                         .map((badge, idx) => {
                           const ui = getDashboardBadgeUI(badge.badgeName);
+                          const meta = getBadgeMeaning(badge.badgeName);
                           const Icon = ui.icon;
                           const nameParts = badge.badgeName.split(' ');
                           const firstName = nameParts[0];
                           const secondName = nameParts.slice(1).join(' ');
 
                           return (
-                            <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
-                              <div className="relative">
-                                <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${ui.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
-                                  <Icon className={`w-5 h-5 ${ui.color} ${badge.badgeName === 'Reflection Star' ? 'fill-amber-500' : ''}`} />
-                                </div>
-                                {badge.count > 1 && (
-                                  <div className="absolute -top-1.5 -right-1.5 bg-neutral-900 text-white text-[8px] font-black px-1.5 py-0 rounded-full border border-white">
-                                    x{badge.count}
-                                  </div>
-                                )}
+                            <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
+                              
+                              {/* Hover Tooltip */}
+                              <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
+                                <p className="text-[8px] font-black text-amber-300 uppercase tracking-wider mb-0.5">{badge.badgeName}</p>
+                                <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
+                                <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
                               </div>
-                              <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
+
+                              {/* 3D Medal */}
+                              <div className="relative mb-2">
+                                <div className="animate-badge-3d transition-all duration-300 ease-out relative">
+                                  <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
+                                    <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
+                                    <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
+                                  </svg>
+
+                                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative z-10 overflow-hidden`}>
+                                    <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
+                                    <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${ui.bg} border border-white/90 shadow-inner flex flex-col items-center justify-center relative`}>
+                                      <div className="w-9 h-9 rounded-full border border-dashed border-current opacity-15 absolute" />
+                                      <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${ui.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
+                                    </div>
+                                  </div>
+
+                                  {badge.count > 1 && (
+                                    <div className="absolute -top-1.5 -right-1.5 bg-gradient-to-r from-neutral-900 to-neutral-700 text-amber-300 text-[8px] font-black px-1.5 py-0.5 rounded-full border border-amber-300/60 shadow-md z-30">
+                                      x{badge.count}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide group-hover:text-[#5B7B5B] transition-colors">
                                 {firstName}<br />{secondName}
                               </p>
-                              <span className="mt-1 text-[6px] sm:text-[7px] font-extrabold text-[#5B7B5B] bg-[#F0F5F0] px-1.5 py-0.5 rounded-full">
-                                Activity
+                              <span className="mt-0.5 text-[6px] sm:text-[7px] font-extrabold text-[#5B7B5B] bg-white/90 border border-[#5B7B5B]/20 px-1.5 py-0.5 rounded-full shadow-2xs">
+                                Growth
                               </span>
                             </div>
                           );
                         })
                     ) : (
                       <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
-                        <Trophy className="w-6 h-6 mb-1 opacity-20" />
-                        <p className="text-[9px] font-medium italic">Take tests to earn activity badges!</p>
+                        <Trophy className="w-6 h-6 mb-1 opacity-25" />
+                        <p className="text-[9px] font-medium italic">Take tests to unlock growth medals!</p>
                       </div>
                     )
                   )}
@@ -2491,16 +2590,38 @@ export default function Dashboard() {
                     parentBadges.length > 0 ? (
                       parentBadges.slice(0, 3).map((badge, idx) => {
                         const Icon = badge.icon;
+                        const meta = getBadgeMeaning(badge.badgeName);
                         const nameParts = badge.badgeName.split(' ');
+
                         return (
-                          <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
-                            <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${badge.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
-                              <Icon className={`w-5 h-5 ${badge.color} ${badge.badgeName.includes('Star') ? 'fill-blue-400' : ''}`} />
+                          <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
+                            {/* Hover Tooltip */}
+                            <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
+                              <p className="text-[8px] font-black text-orange-300 uppercase tracking-wider mb-0.5">From {badge.sender} • {badge.date}</p>
+                              <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
+                              <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
                             </div>
-                            <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
+
+                            <div className="relative mb-2">
+                              <div className="animate-badge-3d transition-all duration-300 ease-out relative">
+                                <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
+                                  <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
+                                  <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
+                                </svg>
+                                <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative z-10 overflow-hidden`}>
+                                  <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
+                                  <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${badge.bg} border border-white/90 shadow-inner flex items-center justify-center relative`}>
+                                    <div className="w-9 h-9 rounded-full border border-dashed border-orange-400/30 absolute" />
+                                    <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${badge.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
                               {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
                             </p>
-                            <span className={`mt-1 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border ${badge.pill}`}>
+                            <span className={`mt-0.5 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border shadow-2xs ${badge.pill}`}>
                               By {badge.sender}
                             </span>
                           </div>
@@ -2508,8 +2629,8 @@ export default function Dashboard() {
                       })
                     ) : (
                       <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
-                        <Heart className="w-6 h-6 mb-1 opacity-20" />
-                        <p className="text-[9px] font-medium italic">Parent appreciation badges appear here!</p>
+                        <Heart className="w-6 h-6 mb-1 opacity-25" />
+                        <p className="text-[9px] font-medium italic">Parent appreciation medals appear here!</p>
                       </div>
                     )
                   )}
@@ -2519,16 +2640,38 @@ export default function Dashboard() {
                     teacherBadges.length > 0 ? (
                       teacherBadges.slice(0, 3).map((badge, idx) => {
                         const Icon = badge.icon;
+                        const meta = getBadgeMeaning(badge.badgeName);
                         const nameParts = badge.badgeName.split(' ');
+
                         return (
-                          <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
-                            <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${badge.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
-                              <Icon className={`w-5 h-5 ${badge.color}`} />
+                          <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
+                            {/* Hover Tooltip */}
+                            <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
+                              <p className="text-[8px] font-black text-purple-300 uppercase tracking-wider mb-0.5">By {badge.sender} • {badge.date}</p>
+                              <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
+                              <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
                             </div>
-                            <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
+
+                            <div className="relative mb-2">
+                              <div className="animate-badge-3d transition-all duration-300 ease-out relative">
+                                <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
+                                  <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
+                                  <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
+                                </svg>
+                                <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative z-10 overflow-hidden`}>
+                                  <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
+                                  <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${badge.bg} border border-white/90 shadow-inner flex items-center justify-center relative`}>
+                                    <div className="w-9 h-9 rounded-full border border-dashed border-purple-400/30 absolute" />
+                                    <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${badge.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
                               {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
                             </p>
-                            <span className={`mt-1 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[68px] ${badge.pill}`}>
+                            <span className={`mt-0.5 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[68px] shadow-2xs ${badge.pill}`}>
                               {badge.sender}
                             </span>
                           </div>
@@ -2536,8 +2679,8 @@ export default function Dashboard() {
                       })
                     ) : (
                       <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
-                        <BookOpen className="w-6 h-6 mb-1 opacity-20" />
-                        <p className="text-[9px] font-medium italic">Teacher appreciation badges appear here!</p>
+                        <BookOpen className="w-6 h-6 mb-1 opacity-25" />
+                        <p className="text-[9px] font-medium italic">Teacher appreciation medals appear here!</p>
                       </div>
                     )
                   )}
@@ -2714,60 +2857,110 @@ export default function Dashboard() {
           onClose={() => setSelectedReport(null)}
         />
 {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL 🌟 */}
+   {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL (Direct 3D Medals + Meaning) 🌟 */}
         {showAllBadgesModal && (
-          <div className="fixed inset-0 bg-neutral-900/60 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-4">
-            <div className="bg-[#FDFBF7] border border-white/50 rounded-[24px] max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-[0.98] duration-200">
-              
-              <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3 shrink-0">
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-amber-500" />
-                  <h3 className="font-serif text-base sm:text-lg font-bold text-neutral-900">Your Badge Collection</h3>
+          <div 
+            className="fixed inset-0 bg-neutral-900/60 backdrop-blur-md flex items-center justify-center z-[100] p-2.5 sm:p-4 animate-in fade-in duration-200"
+            onClick={() => setShowAllBadgesModal(false)}
+          >
+            <div 
+              className="bg-[#FDFBF7] border border-white/70 rounded-[22px] sm:rounded-[28px] max-w-xl w-full p-3.5 sm:p-5 shadow-2xl flex flex-col max-h-[85vh] relative overflow-hidden animate-in zoom-in-[0.98] duration-200"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Animated Glow Accents */}
+              <div className="absolute -top-16 -right-16 w-48 h-48 bg-amber-200/35 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-emerald-200/35 rounded-full blur-3xl pointer-events-none" />
+
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3 mb-3 shrink-0 relative z-10">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md">
+                    <Trophy className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-base sm:text-lg font-bold text-neutral-900 leading-none">
+                      Badge Collection Vault
+                    </h3>
+                    <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium mt-1">
+                      Hover over any medal to inspect its details
+                    </p>
+                  </div>
                 </div>
-                <button onClick={() => setShowAllBadgesModal(false)} className="w-7 h-7 flex items-center justify-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 font-bold">✕</button>
+                <button 
+                  onClick={() => setShowAllBadgesModal(false)} 
+                  className="w-7 h-7 flex items-center justify-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 font-bold text-xs"
+                >
+                  ✕
+                </button>
               </div>
 
-              <div className="overflow-y-auto hide-scroll space-y-5 pr-1">
+              {/* Scrollable Partitioned Badges */}
+              <div className="overflow-y-auto hide-scroll space-y-4 pr-0.5 relative z-10">
                 
-                {/* Section 1: Platform & Tests */}
-                <div>
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] mb-2.5 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" /> Test Performance & Activity ({earnedBadges.length})
+                {/* SECTION 1: GROWTH MOMENTS */}
+                <div className="bg-white/80 rounded-[18px] p-3 border border-emerald-100 shadow-xs">
+                  <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] mb-3 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" /> Growth Moments & Test Activity ({earnedBadges.length})
                   </h4>
                   {earnedBadges.length > 0 ? (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {earnedBadges.map((b, i) => {
                         const ui = getDashboardBadgeUI(b.badgeName);
+                        const meta = getBadgeMeaning(b.badgeName);
                         const Icon = ui.icon;
+
                         return (
-                          <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex flex-col items-center text-center shadow-sm relative">
-                            <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${ui.bg} flex items-center justify-center mb-1.5`}>
-                              <Icon className={`w-5 h-5 ${ui.color}`} />
+                          <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
+                            <div className="relative shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
+                              <div className={`w-11 h-11 rounded-[13px] p-[2px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative overflow-hidden`}>
+                                <div className={`w-full h-full rounded-[11px] bg-gradient-to-br ${ui.bg} flex items-center justify-center`}>
+                                  <Icon className={`w-5 h-5 ${ui.color}`} />
+                                </div>
+                              </div>
+                              {b.count > 1 && (
+                                <span className="absolute -top-1 -right-1 bg-neutral-900 text-amber-300 text-[7px] font-black px-1.5 rounded-full border border-white">
+                                  x{b.count}
+                                </span>
+                              )}
                             </div>
-                            {b.count > 1 && <span className="absolute top-1.5 right-1.5 bg-neutral-900 text-white text-[8px] font-black px-1.5 rounded-full">x{b.count}</span>}
-                            <p className="text-[9px] font-bold text-neutral-800 leading-tight">{b.badgeName}</p>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
+                              <p className="text-[9px] text-neutral-500 font-medium leading-snug line-clamp-2 mt-0.5">{meta.meaning}</p>
+                            </div>
                           </div>
                         );
                       })}
                     </div>
-                  ) : <p className="text-xs text-neutral-400 italic">No activity badges earned yet.</p>}
+                  ) : (
+                    <p className="text-xs text-neutral-400 italic">No activity badges earned yet.</p>
+                  )}
                 </div>
 
-                {/* Section 2: By Parents */}
-                <div className="border-t border-neutral-200/50 pt-4">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-2.5 flex items-center gap-1.5">
-                    <Heart className="w-3.5 h-3.5" /> Given By Parents ({parentBadges.length})
+                {/* SECTION 2: PARENT RECOGNITION */}
+                <div className="bg-orange-50/40 rounded-[18px] p-3 border border-orange-100">
+                  <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-orange-600 mb-3 flex items-center gap-1.5">
+                    <Heart className="w-3.5 h-3.5" /> Parent Recognition ({parentBadges.length})
                   </h4>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {parentBadges.map((b, i) => {
                       const Icon = b.icon;
+                      const meta = getBadgeMeaning(b.badgeName);
+
                       return (
-                        <div key={i} className="bg-white p-3 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-sm">
-                          <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${b.bg} flex items-center justify-center shrink-0`}>
-                            <Icon className={`w-5 h-5 ${b.color}`} />
+                        <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
+                          <div className="shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
+                            <div className={`w-11 h-11 rounded-[13px] p-[2px] bg-gradient-to-br ${meta.rim} ${meta.shadow}`}>
+                              <div className={`w-full h-full rounded-[11px] bg-gradient-to-br ${b.bg} flex items-center justify-center`}>
+                                <Icon className={`w-5 h-5 ${b.color}`} />
+                              </div>
+                            </div>
                           </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
-                            <p className="text-[9px] font-bold text-orange-600">From {b.sender} • {b.date}</p>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
+                              <span className="text-[8px] font-bold text-orange-600 shrink-0">By {b.sender}</span>
+                            </div>
+                            <p className="text-[9px] text-neutral-500 font-medium leading-snug line-clamp-2 mt-0.5">{meta.meaning}</p>
                           </div>
                         </div>
                       );
@@ -2775,22 +2968,31 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Section 3: By Teachers */}
-                <div className="border-t border-neutral-200/50 pt-4">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-purple-600 mb-2.5 flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5" /> Given By Teachers ({teacherBadges.length})
+                {/* SECTION 3: TEACHER RECOGNITION */}
+                <div className="bg-purple-50/40 rounded-[18px] p-3 border border-purple-100">
+                  <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-purple-600 mb-3 flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" /> Teacher Recognition ({teacherBadges.length})
                   </h4>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {teacherBadges.map((b, i) => {
                       const Icon = b.icon;
+                      const meta = getBadgeMeaning(b.badgeName);
+
                       return (
-                        <div key={i} className="bg-white p-3 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-sm">
-                          <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${b.bg} flex items-center justify-center shrink-0`}>
-                            <Icon className={`w-5 h-5 ${b.color}`} />
+                        <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
+                          <div className="shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
+                            <div className={`w-11 h-11 rounded-[13px] p-[2px] bg-gradient-to-br ${meta.rim} ${meta.shadow}`}>
+                              <div className={`w-full h-full rounded-[11px] bg-gradient-to-br ${b.bg} flex items-center justify-center`}>
+                                <Icon className={`w-5 h-5 ${b.color}`} />
+                              </div>
+                            </div>
                           </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
-                            <p className="text-[9px] font-bold text-purple-600">By {b.sender} • {b.date}</p>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
+                              <span className="text-[8px] font-bold text-purple-600 shrink-0">{b.sender}</span>
+                            </div>
+                            <p className="text-[9px] text-neutral-500 font-medium leading-snug line-clamp-2 mt-0.5">{meta.meaning}</p>
                           </div>
                         </div>
                       );

@@ -93,7 +93,7 @@ import DataDeletion from './pages/DataDeletion';
 import MyProfile from './pages/MyProfile'; 
 import ParentProfile from './pages/ParentProfile'; 
 import ForgotPassword from './pages/ForgotPassword';
-
+import MyTree from './pages/MyTree';
 const RootRedirect = () => {
   const token = localStorage.getItem('token');
   const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -124,6 +124,7 @@ export default function App() {
         {/* STUDENT ROUTES */}
         <Route element={<UserLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/MyTree" element={<MyTree />} />
           <Route path="/tests" element={<ScheduleTest />} />
           <Route path="/resultpage" element={<ResultPage />} />
           <Route path="/MyProfile" element={<MyProfile />} />

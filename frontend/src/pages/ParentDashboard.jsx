@@ -755,6 +755,51 @@ const treeTypes = {
 };
 
 export default function ParentDashboard() {
+
+
+
+// 🌟 NEW: Track which buds have been tapped & bloomed (persists in localStorage)
+  const [bloomedBadges, setBloomedBadges] = useState(() => {
+    try {
+      const saved = localStorage.getItem('heycolugo_bloomed_badges');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [justBloomedKey, setJustBloomedKey] = useState(null);
+
+  // 🌟 NEW: Trigger the bloom animation & reveal the badge
+  const handleBloomBadge = (badgeKey, badgeName, senderLabel) => {
+    setJustBloomedKey(badgeKey);
+
+    setTimeout(() => {
+      setBloomedBadges((prev) => {
+        const updated = { ...prev, [badgeKey]: true };
+        localStorage.setItem('heycolugo_bloomed_badges', JSON.stringify(updated));
+        return updated;
+      });
+    }, 250);
+
+    setTimeout(() => {
+      setJustBloomedKey(null);
+    }, 900);
+
+    // Subtle celebratory toast when the bud opens
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'success',
+      title: `🌸 Bud Bloomed: ${badgeName}!`,
+      text: senderLabel ? `Unlocked from ${senderLabel}` : 'New achievement unlocked!',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true
+    });
+  };
+
+
+
   const navigate = useNavigate();
   const scrollContainerRef = useRef(null);
   
@@ -775,20 +820,165 @@ export default function ParentDashboard() {
   ]);
 
 
-  // 🌟 NEW: Badge Tab & Modal States
+
+
+
+
+
+
+
+
+// 🌟 Badge Tab & Modal States
   const [activeBadgeTab, setActiveBadgeTab] = useState('platform'); // 'platform' | 'parents' | 'teachers'
   const [showAllBadgesModal, setShowAllBadgesModal] = useState(false);
 
-  // 🌟 NEW: Parent & Teacher Badges (Ready for backend integration)
+  // 🌟 Meaningful Descriptions & 3D Medal Rim Styles for Every Badge
+  const getBadgeMeaning = (badgeName) => {
+    const meanings = {
+      "Growing Mind": { meaning: "Steadily improving scores & mastering new concepts.", rim: "from-emerald-400 via-teal-200 to-emerald-600", shadow: "shadow-[0_5px_0_#047857,0_10px_18px_rgba(16,185,129,0.28)]", ribbon: "#059669" },
+      "Curious Explorer": { meaning: "Diving deep into diverse subjects with curiosity.", rim: "from-sky-400 via-blue-200 to-blue-600", shadow: "shadow-[0_5px_0_#1D4ED8,0_10px_18px_rgba(59,130,246,0.28)]", ribbon: "#2563EB" },
+      "Deep Thinker": { meaning: "Excelling in analytical & conceptual questions.", rim: "from-purple-400 via-fuchsia-200 to-purple-700", shadow: "shadow-[0_5px_0_#6D28D9,0_10px_18px_rgba(147,51,234,0.28)]", ribbon: "#7C3AED" },
+      "Consistency Champion": { meaning: "Showing up daily to build unstoppable study habits.", rim: "from-amber-400 via-yellow-200 to-orange-500", shadow: "shadow-[0_5px_0_#B45309,0_10px_18px_rgba(245,158,11,0.3)]", ribbon: "#D97706" },
+      "Strong Roots": { meaning: "Building rock-solid fundamentals across core topics.", rim: "from-emerald-500 via-green-200 to-teal-700", shadow: "shadow-[0_5px_0_#065F46,0_10px_18px_rgba(5,150,105,0.28)]", ribbon: "#047857" },
+      "Purposeful Learner": { meaning: "Setting clear learning targets and hitting them.", rim: "from-teal-400 via-cyan-200 to-teal-600", shadow: "shadow-[0_5px_0_#0F766E,0_10px_18px_rgba(20,184,166,0.28)]", ribbon: "#0D9488" },
+      "Resilient Learner": { meaning: "Bouncing back stronger after challenging tests.", rim: "from-indigo-400 via-blue-200 to-indigo-700", shadow: "shadow-[0_5px_0_#3730A3,0_10px_18px_rgba(99,102,241,0.28)]", ribbon: "#4F46E5" },
+      "Connection Maker": { meaning: "Linking ideas across chapters like a pro.", rim: "from-pink-400 via-rose-200 to-rose-600", shadow: "shadow-[0_5px_0_#BE185D,0_10px_18px_rgba(244,63,94,0.28)]", ribbon: "#E11D48" },
+      "Lifelong Learner": { meaning: "Dedicated to continuous reading and self-growth.", rim: "from-cyan-400 via-sky-200 to-cyan-700", shadow: "shadow-[0_5px_0_#0E7490,0_10px_18px_rgba(6,182,212,0.28)]", ribbon: "#0891B2" },
+      "Reflection Star": { meaning: "Taking mindful breaks & reflecting on progress.", rim: "from-yellow-300 via-amber-100 to-amber-500", shadow: "shadow-[0_5px_0_#B45309,0_10px_18px_rgba(234,179,8,0.35)]", ribbon: "#CA8A04" },
+      "Kept Going": { meaning: "For never giving up this week and staying determined.", rim: "from-orange-400 via-amber-200 to-rose-500", shadow: "shadow-[0_5px_0_#C2410C,0_10px_18px_rgba(249,115,22,0.3)]", ribbon: "#EA580C" },
+      "Consistency Star": { meaning: "For studying consistently with focus and dedication.", rim: "from-blue-400 via-sky-200 to-indigo-600", shadow: "shadow-[0_5px_0_#1E40AF,0_10px_18px_rgba(59,130,246,0.3)]", ribbon: "#2563EB" },
+      "Practice Champion": { meaning: "Great effort and persistence in solving tough questions!", rim: "from-purple-400 via-fuchsia-200 to-indigo-600", shadow: "shadow-[0_5px_0_#5B21B6,0_10px_18px_rgba(168,85,247,0.3)]", ribbon: "#9333EA" },
+      "Curiosity Badge": { meaning: "For asking smart, insightful questions in class.", rim: "from-emerald-400 via-teal-200 to-green-600", shadow: "shadow-[0_5px_0_#15803D,0_10px_18px_rgba(16,185,129,0.3)]", ribbon: "#16A34A" }
+    };
+    return meanings[badgeName] || {
+      meaning: "Earned through dedication, effort, and consistent learning.",
+      rim: "from-amber-400 via-yellow-200 to-amber-600",
+      shadow: "shadow-[0_5px_0_#B45309,0_10px_18px_rgba(245,158,11,0.28)]",
+      ribbon: "#D97706"
+    };
+  };
+
   const [parentBadges] = useState([
-    { badgeName: "Kept Going", sender: "Mom", date: "May 26", icon: Award, color: "text-orange-500", bg: "from-orange-100 to-amber-50", pill: "bg-orange-50 text-orange-600 border-orange-200/60" },
-    { badgeName: "Consistency Star", sender: "Dad", date: "May 27", icon: Star, color: "text-blue-500", bg: "from-blue-100 to-sky-50", pill: "bg-blue-50 text-blue-600 border-blue-200/60" }
+    { badgeName: "Kept Going", sender: "Mom", date: "May 26", icon: Award, color: "text-orange-600", bg: "from-orange-100 to-amber-50", pill: "bg-orange-50 text-orange-600 border-orange-200/60" },
+    { badgeName: "Consistency Star", sender: "Dad", date: "May 27", icon: Star, color: "text-blue-600", bg: "from-blue-100 to-sky-50", pill: "bg-blue-50 text-blue-600 border-blue-200/60" }
   ]);
 
   const [teacherBadges] = useState([
     { badgeName: "Practice Champion", sender: "Mr. Arjun", date: "May 28", icon: Trophy, color: "text-purple-600", bg: "from-purple-100 to-fuchsia-50", pill: "bg-purple-50 text-purple-600 border-purple-200/60" },
     { badgeName: "Curiosity Badge", sender: "Ms. Sen", date: "May 29", icon: Leaf, color: "text-emerald-600", bg: "from-emerald-100 to-teal-50", pill: "bg-emerald-50 text-emerald-600 border-emerald-200/60" }
   ]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 🌟 NEW: Dynamic Wellbeing State ('thriving' | 'balanced' | 'tired' | 'stressed')
+  const [wellbeingState, setWellbeingState] = useState('balanced');
+
+  const WELLBEING_THEMES = {
+    thriving: {
+      mood: "Joyful",
+      stress: "Very Low",
+      score: 92, // Needle angle & arc fill (0 to 100)
+      statusLabel: "Radiant & Energized ✨",
+      tip: `${childName} is feeling super confident and enjoying study sessions!`,
+      aura1: "bg-emerald-300/45",
+      aura2: "bg-amber-300/40",
+      cardBorder: "border-emerald-200/70",
+      arcStart: "#10B981",
+      arcEnd: "#F59E0B",
+      iconBg: "from-emerald-400 to-teal-500",
+      iconRing: "ring-emerald-200/70",
+      stressText: "text-emerald-600",
+      stressBg: "bg-emerald-50/90 border-emerald-200/60",
+      moodText: "text-amber-600",
+      moodBg: "bg-amber-50/90 border-amber-200/60",
+      pulseSpeed: "2.8s",
+      faceType: "joyful"
+    },
+    balanced: {
+      mood: "Good",
+      stress: "Low",
+      score: 76,
+      statusLabel: "Calm & Focused 🌤️",
+      tip: "Healthy emotional balance. Great rhythm between study and rest.",
+      aura1: "bg-amber-300/40",
+      aura2: "bg-emerald-200/40",
+      cardBorder: "border-orange-200/60",
+      arcStart: "#34D399",
+      arcEnd: "#FB923C",
+      iconBg: "from-amber-400 to-orange-500",
+      iconRing: "ring-orange-200/70",
+      stressText: "text-emerald-600",
+      stressBg: "bg-emerald-50/90 border-emerald-200/60",
+      moodText: "text-orange-500",
+      moodBg: "bg-orange-50/90 border-orange-200/60",
+      pulseSpeed: "3.6s",
+      faceType: "good"
+    },
+    tired: {
+      mood: "A Bit Tired",
+      stress: "Moderate",
+      score: 45,
+      statusLabel: "Needs a Recharge 🌙",
+      tip: "Energy is dipping slightly. A short break or early sleep will help!",
+      aura1: "bg-sky-300/40",
+      aura2: "bg-indigo-300/35",
+      cardBorder: "border-sky-200/70",
+      arcStart: "#38BDF8",
+      arcEnd: "#818CF8",
+      iconBg: "from-sky-400 to-indigo-500",
+      iconRing: "ring-sky-200/70",
+      stressText: "text-amber-600",
+      stressBg: "bg-amber-50/90 border-amber-200/60",
+      moodText: "text-indigo-600",
+      moodBg: "bg-indigo-50/90 border-indigo-200/60",
+      pulseSpeed: "5s",
+      faceType: "tired"
+    },
+    stressed: {
+      mood: "Overwhelmed",
+      stress: "High",
+      score: 22,
+      statusLabel: "Needs Gentle Support 💛",
+      tip: "Feeling test pressure. Send an encouraging note on the Family Wall!",
+      aura1: "bg-rose-300/45",
+      aura2: "bg-orange-300/40",
+      cardBorder: "border-rose-200/80",
+      arcStart: "#FB7185",
+      arcEnd: "#EA580C",
+      iconBg: "from-rose-500 to-orange-500",
+      iconRing: "ring-rose-200/80",
+      stressText: "text-rose-600",
+      stressBg: "bg-rose-50/90 border-rose-200/60",
+      moodText: "text-orange-600",
+      moodBg: "bg-orange-50/90 border-orange-200/60",
+      pulseSpeed: "1.8s",
+      faceType: "stressed"
+    }
+  };
+
+  const activeWellbeing = WELLBEING_THEMES[wellbeingState] || WELLBEING_THEMES.balanced;
+
+
+
+
+
+
+
+
+
+
 
   // 2. Add these states inside your ParentDashboard() function
 const [showGiveBadgeModal, setShowGiveBadgeModal] = useState(false);
@@ -1126,70 +1316,159 @@ const handleGiveBadgeSubmit = (e) => {
 
       {/* 🌟 CONDITIONAL RENDER: Empty State vs Full Dashboard */}
       {!isChildConnected ? (
-   <div className="animate-slide-up-fade flex flex-col items-center justify-center w-full px-4 py-2 sm:py-8 mx-auto max-w-4xl h-[calc(100vh-140px)] sm:h-auto sm:min-h-[65vh]">
+<div className="animate-slide-up-fade flex flex-col items-center justify-between sm:justify-center w-full px-3 sm:px-6 py-2 sm:py-6 mx-auto max-w-4xl min-h-[calc(100vh-135px)] sm:min-h-[72vh]">
   
-  {/* Hero Icon (Scaled down for mobile) */}
-  <div className="w-14 h-14 sm:w-20 sm:h-20 bg-gradient-to-br from-emerald-50 to-emerald-100/50 rounded-full flex items-center justify-center mb-3 sm:mb-6 shadow-sm border border-emerald-100 relative group shrink-0">
-    <Users className="w-7 h-7 sm:w-10 sm:h-10 text-[#5B7B5B] group-hover:scale-110 transition-transform duration-500" />
-    <Sparkles className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 text-amber-400 animate-pulse" />
-  </div>
-  
-  {/* Header Text (Tightened leading and spacing) */}
-  <div className="text-center max-w-xl mx-auto mb-5 sm:mb-10 shrink-0">
-    <h1 className="font-serif text-xl sm:text-3xl lg:text-4xl text-neutral-900 font-extrabold mb-1.5 sm:mb-3 tracking-tight">
+  {/* --- 1. HERO ICON & COMPACT HEADER --- */}
+  <div className="flex flex-col items-center text-center max-w-xl mx-auto mb-2.5 sm:mb-6 shrink-0">
+    <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-50 to-emerald-100/60 rounded-full flex items-center justify-center mb-2 sm:mb-3.5 shadow-sm border border-emerald-200/70 relative group">
+      <Users className="w-6 h-6 sm:w-8 sm:h-8 text-[#5B7B5B] group-hover:scale-110 transition-transform duration-500" />
+      <Sparkles className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 text-amber-400 animate-pulse" />
+    </div>
+
+    <h1 className="font-serif text-lg sm:text-3xl lg:text-4xl text-neutral-900 font-extrabold mb-1 sm:mb-2 tracking-tight">
       Welcome to Parent Dashboard
     </h1>
-    <p className="text-[11px] sm:text-sm text-neutral-500 leading-snug sm:leading-relaxed font-medium px-2">
-      Stay connected with your child's learning journey. Provide encouragement, monitor real-time progress, and celebrate their growth together.
+    <p className="text-[10px] sm:text-xs md:text-sm text-neutral-500 leading-snug font-medium px-2">
+      Stay connected with your child's learning journey, wellbeing insights, and daily growth.
     </p>
   </div>
 
-  {/* Feature Highlights Grid - Ultra-compact list on mobile, cards on desktop */}
-  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-6 w-full mb-6 sm:mb-10 shrink-0">
+  {/* --- 2. WHAT YOU'LL UNLOCK (Compact 3-Col Grid on Mobile & Desktop) --- */}
+  <div className="grid grid-cols-3 gap-2 sm:gap-4 w-full mb-3 sm:mb-6 shrink-0">
     
-    {/* Card 1 */}
-    <div className="glass-card bg-white/60 p-2.5 sm:p-5 rounded-[16px] sm:rounded-[24px] hover:-translate-y-1 transition-transform flex flex-row sm:flex-col items-center sm:items-start text-left gap-3 sm:gap-0 border border-neutral-100 shadow-sm">
-      <div className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-[12px] sm:rounded-[16px] bg-blue-50 text-blue-600 flex items-center justify-center sm:mb-4 border border-blue-100">
-        <BarChart2 className="w-5 h-5 sm:w-6 sm:h-6"/>
+    {/* Feature 1 */}
+    <div className="glass-card bg-white/70 p-2.5 sm:p-4 rounded-[14px] sm:rounded-[20px] border border-neutral-100 shadow-xs flex flex-col items-center sm:items-start text-center sm:text-left hover:-translate-y-0.5 transition-transform">
+      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[10px] sm:rounded-[12px] bg-blue-50 text-blue-600 flex items-center justify-center mb-1.5 sm:mb-2.5 border border-blue-100 shrink-0">
+        <BarChart2 className="w-4 h-4 sm:w-5 sm:h-5" />
       </div>
-      <div className="flex-1">
-        <h3 className="font-bold font-serif text-neutral-900 text-sm sm:text-base mb-0.5 sm:mb-1 tracking-tight">Track Progress</h3>
-        <p className="text-[10px] sm:text-xs text-neutral-500 leading-tight">Monitor test scores, subject mastery, and overall academic growth.</p>
-      </div>
+      <h3 className="font-bold font-serif text-neutral-900 text-[11px] sm:text-sm leading-tight mb-0.5 sm:mb-1">
+        Track Progress
+      </h3>
+      <p className="text-[8px] sm:text-[11px] text-neutral-500 leading-tight line-clamp-2">
+        Live test scores, topic garden & growth stats.
+      </p>
     </div>
 
-    {/* Card 2 */}
-    <div className="glass-card bg-white/60 p-2.5 sm:p-5 rounded-[16px] sm:rounded-[24px] hover:-translate-y-1 transition-transform flex flex-row sm:flex-col items-center sm:items-start text-left gap-3 sm:gap-0 border border-neutral-100 shadow-sm">
-      <div className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-[12px] sm:rounded-[16px] bg-orange-50 text-orange-500 flex items-center justify-center sm:mb-4 border border-orange-100">
-        <Heart className="w-5 h-5 sm:w-6 sm:h-6"/>
+    {/* Feature 2 */}
+    <div className="glass-card bg-white/70 p-2.5 sm:p-4 rounded-[14px] sm:rounded-[20px] border border-neutral-100 shadow-xs flex flex-col items-center sm:items-start text-center sm:text-left hover:-translate-y-0.5 transition-transform">
+      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[10px] sm:rounded-[12px] bg-orange-50 text-orange-500 flex items-center justify-center mb-1.5 sm:mb-2.5 border border-orange-100 shrink-0">
+        <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
       </div>
-      <div className="flex-1">
-        <h3 className="font-bold font-serif text-neutral-900 text-sm sm:text-base mb-0.5 sm:mb-1 tracking-tight">Wellbeing Insights</h3>
-        <p className="text-[10px] sm:text-xs text-neutral-500 leading-tight">Keep an eye on their stress levels and mood for a healthy balance.</p>
-      </div>
+      <h3 className="font-bold font-serif text-neutral-900 text-[11px] sm:text-sm leading-tight mb-0.5 sm:mb-1">
+        Wellbeing Check
+      </h3>
+      <p className="text-[8px] sm:text-[11px] text-neutral-500 leading-tight line-clamp-2">
+        Monitor mood & stress for healthy learning.
+      </p>
     </div>
 
-    {/* Card 3 */}
-    <div className="glass-card bg-white/60 p-2.5 sm:p-5 rounded-[16px] sm:rounded-[24px] hover:-translate-y-1 transition-transform flex flex-row sm:flex-col items-center sm:items-start text-left gap-3 sm:gap-0 border border-neutral-100 shadow-sm">
-      <div className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-[12px] sm:rounded-[16px] bg-purple-50 text-purple-600 flex items-center justify-center sm:mb-4 border border-purple-100">
-        <Award className="w-5 h-5 sm:w-6 sm:h-6"/>
+    {/* Feature 3 */}
+    <div className="glass-card bg-white/70 p-2.5 sm:p-4 rounded-[14px] sm:rounded-[20px] border border-neutral-100 shadow-xs flex flex-col items-center sm:items-start text-center sm:text-left hover:-translate-y-0.5 transition-transform">
+      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[10px] sm:rounded-[12px] bg-purple-50 text-purple-600 flex items-center justify-center mb-1.5 sm:mb-2.5 border border-purple-100 shrink-0">
+        <Award className="w-4 h-4 sm:w-5 sm:h-5" />
       </div>
-      <div className="flex-1">
-        <h3 className="font-bold font-serif text-neutral-900 text-sm sm:text-base mb-0.5 sm:mb-1 tracking-tight">Motivate & Inspire</h3>
-        <p className="text-[10px] sm:text-xs text-neutral-500 leading-tight">Send custom notes to their wall and celebrate earned badges.</p>
-      </div>
+      <h3 className="font-bold font-serif text-neutral-900 text-[11px] sm:text-sm leading-tight mb-0.5 sm:mb-1">
+        Motivate Daily
+      </h3>
+      <p className="text-[8px] sm:text-[11px] text-neutral-500 leading-tight line-clamp-2">
+        Send love notes & appreciation badges.
+      </p>
     </div>
 
   </div>
 
-  {/* CTA Button */}
-  <button 
-    onClick={handleConnectChild}
-    className="w-full sm:w-auto bg-neutral-900 text-white px-6 py-3.5 sm:px-10 sm:py-4 rounded-[16px] sm:rounded-[20px] text-sm sm:text-base font-bold shadow-xl hover:bg-[#5B7B5B] hover:shadow-2xl hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 group shrink-0"
-  >
-    <Link className="w-4 h-4 sm:w-5 sm:h-5 group-hover:rotate-45 transition-transform duration-300" />
-    Connect Your Child Now
-  </button>
+  {/* --- 3. STEP-BY-STEP DIRECTIONAL GUIDE FOR PARENTS --- */}
+  <div className="w-full bg-gradient-to-r from-[#F0F5F0]/90 via-white to-[#FAF8F3] border border-[#5B7B5B]/25 rounded-[18px] sm:rounded-[22px] p-3 sm:p-4 mb-3 sm:mb-6 shadow-xs shrink-0 relative overflow-hidden">
+    
+    {/* Guide Header */}
+    <div className="flex items-center justify-between mb-2.5 sm:mb-3">
+      <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] flex items-center gap-1.5">
+        <Compass className="w-3.5 h-3.5 text-[#5B7B5B]" /> How to Connect Your Child (3 Easy Steps)
+      </span>
+      <span className="text-[8px] sm:text-[9px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full">
+        Takes 30 Secs ⚡
+      </span>
+    </div>
+
+    {/* 3-Step Visual Flow */}
+    <div className="grid grid-cols-3 gap-1.5 sm:gap-3 relative">
+      
+      {/* Step 1 */}
+      <div 
+        onClick={handleConnectChild}
+        className="bg-white/90 border border-neutral-200/70 hover:border-[#5B7B5B] rounded-[12px] sm:rounded-[14px] p-2 sm:p-3 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-1.5 sm:gap-2.5 cursor-pointer transition-all group relative"
+      >
+        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-neutral-900 group-hover:bg-[#5B7B5B] text-white font-black text-[10px] sm:text-xs flex items-center justify-center shrink-0 shadow-xs transition-colors">
+          1
+        </div>
+        <div className="min-w-0">
+          <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 leading-tight mb-0.5">
+            Enter Email
+          </h4>
+          <p className="text-[8px] sm:text-[10px] text-neutral-500 leading-tight">
+            Click below & type your child's student email.
+          </p>
+        </div>
+        <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-neutral-300 absolute -right-2.5 top-1/2 -translate-y-1/2 z-10" />
+      </div>
+
+      {/* Step 2 */}
+      <div className="bg-white/90 border border-neutral-200/70 rounded-[12px] sm:rounded-[14px] p-2 sm:p-3 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-1.5 sm:gap-2.5 relative">
+        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-amber-500 text-white font-black text-[10px] sm:text-xs flex items-center justify-center shrink-0 shadow-xs">
+          2
+        </div>
+        <div className="min-w-0">
+          <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 leading-tight mb-0.5">
+            Get 6-Digit OTP
+          </h4>
+          <p className="text-[8px] sm:text-[10px] text-neutral-500 leading-tight">
+            Check your child's email inbox for the code.
+          </p>
+        </div>
+        <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-neutral-300 absolute -right-2.5 top-1/2 -translate-y-1/2 z-10" />
+      </div>
+
+      {/* Step 3 */}
+      <div className="bg-white/90 border border-neutral-200/70 rounded-[12px] sm:rounded-[14px] p-2 sm:p-3 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-1.5 sm:gap-2.5">
+        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#5B7B5B] text-white font-black text-[10px] sm:text-xs flex items-center justify-center shrink-0 shadow-xs">
+          3
+        </div>
+        <div className="min-w-0">
+          <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 leading-tight mb-0.5">
+            Verify & View
+          </h4>
+          <p className="text-[8px] sm:text-[10px] text-neutral-500 leading-tight">
+            Enter OTP to unlock their live dashboard!
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  {/* --- 4. DIRECTIONAL CTA BUTTON & SIDEBAR TIP --- */}
+  <div className="w-full flex flex-col items-center shrink-0">
+    
+    {/* Animated Directional Prompt */}
+    <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-extrabold text-[#5B7B5B] mb-1.5 animate-bounce">
+      <span>👇 Start Step 1 Here</span>
+    </div>
+
+    <button 
+      onClick={handleConnectChild}
+      className="w-full sm:w-auto bg-neutral-900 text-white px-6 py-3 sm:px-10 sm:py-4 rounded-[14px] sm:rounded-[18px] text-xs sm:text-sm font-bold shadow-lg hover:bg-[#5B7B5B] hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 sm:gap-2.5 group"
+    >
+      <Link className="w-4 h-4 sm:w-4.5 sm:h-4.5 group-hover:rotate-45 transition-transform duration-300" />
+      <span>Connect Your Child Now</span>
+      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform" />
+    </button>
+
+    {/* Helpful Navigation Hint */}
+    <p className="text-[9px] sm:text-[10px] text-neutral-400 font-medium mt-2 text-center">
+      💡 You can also add or switch children anytime from the <span className="font-bold text-neutral-600">My Child</span> menu in the sidebar.
+    </p>
+  </div>
+
 </div>
 
       ) : (
@@ -1359,25 +1638,227 @@ const handleGiveBadgeSubmit = (e) => {
             </div>
         
             {/* Wellbeing Check-in */}
-            <div className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between" style={{ animationDelay: '0.4s' }}>
-              <div className="mb-3">
-                <h3 className="text-base sm:text-lg font-serif text-neutral-900 mb-0.5 tracking-tight">Wellbeing Check-in</h3>
-                <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Emotional balance supports better learning.</p>
+         {/* 🌟 WELLBEING CHECK-IN: Atmosphere-Reactive Animated Card 🌟 */}
+            <div 
+              id="wellbeing-checkin"
+              className={`animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden border transition-all duration-700 ${activeWellbeing.cardBorder}`} 
+              style={{ animationDelay: '0.4s' }}
+            >
+              {/* 🌟 Custom Atmosphere & Gauge Keyframes */}
+              <style dangerouslySetInnerHTML={{
+                __html: `
+                @keyframes wbOrbDrift1 {
+                  0%, 100% { transform: translate(0px, 0px) scale(1); }
+                  50% { transform: translate(18px, -12px) scale(1.18); }
+                }
+                @keyframes wbOrbDrift2 {
+                  0%, 100% { transform: translate(0px, 0px) scale(1); }
+                  50% { transform: translate(-16px, 14px) scale(1.15); }
+                }
+                @keyframes wbBreathRing {
+                  0%, 100% { transform: scale(1); opacity: 0.35; }
+                  50% { transform: scale(1.28); opacity: 0.08; }
+                }
+                @keyframes wbFloatParticle {
+                  0%, 100% { transform: translateY(0px) scale(1); opacity: 0.4; }
+                  50% { transform: translateY(-10px) scale(1.2); opacity: 0.85; }
+                }
+                @keyframes wbEmojiBob {
+                  0%, 100% { transform: translateY(0px) rotate(0deg); }
+                  50% { transform: translateY(-3px) rotate(3deg); }
+                }
+                .wb-orb-1 { animation: wbOrbDrift1 6s ease-in-out infinite; }
+                .wb-orb-2 { animation: wbOrbDrift2 8s ease-in-out infinite; }
+                .wb-particle { animation: wbFloatParticle 3.5s ease-in-out infinite; }
+                .wb-emoji-bob { animation: wbEmojiBob 3s ease-in-out infinite; }
+              `}} />
+
+              {/* 🌟 DYNAMIC ATMOSPHERE BACKGROUND LAYER */}
+              <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+                {/* Shifting Weather / Mood Orbs */}
+                <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl transition-colors duration-700 wb-orb-1 ${activeWellbeing.aura1}`} />
+                <div className={`absolute -bottom-12 -right-10 w-40 h-40 rounded-full blur-2xl transition-colors duration-700 wb-orb-2 ${activeWellbeing.aura2}`} />
+                
+                {/* Ambient Floating Mood Particles */}
+                <span className="wb-particle absolute top-12 left-6 w-2 h-2 rounded-full bg-amber-300/60" style={{ animationDelay: '0.2s' }} />
+                <span className="wb-particle absolute top-20 right-8 w-2.5 h-2.5 rounded-full bg-emerald-300/60" style={{ animationDelay: '1.1s' }} />
+                <span className="wb-particle absolute bottom-20 left-10 w-1.5 h-1.5 rounded-full bg-orange-300/60" style={{ animationDelay: '0.7s' }} />
               </div>
-              <div className="flex flex-col items-center justify-center mt-2 flex-1">
-                <div className="w-28 h-14 sm:w-32 sm:h-16 border-t-[10px] sm:border-t-[12px] border-l-[10px] sm:border-l-[12px] border-r-[10px] sm:border-r-[12px] border-orange-300 rounded-t-full relative flex justify-center items-end pb-2">
-                   <Smile className="w-8 h-8 sm:w-10 sm:h-10 text-orange-500 absolute -bottom-4 sm:-bottom-5 bg-white rounded-full shadow-sm" />
-                </div>
-                <div className="flex justify-between w-full px-4 sm:px-6 mt-6 sm:mt-8">
-                  <div className="text-center bg-neutral-50 px-3 py-1.5 rounded-lg border border-neutral-100">
-                    <span className="block text-[9px] sm:text-[10px] text-neutral-500 font-bold uppercase tracking-wider">Stress</span>
-                    <span className="block text-xs sm:text-sm font-black text-emerald-600">Low</span>
+
+              {/* --- HEADER & INTERACTIVE MOOD PREVIEW PILLS --- */}
+              <div className="relative z-10 flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-base sm:text-lg font-serif text-neutral-900 font-bold tracking-tight">
+                      Wellbeing Check-in
+                    </h3>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                   </div>
-                  <div className="text-center bg-neutral-50 px-3 py-1.5 rounded-lg border border-neutral-100">
-                    <span className="block text-[9px] sm:text-[10px] text-neutral-500 font-bold uppercase tracking-wider">Mood</span>
-                    <span className="block text-xs sm:text-sm font-black text-orange-500">Good</span>
+                  <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">
+                    Emotional balance supports better learning.
+                  </p>
+                </div>
+
+                {/* Quick Atmosphere Switcher (Lets you test all 4 mood animations) */}
+                <div className="flex items-center gap-1 bg-white/80 backdrop-blur-md p-1 rounded-full border border-neutral-200/60 shadow-2xs shrink-0" title="Preview Mood Atmospheres">
+                  {[
+                    { key: 'thriving', dot: 'bg-emerald-500', label: 'Joyful' },
+                    { key: 'balanced', dot: 'bg-orange-400', label: 'Good' },
+                    { key: 'tired', dot: 'bg-sky-500', label: 'Tired' },
+                    { key: 'stressed', dot: 'bg-rose-500', label: 'High Stress' }
+                  ].map((m) => (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onClick={() => setWellbeingState(m.key)}
+                      title={`Preview: ${m.label}`}
+                      className={`w-3.5 h-3.5 rounded-full flex items-center justify-center transition-all ${
+                        wellbeingState === m.key ? 'scale-125 ring-2 ring-neutral-800/30' : 'opacity-45 hover:opacity-80'
+                      }`}
+                    >
+                      <span className={`w-2.5 h-2.5 rounded-full ${m.dot}`} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* --- CENTER ANIMATED 3D HARMONY METER & BREATHING AVATAR --- */}
+              <div className="relative z-10 flex flex-col items-center justify-center my-1 flex-1">
+                
+                {/* Live Atmosphere Status Pill */}
+                <div className="mb-1.5 px-2.5 py-0.5 rounded-full bg-white/85 backdrop-blur-md border border-neutral-200/60 shadow-2xs">
+                  <span className="text-[8px] sm:text-[9px] font-extrabold text-neutral-700 tracking-wide">
+                    {activeWellbeing.statusLabel}
+                  </span>
+                </div>
+
+                {/* Semi-Circle Animated SVG Gauge */}
+                <div className="relative w-44 h-24 sm:w-48 sm:h-26 flex items-end justify-center">
+                  <svg viewBox="0 0 200 115" className="w-full h-full overflow-visible">
+                    <defs>
+                      <linearGradient id="wbArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor={activeWellbeing.arcStart} />
+                        <stop offset="100%" stopColor={activeWellbeing.arcEnd} />
+                      </linearGradient>
+                      <filter id="wbGlow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor={activeWellbeing.arcEnd} floodOpacity="0.35" />
+                      </filter>
+                    </defs>
+
+                    {/* Background Track Arc */}
+                    <path
+                      d="M 20 100 A 80 80 0 0 1 180 100"
+                      fill="none"
+                      stroke="#E5E7EB"
+                      strokeWidth="14"
+                      strokeLinecap="round"
+                      className="opacity-70"
+                    />
+
+                    {/* Soft Tick Marks Around Arc */}
+                    <path
+                      d="M 20 100 A 80 80 0 0 1 180 100"
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth="4"
+                      strokeDasharray="2 18"
+                      strokeLinecap="round"
+                    />
+
+                    {/* Animated Foreground Progress Arc */}
+                    <path
+                      d="M 20 100 A 80 80 0 0 1 180 100"
+                      fill="none"
+                      stroke="url(#wbArcGrad)"
+                      strokeWidth="14"
+                      strokeLinecap="round"
+                      filter="url(#wbGlow)"
+                      strokeDasharray="251.2"
+                      strokeDashoffset={251.2 - (251.2 * activeWellbeing.score) / 100}
+                      style={{ transition: 'stroke-dashoffset 1s cubic-bezier(0.34, 1.56, 0.64, 1)' }}
+                    />
+
+                    {/* Dynamic Indicator Dot on the Arc */}
+                    {(() => {
+                      const angleDeg = 180 - (activeWellbeing.score / 100) * 180;
+                      const angleRad = (angleDeg * Math.PI) / 180;
+                      const cx = 100 + 80 * Math.cos(angleRad);
+                      const cy = 100 - 80 * Math.sin(angleRad);
+                      return (
+                        <g style={{ transition: 'all 1s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
+                          <circle cx={cx} cy={cy} r="9" fill="#FFFFFF" className="drop-shadow-md" />
+                          <circle cx={cx} cy={cy} r="5" fill={activeWellbeing.arcEnd} />
+                        </g>
+                      );
+                    })()}
+                  </svg>
+
+                  {/* Center Breathing 3D Mood Orb */}
+                  <div className="absolute -bottom-3 flex items-center justify-center">
+                    {/* Breathing Zen Ripple Rings */}
+                    <div 
+                      className={`absolute w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr ${activeWellbeing.iconBg}`}
+                      style={{ animation: `wbBreathRing ${activeWellbeing.pulseSpeed} ease-in-out infinite` }}
+                    />
+                    
+                    {/* Main 3D Mood Avatar */}
+                    <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br ${activeWellbeing.iconBg} p-0.5 shadow-lg ring-4 ${activeWellbeing.iconRing} relative z-10 wb-emoji-bob flex items-center justify-center`}>
+                      <div className="w-full h-full bg-white rounded-full flex items-center justify-center shadow-inner">
+                        {activeWellbeing.faceType === 'joyful' && (
+                          <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-500 fill-emerald-100" />
+                        )}
+                        {activeWellbeing.faceType === 'good' && (
+                          <Smile className="w-6 h-6 sm:w-7 sm:h-7 text-orange-500 fill-orange-100/60" />
+                        )}
+                        {activeWellbeing.faceType === 'tired' && (
+                          <Clock className="w-6 h-6 sm:w-7 sm:h-7 text-indigo-500 fill-indigo-100/60" />
+                        )}
+                        {activeWellbeing.faceType === 'stressed' && (
+                          <Heart className="w-6 h-6 sm:w-7 sm:h-7 text-rose-500 fill-rose-100 animate-pulse" />
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                {/* --- STRESS & MOOD METRIC CARDS --- */}
+                <div className="grid grid-cols-2 gap-2.5 w-full mt-5">
+                  {/* Stress Level Box */}
+                  <div className={`px-3 py-2 rounded-[14px] border backdrop-blur-md transition-colors duration-500 flex items-center justify-between ${activeWellbeing.stressBg}`}>
+                    <div className="text-left">
+                      <span className="block text-[8px] sm:text-[9px] text-neutral-500 font-bold uppercase tracking-wider">
+                        Stress Level
+                      </span>
+                      <span className={`block text-xs sm:text-sm font-black leading-tight mt-0.5 ${activeWellbeing.stressText}`}>
+                        {activeWellbeing.stress}
+                      </span>
+                    </div>
+                    <div className="flex items-end gap-0.5 h-5">
+                      <span className={`w-1.5 h-2 rounded-full ${activeWellbeing.stressText.replace('text-', 'bg-')}`} />
+                      <span className={`w-1.5 h-3.5 rounded-full ${wellbeingState === 'tired' || wellbeingState === 'stressed' ? activeWellbeing.stressText.replace('text-', 'bg-') : 'bg-neutral-200'}`} />
+                      <span className={`w-1.5 h-5 rounded-full ${wellbeingState === 'stressed' ? activeWellbeing.stressText.replace('text-', 'bg-') : 'bg-neutral-200'}`} />
+                    </div>
+                  </div>
+
+                  {/* Mood Box */}
+                  <div className={`px-3 py-2 rounded-[14px] border backdrop-blur-md transition-colors duration-500 flex items-center justify-between ${activeWellbeing.moodBg}`}>
+                    <div className="text-left">
+                      <span className="block text-[8px] sm:text-[9px] text-neutral-500 font-bold uppercase tracking-wider">
+                        Current Mood
+                      </span>
+                      <span className={`block text-xs sm:text-sm font-black leading-tight mt-0.5 ${activeWellbeing.moodText}`}>
+                        {activeWellbeing.mood}
+                      </span>
+                    </div>
+                    <Smile className={`w-4 h-4 sm:w-5 sm:h-5 shrink-0 ${activeWellbeing.moodText}`} />
+                  </div>
+                </div>
+
+                {/* Micro Insight Footer */}
+                <p className="text-[8px] sm:text-[9px] text-neutral-500 font-medium text-center mt-2.5 leading-tight px-2">
+                  {activeWellbeing.tip}
+                </p>
+
               </div>
             </div>
             
@@ -1427,172 +1908,275 @@ const handleGiveBadgeSubmit = (e) => {
               </div>
             </div> */}
 
-            {/* 🌟 ACHIEVEMENTS: Multi-Source Partitioned Compact Layout 🌟 */}
-              <div
-                className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between"
-                id="achievements"
-                style={{ animationDelay: '0.8s' }}
-              >
-                <div>
-                  {/* Header */}
-                  <div className="flex items-center justify-between mb-2.5">
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Achievements</h3>
-                      <span className="text-[9px] font-black bg-[#5B7B5B]/10 text-[#5B7B5B] px-2 py-0.5 rounded-full">
-                        {earnedBadges.length + parentBadges.length + teacherBadges.length}
-                      </span>
-                    </div>
-                    <button 
-                      onClick={() => setShowAllBadgesModal(true)}
-                      className="text-[8px] sm:text-[9px] font-bold text-[#7C9A7B] hover:text-[#5B7B5B] bg-neutral-100/80 hover:bg-[#F0F5F0] px-2.5 py-1 rounded-full transition-colors"
-                    >
-                      View All
-                    </button>
-                  </div>
-
-                  {/* Partitioned Source Tabs (Platform | Parents | Teachers) */}
-                  <div className="grid grid-cols-3 gap-1 bg-neutral-100/80 p-1 rounded-[12px] mb-3.5 border border-neutral-200/40">
-                    <button
-                      onClick={() => setActiveBadgeTab('platform')}
-                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                        activeBadgeTab === 'platform'
-                          ? 'bg-white text-[#5B7B5B] shadow-sm'
-                          : 'text-neutral-500 hover:text-neutral-800'
-                      }`}
-                    >
-                      <Sparkles className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Growth Moments ({earnedBadges.length})</span>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveBadgeTab('parents')}
-                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                        activeBadgeTab === 'parents'
-                          ? 'bg-white text-orange-600 shadow-sm'
-                          : 'text-neutral-500 hover:text-neutral-800'
-                      }`}
-                    >
-                      <Heart className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Parent Recognition ({parentBadges.length})</span>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveBadgeTab('teachers')}
-                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                        activeBadgeTab === 'teachers'
-                          ? 'bg-white text-purple-600 shadow-sm'
-                          : 'text-neutral-500 hover:text-neutral-800'
-                      }`}
-                    >
-                      <BookOpen className="w-2.5 h-2.5 shrink-0" />
-                      <span className="truncate">Teacher Recognition ({teacherBadges.length})</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Badge Display Area */}
-                <div className="flex items-center justify-around gap-1 flex-1 min-h-[95px]">
-                  
-                  {/* 1. PLATFORM / ACTIVITY BADGES (Your existing backend logic) */}
-                  {activeBadgeTab === 'platform' && (
-                    earnedBadges.length > 0 ? (
-                      [...earnedBadges]
-                        .sort((a, b) => new Date(b.lastEarned) - new Date(a.lastEarned))
-                        .slice(0, 3)
-                        .map((badge, idx) => {
-                          const ui = getDashboardBadgeUI(badge.badgeName);
-                          const Icon = ui.icon;
-                          const nameParts = badge.badgeName.split(' ');
-                          const firstName = nameParts[0];
-                          const secondName = nameParts.slice(1).join(' ');
-
-                          return (
-                            <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
-                              <div className="relative">
-                                <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${ui.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
-                                  <Icon className={`w-5 h-5 ${ui.color} ${badge.badgeName === 'Reflection Star' ? 'fill-amber-500' : ''}`} />
-                                </div>
-                                {badge.count > 1 && (
-                                  <div className="absolute -top-1.5 -right-1.5 bg-neutral-900 text-white text-[8px] font-black px-1.5 py-0 rounded-full border border-white">
-                                    x{badge.count}
-                                  </div>
-                                )}
+           {/* 🌟 ACHIEVEMENTS: 3D Direct Badges + Aurora Background + Hover Zoom 🌟 */}
+                      <div
+                        className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-visible"
+                        id="achievements"
+                        style={{ animationDelay: '0.8s' }}
+                      >
+                        {/* 🌟 Keyframes for 3D Floating, Sheen, and Background Aurora */}
+                        <style dangerouslySetInnerHTML={{
+                          __html: `
+                          @keyframes auroraFloat {
+                            0%, 100% { transform: translate(0px, 0px) scale(1); }
+                            50% { transform: translate(12px, -10px) scale(1.12); }
+                          }
+                          @keyframes badge3DFloat {
+                            0%, 100% { transform: translateY(0px) rotateX(8deg) rotateY(-6deg); }
+                            50% { transform: translateY(-4px) rotateX(12deg) rotateY(6deg); }
+                          }
+                          @keyframes medalShine {
+                            0% { transform: translateX(-140%) rotate(25deg); }
+                            35%, 100% { transform: translateX(180%) rotate(25deg); }
+                          }
+                          .animate-aurora-1 { animation: auroraFloat 6s ease-in-out infinite; }
+                          .animate-aurora-2 { animation: auroraFloat 8s ease-in-out infinite reverse; }
+                          .animate-badge-3d { animation: badge3DFloat 3.6s ease-in-out infinite; transform-style: preserve-3d; }
+                          .group:hover .animate-badge-3d { animation-play-state: paused; transform: scale(1.32) translateY(-6px) rotateX(0deg) rotateY(0deg); }
+                          .medal-shine-bar { animation: medalShine 4.5s ease-in-out infinite; }
+                        `}} />
+        
+                        {/* 🌟 ANIMATED BACKGROUND LAYER */}
+                        <div className="absolute inset-0 rounded-[20px] sm:rounded-[24px] overflow-hidden pointer-events-none z-0">
+                          <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl opacity-40 transition-colors duration-700 animate-aurora-1 ${
+                            activeBadgeTab === 'platform' ? 'bg-emerald-300' : activeBadgeTab === 'parents' ? 'bg-orange-300' : 'bg-purple-300'
+                          }`} />
+                          <div className={`absolute -bottom-12 -right-8 w-40 h-40 rounded-full blur-2xl opacity-35 transition-colors duration-700 animate-aurora-2 ${
+                            activeBadgeTab === 'platform' ? 'bg-amber-200' : activeBadgeTab === 'parents' ? 'bg-rose-200' : 'bg-indigo-200'
+                          }`} />
+                          <div className="absolute inset-0 opacity-[0.18]" style={{ backgroundImage: 'radial-gradient(#5B7B5B 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
+                        </div>
+        
+                        {/* --- HEADER & TABS --- */}
+                        <div className="relative z-10">
+                          <div className="flex items-center justify-between mb-2.5">
+                            <div className="flex items-center gap-1.5">
+                              <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm">
+                                <Trophy className="w-3.5 h-3.5" />
                               </div>
-                              <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
-                                {firstName}<br />{secondName}
-                              </p>
-                              <span className="mt-1 text-[6px] sm:text-[7px] font-extrabold text-[#5B7B5B] bg-[#F0F5F0] px-1.5 py-0.5 rounded-full">
-                                Activity
+                              <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight font-bold">Achievements</h3>
+                              <span className="text-[9px] font-black bg-white/90 text-[#5B7B5B] border border-[#5B7B5B]/20 px-2 py-0.5 rounded-full shadow-sm">
+                                {earnedBadges.length + parentBadges.length + teacherBadges.length}
                               </span>
                             </div>
-                          );
-                        })
-                    ) : (
-                      <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
-                        <Trophy className="w-6 h-6 mb-1 opacity-20" />
-                        <p className="text-[9px] font-medium italic">Take tests to earn activity badges!</p>
-                      </div>
-                    )
-                  )}
-
-                  {/* 2. PARENTS BADGES */}
-                  {activeBadgeTab === 'parents' && (
-                    parentBadges.length > 0 ? (
-                      parentBadges.slice(0, 3).map((badge, idx) => {
-                        const Icon = badge.icon;
-                        const nameParts = badge.badgeName.split(' ');
-                        return (
-                          <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
-                            <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${badge.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
-                              <Icon className={`w-5 h-5 ${badge.color} ${badge.badgeName.includes('Star') ? 'fill-blue-400' : ''}`} />
-                            </div>
-                            <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
-                              {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
-                            </p>
-                            <span className={`mt-1 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border ${badge.pill}`}>
-                              By {badge.sender}
-                            </span>
+                            <button 
+                              onClick={() => setShowAllBadgesModal(true)}
+                              className="text-[8px] sm:text-[9px] font-bold text-[#5B7B5B] hover:text-white bg-white/90 hover:bg-[#5B7B5B] border border-[#5B7B5B]/20 px-2.5 py-1 rounded-full transition-all shadow-sm"
+                            >
+                              View All
+                            </button>
                           </div>
-                        );
-                      })
-                    ) : (
-                      <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
-                        <Heart className="w-6 h-6 mb-1 opacity-20" />
-                        <p className="text-[9px] font-medium italic">Parent appreciation badges appear here!</p>
-                      </div>
-                    )
-                  )}
-
-                  {/* 3. TEACHERS BADGES */}
-                  {activeBadgeTab === 'teachers' && (
-                    teacherBadges.length > 0 ? (
-                      teacherBadges.slice(0, 3).map((badge, idx) => {
-                        const Icon = badge.icon;
-                        const nameParts = badge.badgeName.split(' ');
-                        return (
-                          <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative">
-                            <div className={`w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] bg-gradient-to-br ${badge.bg} border-2 border-white shadow-sm flex items-center justify-center mb-1.5 group-hover:-translate-y-1 transition-transform`}>
-                              <Icon className={`w-5 h-5 ${badge.color}`} />
-                            </div>
-                            <p className="font-bold text-neutral-700 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
-                              {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
-                            </p>
-                            <span className={`mt-1 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[68px] ${badge.pill}`}>
-                              {badge.sender}
-                            </span>
+        
+                          {/* Partitioned Tabs */}
+                          <div className="grid grid-cols-3 gap-1 bg-white/70 backdrop-blur-md p-1 rounded-[12px] mb-3 border border-white/80 shadow-inner">
+                            <button
+                              onClick={() => setActiveBadgeTab('platform')}
+                              className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
+                                activeBadgeTab === 'platform'
+                                  ? 'bg-gradient-to-r from-[#5B7B5B] to-[#7C9A7B] text-white shadow-sm'
+                                  : 'text-neutral-600 hover:text-neutral-900'
+                              }`}
+                            >
+                              <Sparkles className="w-2.5 h-2.5 shrink-0" />
+                              <span className="truncate">Growth Moments ({earnedBadges.length})</span>
+                            </button>
+        
+                            <button
+                              onClick={() => setActiveBadgeTab('parents')}
+                              className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
+                                activeBadgeTab === 'parents'
+                                  ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm'
+                                  : 'text-neutral-600 hover:text-neutral-900'
+                              }`}
+                            >
+                              <Heart className="w-2.5 h-2.5 shrink-0" />
+                              <span className="truncate">Parent Recognition ({parentBadges.length})</span>
+                            </button>
+        
+                            <button
+                              onClick={() => setActiveBadgeTab('teachers')}
+                              className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
+                                activeBadgeTab === 'teachers'
+                                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm'
+                                  : 'text-neutral-600 hover:text-neutral-900'
+                              }`}
+                            >
+                              <BookOpen className="w-2.5 h-2.5 shrink-0" />
+                              <span className="truncate">Teacher Recognition ({teacherBadges.length})</span>
+                            </button>
                           </div>
-                        );
-                      })
-                    ) : (
-                      <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
-                        <BookOpen className="w-6 h-6 mb-1 opacity-20" />
-                        <p className="text-[9px] font-medium italic">Teacher appreciation badges appear here!</p>
+                        </div>
+        
+                        {/* --- DIRECT 3D BADGE DISPLAY STAGE --- */}
+                        <div className="flex items-center justify-around gap-1.5 flex-1 min-h-[115px] relative z-20 [perspective:800px] pt-1">
+                          
+                          {/* 1. PLATFORM BADGES */}
+                          {activeBadgeTab === 'platform' && (
+                            earnedBadges.length > 0 ? (
+                              [...earnedBadges]
+                                .sort((a, b) => new Date(b.lastEarned) - new Date(a.lastEarned))
+                                .slice(0, 3)
+                                .map((badge, idx) => {
+                                  const ui = getDashboardBadgeUI(badge.badgeName);
+                                  const meta = getBadgeMeaning(badge.badgeName);
+                                  const Icon = ui.icon;
+                                  const nameParts = badge.badgeName.split(' ');
+                                  const firstName = nameParts[0];
+                                  const secondName = nameParts.slice(1).join(' ');
+        
+                                  return (
+                                    <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
+                                      
+                                      {/* Hover Tooltip */}
+                                      <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
+                                        <p className="text-[8px] font-black text-amber-300 uppercase tracking-wider mb-0.5">{badge.badgeName}</p>
+                                        <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
+                                        <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
+                                      </div>
+        
+                                      {/* 3D Medal */}
+                                      <div className="relative mb-2">
+                                        <div className="animate-badge-3d transition-all duration-300 ease-out relative">
+                                          <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
+                                            <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
+                                            <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
+                                          </svg>
+        
+                                          <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative z-10 overflow-hidden`}>
+                                            <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
+                                            <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${ui.bg} border border-white/90 shadow-inner flex flex-col items-center justify-center relative`}>
+                                              <div className="w-9 h-9 rounded-full border border-dashed border-current opacity-15 absolute" />
+                                              <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${ui.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
+                                            </div>
+                                          </div>
+        
+                                          {badge.count > 1 && (
+                                            <div className="absolute -top-1.5 -right-1.5 bg-gradient-to-r from-neutral-900 to-neutral-700 text-amber-300 text-[8px] font-black px-1.5 py-0.5 rounded-full border border-amber-300/60 shadow-md z-30">
+                                              x{badge.count}
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+        
+                                      <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide group-hover:text-[#5B7B5B] transition-colors">
+                                        {firstName}<br />{secondName}
+                                      </p>
+                                      <span className="mt-0.5 text-[6px] sm:text-[7px] font-extrabold text-[#5B7B5B] bg-white/90 border border-[#5B7B5B]/20 px-1.5 py-0.5 rounded-full shadow-2xs">
+                                        Growth
+                                      </span>
+                                    </div>
+                                  );
+                                })
+                            ) : (
+                              <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
+                                <Trophy className="w-6 h-6 mb-1 opacity-25" />
+                                <p className="text-[9px] font-medium italic">Take tests to unlock growth medals!</p>
+                              </div>
+                            )
+                          )}
+        
+                          {/* 2. PARENTS BADGES */}
+                          {activeBadgeTab === 'parents' && (
+                            parentBadges.length > 0 ? (
+                              parentBadges.slice(0, 3).map((badge, idx) => {
+                                const Icon = badge.icon;
+                                const meta = getBadgeMeaning(badge.badgeName);
+                                const nameParts = badge.badgeName.split(' ');
+        
+                                return (
+                                  <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
+                                    {/* Hover Tooltip */}
+                                    <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
+                                      <p className="text-[8px] font-black text-orange-300 uppercase tracking-wider mb-0.5">From {badge.sender} • {badge.date}</p>
+                                      <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
+                                      <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
+                                    </div>
+        
+                                    <div className="relative mb-2">
+                                      <div className="animate-badge-3d transition-all duration-300 ease-out relative">
+                                        <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
+                                          <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
+                                          <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
+                                        </svg>
+                                        <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative z-10 overflow-hidden`}>
+                                          <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
+                                          <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${badge.bg} border border-white/90 shadow-inner flex items-center justify-center relative`}>
+                                            <div className="w-9 h-9 rounded-full border border-dashed border-orange-400/30 absolute" />
+                                            <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${badge.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+        
+                                    <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
+                                      {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
+                                    </p>
+                                    <span className={`mt-0.5 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border shadow-2xs ${badge.pill}`}>
+                                      By {badge.sender}
+                                    </span>
+                                  </div>
+                                );
+                              })
+                            ) : (
+                              <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
+                                <Heart className="w-6 h-6 mb-1 opacity-25" />
+                                <p className="text-[9px] font-medium italic">Parent appreciation medals appear here!</p>
+                              </div>
+                            )
+                          )}
+        
+                          {/* 3. TEACHERS BADGES */}
+                          {activeBadgeTab === 'teachers' && (
+                            teacherBadges.length > 0 ? (
+                              teacherBadges.slice(0, 3).map((badge, idx) => {
+                                const Icon = badge.icon;
+                                const meta = getBadgeMeaning(badge.badgeName);
+                                const nameParts = badge.badgeName.split(' ');
+        
+                                return (
+                                  <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
+                                    {/* Hover Tooltip */}
+                                    <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
+                                      <p className="text-[8px] font-black text-purple-300 uppercase tracking-wider mb-0.5">By {badge.sender} • {badge.date}</p>
+                                      <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
+                                      <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
+                                    </div>
+        
+                                    <div className="relative mb-2">
+                                      <div className="animate-badge-3d transition-all duration-300 ease-out relative">
+                                        <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
+                                          <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
+                                          <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
+                                        </svg>
+                                        <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative z-10 overflow-hidden`}>
+                                          <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
+                                          <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${badge.bg} border border-white/90 shadow-inner flex items-center justify-center relative`}>
+                                            <div className="w-9 h-9 rounded-full border border-dashed border-purple-400/30 absolute" />
+                                            <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${badge.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+        
+                                    <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
+                                      {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
+                                    </p>
+                                    <span className={`mt-0.5 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[68px] shadow-2xs ${badge.pill}`}>
+                                      {badge.sender}
+                                    </span>
+                                  </div>
+                                );
+                              })
+                            ) : (
+                              <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
+                                <BookOpen className="w-6 h-6 mb-1 opacity-25" />
+                                <p className="text-[9px] font-medium italic">Teacher appreciation medals appear here!</p>
+                              </div>
+                            )
+                          )}
+        
+                        </div>
                       </div>
-                    )
-                  )}
-
-                </div>
-              </div>
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
@@ -1942,94 +2526,153 @@ const handleGiveBadgeSubmit = (e) => {
             </div>
           )}
           {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL 🌟 */}
-        {showAllBadgesModal && (
-          <div className="fixed inset-0 bg-neutral-900/60 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-4">
-            <div className="bg-[#FDFBF7] border border-white/50 rounded-[24px] max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-[0.98] duration-200">
-              
-              <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3 shrink-0">
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-amber-500" />
-                  <h3 className="font-serif text-base sm:text-lg font-bold text-neutral-900">Your Badge Collection</h3>
-                </div>
-                <button onClick={() => setShowAllBadgesModal(false)} className="w-7 h-7 flex items-center justify-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 font-bold">✕</button>
-              </div>
-
-              <div className="overflow-y-auto hide-scroll space-y-5 pr-1">
-                
-                {/* Section 1: Platform & Tests */}
-                <div>
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] mb-2.5 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" /> Test Performance & Activity ({earnedBadges.length})
-                  </h4>
-                  {earnedBadges.length > 0 ? (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-                      {earnedBadges.map((b, i) => {
-                        const ui = getDashboardBadgeUI(b.badgeName);
-                        const Icon = ui.icon;
-                        return (
-                          <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex flex-col items-center text-center shadow-sm relative">
-                            <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${ui.bg} flex items-center justify-center mb-1.5`}>
-                              <Icon className={`w-5 h-5 ${ui.color}`} />
-                            </div>
-                            {b.count > 1 && <span className="absolute top-1.5 right-1.5 bg-neutral-900 text-white text-[8px] font-black px-1.5 rounded-full">x{b.count}</span>}
-                            <p className="text-[9px] font-bold text-neutral-800 leading-tight">{b.badgeName}</p>
-                          </div>
-                        );
-                      })}
+       {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL (Direct 3D Medals + Meaning) 🌟 */}
+            {showAllBadgesModal && (
+              <div 
+                className="fixed inset-0 bg-neutral-900/60 backdrop-blur-md flex items-center justify-center z-[100] p-2.5 sm:p-4 animate-in fade-in duration-200"
+                onClick={() => setShowAllBadgesModal(false)}
+              >
+                <div 
+                  className="bg-[#FDFBF7] border border-white/70 rounded-[22px] sm:rounded-[28px] max-w-xl w-full p-3.5 sm:p-5 shadow-2xl flex flex-col max-h-[85vh] relative overflow-hidden animate-in zoom-in-[0.98] duration-200"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Animated Glow Accents */}
+                  <div className="absolute -top-16 -right-16 w-48 h-48 bg-amber-200/35 rounded-full blur-3xl pointer-events-none" />
+                  <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-emerald-200/35 rounded-full blur-3xl pointer-events-none" />
+    
+                  {/* Modal Header */}
+                  <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3 mb-3 shrink-0 relative z-10">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md">
+                        <Trophy className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="font-serif text-base sm:text-lg font-bold text-neutral-900 leading-none">
+                          Badge Collection Vault
+                        </h3>
+                        <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium mt-1">
+                          Hover over any medal to inspect its details
+                        </p>
+                      </div>
                     </div>
-                  ) : <p className="text-xs text-neutral-400 italic">No activity badges earned yet.</p>}
-                </div>
-
-                {/* Section 2: By Parents */}
-                <div className="border-t border-neutral-200/50 pt-4">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-2.5 flex items-center gap-1.5">
-                    <Heart className="w-3.5 h-3.5" /> Given By Parents ({parentBadges.length})
-                  </h4>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {parentBadges.map((b, i) => {
-                      const Icon = b.icon;
-                      return (
-                        <div key={i} className="bg-white p-3 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-sm">
-                          <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${b.bg} flex items-center justify-center shrink-0`}>
-                            <Icon className={`w-5 h-5 ${b.color}`} />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
-                            <p className="text-[9px] font-bold text-orange-600">From {b.sender} • {b.date}</p>
-                          </div>
+                    <button 
+                      onClick={() => setShowAllBadgesModal(false)} 
+                      className="w-7 h-7 flex items-center justify-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 font-bold text-xs"
+                    >
+                      ✕
+                    </button>
+                  </div>
+    
+                  {/* Scrollable Partitioned Badges */}
+                  <div className="overflow-y-auto hide-scroll space-y-4 pr-0.5 relative z-10">
+                    
+                    {/* SECTION 1: GROWTH MOMENTS */}
+                    <div className="bg-white/80 rounded-[18px] p-3 border border-emerald-100 shadow-xs">
+                      <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] mb-3 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" /> Growth Moments & Test Activity ({earnedBadges.length})
+                      </h4>
+                      {earnedBadges.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {earnedBadges.map((b, i) => {
+                            const ui = getDashboardBadgeUI(b.badgeName);
+                            const meta = getBadgeMeaning(b.badgeName);
+                            const Icon = ui.icon;
+    
+                            return (
+                              <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
+                                <div className="relative shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
+                                  <div className={`w-11 h-11 rounded-[13px] p-[2px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative overflow-hidden`}>
+                                    <div className={`w-full h-full rounded-[11px] bg-gradient-to-br ${ui.bg} flex items-center justify-center`}>
+                                      <Icon className={`w-5 h-5 ${ui.color}`} />
+                                    </div>
+                                  </div>
+                                  {b.count > 1 && (
+                                    <span className="absolute -top-1 -right-1 bg-neutral-900 text-amber-300 text-[7px] font-black px-1.5 rounded-full border border-white">
+                                      x{b.count}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
+                                  <p className="text-[9px] text-neutral-500 font-medium leading-snug line-clamp-2 mt-0.5">{meta.meaning}</p>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
-                      );
-                    })}
+                      ) : (
+                        <p className="text-xs text-neutral-400 italic">No activity badges earned yet.</p>
+                      )}
+                    </div>
+    
+                    {/* SECTION 2: PARENT RECOGNITION */}
+                    <div className="bg-orange-50/40 rounded-[18px] p-3 border border-orange-100">
+                      <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-orange-600 mb-3 flex items-center gap-1.5">
+                        <Heart className="w-3.5 h-3.5" /> Parent Recognition ({parentBadges.length})
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {parentBadges.map((b, i) => {
+                          const Icon = b.icon;
+                          const meta = getBadgeMeaning(b.badgeName);
+    
+                          return (
+                            <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
+                              <div className="shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
+                                <div className={`w-11 h-11 rounded-[13px] p-[2px] bg-gradient-to-br ${meta.rim} ${meta.shadow}`}>
+                                  <div className={`w-full h-full rounded-[11px] bg-gradient-to-br ${b.bg} flex items-center justify-center`}>
+                                    <Icon className={`w-5 h-5 ${b.color}`} />
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-1">
+                                  <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
+                                  <span className="text-[8px] font-bold text-orange-600 shrink-0">By {b.sender}</span>
+                                </div>
+                                <p className="text-[9px] text-neutral-500 font-medium leading-snug line-clamp-2 mt-0.5">{meta.meaning}</p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+    
+                    {/* SECTION 3: TEACHER RECOGNITION */}
+                    <div className="bg-purple-50/40 rounded-[18px] p-3 border border-purple-100">
+                      <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-purple-600 mb-3 flex items-center gap-1.5">
+                        <BookOpen className="w-3.5 h-3.5" /> Teacher Recognition ({teacherBadges.length})
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {teacherBadges.map((b, i) => {
+                          const Icon = b.icon;
+                          const meta = getBadgeMeaning(b.badgeName);
+    
+                          return (
+                            <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
+                              <div className="shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
+                                <div className={`w-11 h-11 rounded-[13px] p-[2px] bg-gradient-to-br ${meta.rim} ${meta.shadow}`}>
+                                  <div className={`w-full h-full rounded-[11px] bg-gradient-to-br ${b.bg} flex items-center justify-center`}>
+                                    <Icon className={`w-5 h-5 ${b.color}`} />
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-1">
+                                  <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
+                                  <span className="text-[8px] font-bold text-purple-600 shrink-0">{b.sender}</span>
+                                </div>
+                                <p className="text-[9px] text-neutral-500 font-medium leading-snug line-clamp-2 mt-0.5">{meta.meaning}</p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+    
                   </div>
                 </div>
-
-                {/* Section 3: By Teachers */}
-                <div className="border-t border-neutral-200/50 pt-4">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-purple-600 mb-2.5 flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5" /> Given By Teachers ({teacherBadges.length})
-                  </h4>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {teacherBadges.map((b, i) => {
-                      const Icon = b.icon;
-                      return (
-                        <div key={i} className="bg-white p-3 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-sm">
-                          <div className={`w-10 h-10 rounded-[12px] bg-gradient-to-br ${b.bg} flex items-center justify-center shrink-0`}>
-                            <Icon className={`w-5 h-5 ${b.color}`} />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-neutral-900 truncate">{b.badgeName}</p>
-                            <p className="text-[9px] font-bold text-purple-600">By {b.sender} • {b.date}</p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
               </div>
-            </div>
-          </div>
-        )}
+            )}
     </div>
   );
 }
