@@ -5,6 +5,20 @@ const UserSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true ,lowercase: true},
     password: { type: String, required: true }, // Added password field
 
+
+    // 🌟 NEW: Added role field
+    role: { 
+        type: String, 
+        enum: ['student', 'parent'], 
+        default: 'student' // Defaulting to student, but will be set in onboarding
+    },
+
+    // 🌟 NEW: Array to store connected children IDs
+    linkedChildren: [{ 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: 'User' 
+    }],
+    
     phone: { type: String, default: "" }, 
     avatarUrl: { type: String, default: "" },
     

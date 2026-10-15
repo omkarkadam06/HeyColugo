@@ -901,7 +901,22 @@ router.route('/schedule')
   })
   .get(verifyToken, async (req, res) => {
     try {
-      const activeUserId = req.user?.userId || req.user?.id || req.user?._id;
+      let activeUserId = req.user?.userId || req.user?.id || req.user?._id;
+
+      const requestedChildId = req.query.childId;
+
+      // 🌟 PARENT-TO-CHILD RESOLUTION WRAPPER 🌟
+      const User = require('../models/User'); // Ensure User model is required or available at top
+      const currentUser = await User.findById(activeUserId);
+      if (currentUser && currentUser.role === 'parent') {
+          if (requestedChildId && currentUser.linkedChildren.some(id => id.toString() === requestedChildId)) {
+              activeUserId = requestedChildId;
+          } else if (currentUser.linkedChildren && currentUser.linkedChildren.length > 0) {
+              activeUserId = currentUser.linkedChildren[0]; 
+          } else {
+              return res.status(200).json({ schedule: null, lockedDays: [] });
+          }
+      }
 
       let scheduleObj = await TestSchedule.findOne({ userId: activeUserId, isActive: true }).lean();
 

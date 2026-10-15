@@ -1,5 +1,6 @@
 // controllers/dashboardController.js
 
+const User = require('../models/User');
 const Seed = require('../models/Seed');                 
 const TestSchedule = require('../models/TestSchedule');     
 const TestPaper = require('../models/TestPaper');           
@@ -7,8 +8,27 @@ const TestAttempt = require('../models/TestAttempt');
 
 exports.getTopicStats = async (req, res) => {
   try {
-    const activeUserId = req.user?.userId || req.user?.id || req.user?._id;
-    if (!activeUserId) return res.status(401).json({ message: "Unauthorized" });
+    // const activeUserId = req.user?.userId || req.user?.id || req.user?._id;
+    let activeUserId = req.user?.userId || req.user?.id || req.user?._id;
+    // if (!activeUserId) return res.status(401).json({ message: "Unauthorized" });
+    const requestedChildId = req.query.childId;
+
+    // 🌟 NEW: If this is a Parent logging in, fetch their Child's data instead!
+    const currentUser = await User.findById(activeUserId);
+    if (currentUser && currentUser.role === 'parent') {
+        if (!currentUser.linkedChildren || currentUser.linkedChildren.length === 0) {
+            // Return empty dashboard if no child is linked yet
+            return res.status(200).json({ garden: [], rhythm: {}, weeklyStats: {}, companionTree: null, earnedBadges: [] });
+        }
+        // Switch the active ID to the first connected child!
+       // 🌟 NEW: If frontend sends a specific childId, use it! Otherwise, use the first child.
+    // 🌟 FIX: Convert MongoDB ObjectId to String before comparing!
+    if (requestedChildId && currentUser.linkedChildren.some(id => id.toString() === requestedChildId)) {
+      activeUserId = requestedChildId;
+  } else {
+      activeUserId = currentUser.linkedChildren[0]; 
+  }
+    }
 
     // ==========================================
     // 1. GATHER ALL SUBJECTS (Seed Profile + Schedule)
@@ -266,11 +286,43 @@ exports.getTopicStats = async (req, res) => {
       },
       companionTree: companionTree ,
       // 👇 ADD THIS LINE TO SEND LIFETIME BADGES 👇
-      earnedBadges: profile?.earnedBadges || []
+      earnedBadges: profile?.earnedBadges || [],
+      moodHistory: profile?.moodHistory || {} 
     });
     
   } catch (error) {
     console.error("❌ Error fetching topic stats:", error);
     res.status(500).json({ message: "Failed to load topic stats", error: error.message });
+  }
+};
+
+// ==========================================
+// PARENT: GIVE BADGE TO CHILD
+// ==========================================
+exports.giveBadgeToChild = async (req, res) => {
+  try {
+      const { childId, badgeId, badgeName, senderName } = req.body;
+
+      // Find the child's Seed profile
+      const childSeed = await Seed.findOne({ userId: childId });
+      if (!childSeed) {
+          return res.status(404).json({ message: "Child's garden not found." });
+      }
+
+      // Add the new badge with sender details
+      childSeed.earnedBadges.push({
+          badgeId: badgeId,
+          badgeName: badgeName,
+          senderType: 'parent', 
+          senderName: senderName,
+          count: 1
+      });
+
+      await childSeed.save();
+
+      res.status(200).json({ message: "Badge sent successfully!", updatedBadges: childSeed.earnedBadges });
+  } catch (error) {
+      console.error("Give Badge Error:", error);
+      res.status(500).json({ message: "Server error saving badge." });
   }
 };

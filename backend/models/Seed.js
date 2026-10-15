@@ -75,11 +75,24 @@ const SeedSchema = new mongoose.Schema({
     of: String, // Stores strings like "Great", "Tired", "Stressed"
     default: {} // Defaults to an empty object {}
   },
-  earnedBadges: [{
-    badgeName: { type: String, required: true },
+//   earnedBadges: [{
+//     badgeName: { type: String, required: true },
+//     count: { type: Number, default: 1 },
+//     lastEarned: { type: Date, default: Date.now }
+//   }],
+// 👇 UPDATED: Now tracks WHO sent the badge and WHAT type they are
+earnedBadges: [{
+    badgeId: { type: String }, // e.g., 'kept_going', 'consistency'
+    badgeName: { type: String, required: true }, // e.g., 'Kept Going Badge'
+    senderType: { 
+        type: String, 
+        enum: ['platform', 'parent', 'teacher'], 
+        default: 'platform' 
+    },
+    senderName: { type: String, default: "HeyColugo" }, // e.g., "Mom", "Dad", "Mr. Arjun"
     count: { type: Number, default: 1 },
     lastEarned: { type: Date, default: Date.now }
-  }],
+}],
   // 👇 ADD THIS NEW FIELD FOR TRACKING MINDFUL BREAKS
   wellbeingHistory: [{
     activityType: { 
