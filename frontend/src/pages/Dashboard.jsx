@@ -435,7 +435,7 @@
 //         }
 //         .hide-scroll::-webkit-scrollbar { display: none; }
 //         .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-        
+
 //         .glass-card {
 //           background: rgba(255, 255, 255, 0.95);
 //           backdrop-filter: blur(10px);
@@ -1161,7 +1161,7 @@
 //               </div>
 //             </div>
 
-       
+
 
 
 //             {/* --- SMART WELLBEING CORNER --- */}
@@ -1356,10 +1356,10 @@ import calmMusic from '/assets/calm-music.mp3';
 
 import {
   LayoutDashboard, FileText, Map, Sprout, Lightbulb, Heart,
-  Trophy, User, Settings, Menu, X, Bell, Calendar, ChevronDown,
+  Trophy, User, Settings, Menu, X, Bell, Calendar, ChevronDown,Zap,
   Smile, Frown, Meh, BarChart2, MoreVertical, ArrowUpRight, Shield, Link, Book,
   TrendingUp, CalendarCheck, Target, Cloud, BookOpen, Wind, Sparkles, Leaf, Brain, Star, Telescope, Compass, Rocket, Award, ArrowRight,
-  Microscope, Pi, BookOpenText, Landmark, FlaskConical, Atom, Shapes, Globe,ChevronLeft, ChevronRight
+  Microscope, Pi, BookOpenText, Landmark, FlaskConical, Atom, Shapes, Globe, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -1390,6 +1390,8 @@ export default function Dashboard() {
 
   const navigate = useNavigate();
   const location = useLocation();
+
+
 
   const [activeSeedId] = useState(() => localStorage.getItem('userTreeType') || 'mango');
   const [customTreeName] = useState(() => localStorage.getItem('userTreeName') || 'My Wisdom Tree');
@@ -1429,6 +1431,30 @@ export default function Dashboard() {
     "Stay focused, stay consistent, and stay positive.",
     "You are stronger than any challenge in front of you."
   ];
+
+  const DAILY_NOTES = [
+    "Deep roots make strong trees. Let's grow a little more today! 🌳",
+    "Small steps lead to beautiful growth. Welcome back! 🌿",
+    "No rush, no stress. Just steady, beautiful progress. 🍃",
+    "Watering your mind today? We're so glad you're here. 💧",
+    "Your potential is ready to bloom. Let's get started! 🌸",
+    "Bring the sunshine! Let's nurture your goals today. ☀️",
+    "Every effort you make today blossoms tomorrow. 🌱",
+    "Breathe in, focus out. Your study sanctuary is ready. 🧘",
+    "A magnificent forest starts with a single seed. Keep going! 🌲",
+    "Showing up is half the journey. Proud of you for being here! ✨"
+  ];
+
+  // 🌟 NEW: Calculate the exact same note for everyone based on today's date
+  const getDailyNote = () => {
+    const today = new Date();
+    // Creates a unique number for today (e.g., 20261010)
+    const daySeed = (today.getFullYear() * 10000) + ((today.getMonth() + 1) * 100) + today.getDate();
+
+    // Modulo ensures the index wraps around the array length perfectly!
+    const index = daySeed % DAILY_NOTES.length;
+    return DAILY_NOTES[index];
+  };
 
   const getPlantStatus = (avgScore, daysSinceLast, hasTakenTest) => {
     if (!hasTakenTest) return 'growing_steady';
@@ -1480,12 +1506,22 @@ export default function Dashboard() {
 
 
 
+  const [parentBadges, setParentBadges] = useState([]);
+  const [teacherBadges, setTeacherBadges] = useState([]);
 
 
 
+  const AVAILABLE_LINK_BADGES = [
+    { id: 'kept_going', title: 'Kept Going\nBadge', flatTitle: 'Kept Going Badge', desc: 'For never giving up this week.', icon: Award, bg: 'bg-orange-50', border: 'border-orange-100/80', text: 'text-orange-500', badgeBg: 'bg-orange-100 text-orange-600' },
+    { id: 'consistency', title: 'Consistency\nStar', flatTitle: 'Consistency Star', desc: 'For studying consistently.', icon: Star, bg: 'bg-blue-50', border: 'border-blue-100/80', text: 'text-blue-500 fill-blue-100', badgeBg: 'bg-blue-100 text-blue-600' },
+    { id: 'practice', title: 'Practice\nChampion', flatTitle: 'Practice Champion', desc: 'Great effort in solving questions!', icon: Trophy, bg: 'bg-purple-50', border: 'border-purple-100/80', text: 'text-purple-500', badgeBg: 'bg-purple-100 text-purple-600' },
+    { id: 'curiosity', title: 'Curiosity\nBadge', flatTitle: 'Curiosity Badge', desc: 'For asking smart questions.', icon: Leaf, bg: 'bg-emerald-50', border: 'border-emerald-100/80', text: 'text-emerald-500', badgeBg: 'bg-emerald-100 text-emerald-600' },
+    { id: 'focus', title: 'Super Focus\nHero', flatTitle: 'Super Focus Hero', desc: 'For distraction-free study sessions.', icon: Zap, bg: 'bg-amber-50', border: 'border-amber-100/80', text: 'text-amber-500 fill-amber-100', badgeBg: 'bg-amber-100 text-amber-600' },
+    { id: 'positivity', title: 'Positive\nMindset', flatTitle: 'Positive Mindset', desc: 'For staying calm and cheerful!', icon: Smile, bg: 'bg-rose-50', border: 'border-rose-100/80', text: 'text-rose-500', badgeBg: 'bg-rose-100 text-rose-600' }
+  ];
 
 
-// 🌟 Badge Tab & Modal States
+  // 🌟 Badge Tab & Modal States
   const [activeBadgeTab, setActiveBadgeTab] = useState('platform'); // 'platform' | 'parents' | 'teachers'
   const [showAllBadgesModal, setShowAllBadgesModal] = useState(false);
 
@@ -1515,22 +1551,22 @@ export default function Dashboard() {
     };
   };
 
-  const [parentBadges] = useState([
-    { badgeName: "Kept Going", sender: "Mom", date: "May 26", icon: Award, color: "text-orange-600", bg: "from-orange-100 to-amber-50", pill: "bg-orange-50 text-orange-600 border-orange-200/60" },
-    { badgeName: "Consistency Star", sender: "Dad", date: "May 27", icon: Star, color: "text-blue-600", bg: "from-blue-100 to-sky-50", pill: "bg-blue-50 text-blue-600 border-blue-200/60" }
-  ]);
+  // const [parentBadges] = useState([
+  //   { badgeName: "Kept Going", sender: "Mom", date: "May 26", icon: Award, color: "text-orange-600", bg: "from-orange-100 to-amber-50", pill: "bg-orange-50 text-orange-600 border-orange-200/60" },
+  //   { badgeName: "Consistency Star", sender: "Dad", date: "May 27", icon: Star, color: "text-blue-600", bg: "from-blue-100 to-sky-50", pill: "bg-blue-50 text-blue-600 border-blue-200/60" }
+  // ]);
 
-  const [teacherBadges] = useState([
-    { badgeName: "Practice Champion", sender: "Mr. Arjun", date: "May 28", icon: Trophy, color: "text-purple-600", bg: "from-purple-100 to-fuchsia-50", pill: "bg-purple-50 text-purple-600 border-purple-200/60" },
-    { badgeName: "Curiosity Badge", sender: "Ms. Sen", date: "May 29", icon: Leaf, color: "text-emerald-600", bg: "from-emerald-100 to-teal-50", pill: "bg-emerald-50 text-emerald-600 border-emerald-200/60" }
-  ]);
-
-
+  // const [teacherBadges] = useState([
+  //   { badgeName: "Practice Champion", sender: "Mr. Arjun", date: "May 28", icon: Trophy, color: "text-purple-600", bg: "from-purple-100 to-fuchsia-50", pill: "bg-purple-50 text-purple-600 border-purple-200/60" },
+  //   { badgeName: "Curiosity Badge", sender: "Ms. Sen", date: "May 29", icon: Leaf, color: "text-emerald-600", bg: "from-emerald-100 to-teal-50", pill: "bg-emerald-50 text-emerald-600 border-emerald-200/60" }
+  // ]);
 
 
 
 
-  
+
+
+
   useEffect(() => {
     const lastScrolledDate = sessionStorage.getItem('scrolledDate');
     if (lastScrolledDate !== todayStr) {
@@ -1593,6 +1629,31 @@ export default function Dashboard() {
     return `${m}:${s}`;
   };
 
+  // useEffect(() => {
+  //   const fetchDashboardData = async () => {
+  //     try {
+  //       const token = localStorage.getItem('token');
+  //       const response = await fetch(`${API_BASE_URL}/api/dashboard/topic-stats`, {
+  //         headers: { 'Authorization': `Bearer ${token}` }
+  //       });
+
+  //       if (response.ok) {
+  //         const data = await response.json();
+  //         setTopicStats(data.garden);
+  //         setRhythmData(data.rhythm);
+  //         setStats(data.weeklyStats);
+  //         setCompanionTree(data.companionTree);
+  //         setEarnedBadges(data.earnedBadges || []);
+  //       }
+  //     } catch (error) {
+  //       console.error("Failed to load dashboard data:", error);
+  //     } finally {
+  //       setIsLoadingGarden(false);
+  //     }
+  //   };
+  //   fetchDashboardData();
+  // }, []);
+
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
@@ -1607,7 +1668,28 @@ export default function Dashboard() {
           setRhythmData(data.rhythm);
           setStats(data.weeklyStats);
           setCompanionTree(data.companionTree);
-          setEarnedBadges(data.earnedBadges || []);
+
+          // 🌟 NEW: Split and format badges for the 3 tabs!
+          const allBadges = data.earnedBadges || [];
+
+          // 1. Platform Badges (Growth)
+          setEarnedBadges(allBadges.filter(b => b.senderType === 'platform' || !b.senderType));
+
+          // 2. Helper to format Loved One / Teacher badges
+          const formatBadge = (b) => {
+            const visual = AVAILABLE_LINK_BADGES.find(v => v.id === b.badgeId) || AVAILABLE_LINK_BADGES[0];
+            return {
+              ...b,
+              sender: b.senderName || 'HeyColugo',
+              initial: (b.senderName || 'H').charAt(0).toUpperCase(),
+              date: new Date(b.lastEarned).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+              icon: visual.icon, color: visual.text, bg: visual.bg, pill: `${visual.badgeBg} ${visual.border}`
+            };
+          };
+
+          // 3. Parent & Teacher Badges
+          setParentBadges(allBadges.filter(b => b.senderType === 'parent').map(formatBadge));
+          setTeacherBadges(allBadges.filter(b => b.senderType === 'teacher').map(formatBadge));
         }
       } catch (error) {
         console.error("Failed to load dashboard data:", error);
@@ -1615,6 +1697,7 @@ export default function Dashboard() {
         setIsLoadingGarden(false);
       }
     };
+
     fetchDashboardData();
   }, []);
 
@@ -1877,6 +1960,29 @@ export default function Dashboard() {
       {/* --- MAIN CONTENT AREA --- */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative transition-all duration-300">
 
+        {/* 🌟 NOTE OF THE DAY BANNER 🌟 */}
+        <div className="animate-slide-up-fade bg-gradient-to-r from-emerald-50 via-white to-emerald-50/30 border border-emerald-100 rounded-[18px] sm:rounded-[24px] p-3.5 sm:p-5 mb-4 sm:mb-6 flex items-center gap-3 sm:gap-4 shadow-sm relative overflow-hidden group">
+
+          {/* Animated Background Glow */}
+          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-200/20 rounded-full blur-2xl group-hover:scale-110 transition-transform duration-700" />
+
+          {/* Sparkle Icon Box */}
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[12px] sm:rounded-[14px] bg-white border border-emerald-100 flex items-center justify-center shrink-0 shadow-sm relative z-10">
+            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-500 fill-emerald-100/50" />
+          </div>
+
+          {/* Note Content */}
+          <div className="relative z-10 min-w-0 flex-1">
+            <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-0.5 sm:mb-1">
+              Note of the Day
+            </h4>
+            <p className="text-xs sm:text-sm font-bold text-neutral-800 leading-snug">
+              "{getDailyNote()}"
+            </p>
+          </div>
+        </div>
+
+
         {/* Dashboard Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-3 sm:px-6 pb-24 lg:px-8 hide-scroll pt-4 md:pt-6 relative">
 
@@ -1941,7 +2047,7 @@ export default function Dashboard() {
                 </button>
               </div>
 
-  {/* Upcoming Tests */}
+              {/* Upcoming Tests */}
               <div
                 className="animate-slide-up-fade lg:col-span-8 glass-card rounded-[20px] sm:rounded-[24px] p-4 flex flex-col relative group"
                 style={{ animationDelay: '0.2s' }}
@@ -1957,10 +2063,10 @@ export default function Dashboard() {
 
                 {/* Wrapper for Arrows and Scroll Container */}
                 <div className="relative w-full flex items-center">
-                  
+
                   {/* Left Desktop Scroll Arrow */}
                   {upcomingTests.length > 0 && (
-                    <button 
+                    <button
                       onClick={() => scrollContainerRef.current?.scrollBy({ left: -300, behavior: 'smooth' })}
                       className="hidden sm:flex absolute -left-2 z-10 bg-white/90 backdrop-blur-sm shadow-md border border-neutral-200/50 rounded-full p-1.5 text-neutral-600 hover:text-[#5B7B5B] hover:scale-105 transition-all opacity-0 group-hover:opacity-100"
                     >
@@ -1969,7 +2075,7 @@ export default function Dashboard() {
                   )}
 
                   {/* Scroll Container */}
-                  <div 
+                  <div
                     ref={scrollContainerRef}
                     className="flex flex-row gap-3 sm:gap-4 overflow-x-auto pb-2 hide-scroll snap-x snap-mandatory w-full"
                   >
@@ -1990,7 +2096,7 @@ export default function Dashboard() {
                         return (
                           // 👇 UPDATED: Removed sm:flex-row so it stays vertical. Changed sm:w-[380px] to sm:w-[280px] for better vertical proportions.
                           <div key={test.id} className="shrink-0 w-[85%] sm:w-[280px] snap-start flex flex-col justify-between p-3 sm:p-4 rounded-[16px] border border-neutral-100 hover:border-[#7C9A7B]/30 hover:shadow-sm transition-all duration-300 gap-3 bg-white">
-                            
+
                             {/* Top Section: Icon & Title */}
                             <div className="flex items-center gap-3">
                               <div className={`w-10 h-10 ${iconBg} rounded-[12px] flex items-center justify-center ${iconColor} shrink-0 shadow-inner`}>
@@ -2027,7 +2133,8 @@ export default function Dashboard() {
                                   (test.config.format !== 'MCQ' && test.completedAttemptData?.checkMode === 'ai') ? (
                                     test.completedAttemptData?.status === 'evaluated' ? (
                                       <button
-                                        onClick={() => setSelectedReport(test.completedAttemptData)}
+                                        // onClick={() => setSelectedReport(test.completedAttemptData)}
+                                        onClick={() => navigate('/resultpage', { state: { attemptId: test.completedAttemptData._id } })}
                                         className="w-auto bg-emerald-50 text-emerald-700 px-4 py-1.5 rounded-[10px] text-[10px] font-bold border border-emerald-200/50 hover:bg-emerald-100 transition-colors whitespace-nowrap"
                                       >
                                         View Report
@@ -2101,7 +2208,7 @@ export default function Dashboard() {
 
                   {/* Right Desktop Scroll Arrow */}
                   {upcomingTests.length > 0 && (
-                    <button 
+                    <button
                       onClick={() => scrollContainerRef.current?.scrollBy({ left: 300, behavior: 'smooth' })}
                       className="hidden sm:flex absolute -right-2 z-10 bg-white/90 backdrop-blur-sm shadow-md border border-neutral-200/50 rounded-full p-1.5 text-neutral-600 hover:text-[#5B7B5B] hover:scale-105 transition-all opacity-0 group-hover:opacity-100"
                     >
@@ -2110,12 +2217,12 @@ export default function Dashboard() {
                   )}
                 </div>
               </div>
-              
+
             </div>
 
             {/* --- ROW 2: GROWTH TREE & JOURNEY THIS WEEK (🌟 Prominent Top Placement) --- */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 mt-2" id="resultpage">
-              
+
               {/* 🌟 Growth Tree: Highly compact on mobile, prominent placement */}
               {companionTree && (
                 <div
@@ -2162,19 +2269,19 @@ export default function Dashboard() {
                           </div>
                         )}
                       </div>
-                      
+
                       <button onClick={() => navigate('/resultpage')} className="w-full bg-neutral-900 text-white py-2 sm:py-2.5 rounded-[10px] text-[9px] sm:text-[10px] font-bold shadow-sm hover:bg-[#5B7B5B] transition-colors flex items-center justify-center gap-1 group">
                         Timeline <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                       </button>
                     </div>
                     <div className="w-1/2 flex items-end justify-center relative h-24 sm:h-32 md:h-40 group cursor-pointer [perspective:1000px]">
-                      
+
                       {/* 1. Floating Wrapper (Isolates the float from the flip) */}
                       <div className="relative w-full h-full animate-float z-10">
-                        
+
                         {/* 2. The Flipping Card */}
                         <div className="w-full h-full relative transition-all duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
-                          
+
                           {/* Front Side: Current Stage Image */}
                           <div className="absolute inset-0 [backface-visibility:hidden] flex items-end justify-center">
                             <img
@@ -2195,7 +2302,7 @@ export default function Dashboard() {
                           <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] flex items-center justify-center">
                             <img
                               // 👇 Updated to match your MongoDB schema's "logo" field
-                              src={companionTree.logo || currentTree?.logo || "/assets/Logos/HeyColugoLogo.webp"} 
+                              src={companionTree.logo || currentTree?.logo || "/assets/Logos/HeyColugoLogo.webp"}
                               alt="Tree Logo"
                               className="h-[85%] sm:h-[90%] object-contain drop-shadow-xl"
                             />
@@ -2249,11 +2356,11 @@ export default function Dashboard() {
                 </div>
 
                 <div className=" text-green p-3 rounded-[12px] flex items-center justify-center gap-2 mt-3 border-2 border-[#5B7B5B] shadow-[0_0_15px_rgba(91,123,91,0.3)] transition-all duration-300 hover:border-[#7C9A7B] hover:shadow-[0_0_20px_rgba(124,154,123,0.5)]">
-  <p className="text-[9px] sm:text-[10px] font-bold tracking-wide text-[#5B7B5B]">
-    Building a strong habit. Keep going!
-  </p>
-  <Sparkles className="w-3 h-3 text-amber-400 animate-pulse" />
-</div>
+                  <p className="text-[9px] sm:text-[10px] font-bold tracking-wide text-[#5B7B5B]">
+                    Building a strong habit. Keep going!
+                  </p>
+                  <Sparkles className="w-3 h-3 text-amber-400 animate-pulse" />
+                </div>
               </div>
             </div>
 
@@ -2299,31 +2406,31 @@ export default function Dashboard() {
                       // );
 
                       return (
-  <div
-    key={idx}
-    className="min-w-[90px] sm:min-w-0 flex flex-col items-center text-center bg-white border border-neutral-100 p-2.5 rounded-[12px] hover:-translate-y-1 transition-transform shrink-0"
-  >
-<div className="h-24 sm:h-28 w-full flex items-end justify-center mb-2 relative">
-      <div className="absolute bottom-0 w-10 h-1.5 bg-gradient-to-b from-neutral-100 to-transparent rounded-full blur-[2px]"></div>
+                        <div
+                          key={idx}
+                          className="min-w-[90px] sm:min-w-0 flex flex-col items-center text-center bg-white border border-neutral-100 p-2.5 rounded-[12px] hover:-translate-y-1 transition-transform shrink-0"
+                        >
+                          <div className="h-24 sm:h-28 w-full flex items-end justify-center mb-2 relative">
+                            <div className="absolute bottom-0 w-10 h-1.5 bg-gradient-to-b from-neutral-100 to-transparent rounded-full blur-[2px]"></div>
 
- <img
-  src={visual.img}
-  alt={visual.label}
-  className={`${visual.imgClasses} h-20 sm:h-24 w-auto object-contain relative z-10`}
-/>
-    </div>
+                            <img
+                              src={visual.img}
+                              alt={visual.label}
+                              className={`${visual.imgClasses} h-20 sm:h-24 w-auto object-contain relative z-10`}
+                            />
+                          </div>
 
-    <p className="font-bold text-neutral-900 text-[9px] sm:text-[10px] capitalize leading-tight mb-1 truncate w-full">
-      {stat.subject}
-    </p>
+                          <p className="font-bold text-neutral-900 text-[9px] sm:text-[10px] capitalize leading-tight mb-1 truncate w-full">
+                            {stat.subject}
+                          </p>
 
-    <span
-      className={`px-1.5 py-0.5 rounded border border-neutral-100 text-[7px] font-black uppercase tracking-widest ${visual.color}`}
-    >
-      {visual.label}
-    </span>
-  </div>
-);
+                          <span
+                            className={`px-1.5 py-0.5 rounded border border-neutral-100 text-[7px] font-black uppercase tracking-widest ${visual.color}`}
+                          >
+                            {visual.label}
+                          </span>
+                        </div>
+                      );
                     })}
                   </div>
                 )}
@@ -2375,9 +2482,9 @@ export default function Dashboard() {
 
             {/* --- ROW 4: INSIGHTS & ACHIEVEMENTS (Compact Mobile Rows) --- */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 pt-2">
-              
+
               {/* 🌟 Insights: Horizontal scroll on mobile to save space */}
-              <div className="animate-slide-up-fade xl:col-span-8"   id="insights"
+              <div className="animate-slide-up-fade xl:col-span-8" id="insights"
                 style={{ animationDelay: '0.7s' }}>
                 <h3 className="text-base sm:text-lg font-serif text-neutral-900 mb-3 flex items-center gap-2 tracking-tight">
                   Insights for You <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
@@ -2418,7 +2525,8 @@ export default function Dashboard() {
               </div>
 
               {/* Achievements: Compact layout */}
-          {/* 🌟 ACHIEVEMENTS: 3D Direct Badges + Aurora Background + Hover Zoom 🌟 */}
+              {/* 🌟 ACHIEVEMENTS: 3D Direct Badges + Aurora Background + Hover Zoom 🌟 */}
+
               <div
                 className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-visible"
                 id="achievements"
@@ -2427,33 +2535,31 @@ export default function Dashboard() {
                 {/* 🌟 Keyframes for 3D Floating, Sheen, and Background Aurora */}
                 <style dangerouslySetInnerHTML={{
                   __html: `
-                  @keyframes auroraFloat {
-                    0%, 100% { transform: translate(0px, 0px) scale(1); }
-                    50% { transform: translate(12px, -10px) scale(1.12); }
-                  }
-                  @keyframes badge3DFloat {
-                    0%, 100% { transform: translateY(0px) rotateX(8deg) rotateY(-6deg); }
-                    50% { transform: translateY(-4px) rotateX(12deg) rotateY(6deg); }
-                  }
-                  @keyframes medalShine {
-                    0% { transform: translateX(-140%) rotate(25deg); }
-                    35%, 100% { transform: translateX(180%) rotate(25deg); }
-                  }
-                  .animate-aurora-1 { animation: auroraFloat 6s ease-in-out infinite; }
-                  .animate-aurora-2 { animation: auroraFloat 8s ease-in-out infinite reverse; }
-                  .animate-badge-3d { animation: badge3DFloat 3.6s ease-in-out infinite; transform-style: preserve-3d; }
-                  .group:hover .animate-badge-3d { animation-play-state: paused; transform: scale(1.32) translateY(-6px) rotateX(0deg) rotateY(0deg); }
-                  .medal-shine-bar { animation: medalShine 4.5s ease-in-out infinite; }
-                `}} />
+    @keyframes auroraFloat {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(12px, -10px) scale(1.12); }
+    }
+    @keyframes badge3DFloat {
+      0%, 100% { transform: translateY(0px) rotateX(8deg) rotateY(-6deg); }
+      50% { transform: translateY(-4px) rotateX(12deg) rotateY(6deg); }
+    }
+    @keyframes medalShine {
+      0% { transform: translateX(-140%) rotate(25deg); }
+      35%, 100% { transform: translateX(180%) rotate(25deg); }
+    }
+    .animate-aurora-1 { animation: auroraFloat 6s ease-in-out infinite; }
+    .animate-aurora-2 { animation: auroraFloat 8s ease-in-out infinite reverse; }
+    .animate-badge-3d { animation: badge3DFloat 3.6s ease-in-out infinite; transform-style: preserve-3d; }
+    .group:hover .animate-badge-3d { animation-play-state: paused; transform: scale(1.32) translateY(-6px) rotateX(0deg) rotateY(0deg); }
+    .medal-shine-bar { animation: medalShine 4.5s ease-in-out infinite; }
+  `}} />
 
                 {/* 🌟 ANIMATED BACKGROUND LAYER */}
                 <div className="absolute inset-0 rounded-[20px] sm:rounded-[24px] overflow-hidden pointer-events-none z-0">
-                  <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl opacity-40 transition-colors duration-700 animate-aurora-1 ${
-                    activeBadgeTab === 'platform' ? 'bg-emerald-300' : activeBadgeTab === 'parents' ? 'bg-orange-300' : 'bg-purple-300'
-                  }`} />
-                  <div className={`absolute -bottom-12 -right-8 w-40 h-40 rounded-full blur-2xl opacity-35 transition-colors duration-700 animate-aurora-2 ${
-                    activeBadgeTab === 'platform' ? 'bg-amber-200' : activeBadgeTab === 'parents' ? 'bg-rose-200' : 'bg-indigo-200'
-                  }`} />
+                  <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl opacity-40 transition-colors duration-700 animate-aurora-1 ${activeBadgeTab === 'platform' ? 'bg-emerald-300' : activeBadgeTab === 'parents' ? 'bg-orange-300' : 'bg-purple-300'
+                    }`} />
+                  <div className={`absolute -bottom-12 -right-8 w-40 h-40 rounded-full blur-2xl opacity-35 transition-colors duration-700 animate-aurora-2 ${activeBadgeTab === 'platform' ? 'bg-amber-200' : activeBadgeTab === 'parents' ? 'bg-rose-200' : 'bg-indigo-200'
+                    }`} />
                   <div className="absolute inset-0 opacity-[0.18]" style={{ backgroundImage: 'radial-gradient(#5B7B5B 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
                 </div>
 
@@ -2469,7 +2575,7 @@ export default function Dashboard() {
                         {earnedBadges.length + parentBadges.length + teacherBadges.length}
                       </span>
                     </div>
-                    <button 
+                    <button
                       onClick={() => setShowAllBadgesModal(true)}
                       className="text-[8px] sm:text-[9px] font-bold text-[#5B7B5B] hover:text-white bg-white/90 hover:bg-[#5B7B5B] border border-[#5B7B5B]/20 px-2.5 py-1 rounded-full transition-all shadow-sm"
                     >
@@ -2481,11 +2587,10 @@ export default function Dashboard() {
                   <div className="grid grid-cols-3 gap-1 bg-white/70 backdrop-blur-md p-1 rounded-[12px] mb-3 border border-white/80 shadow-inner">
                     <button
                       onClick={() => setActiveBadgeTab('platform')}
-                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                        activeBadgeTab === 'platform'
+                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${activeBadgeTab === 'platform'
                           ? 'bg-gradient-to-r from-[#5B7B5B] to-[#7C9A7B] text-white shadow-sm'
                           : 'text-neutral-600 hover:text-neutral-900'
-                      }`}
+                        }`}
                     >
                       <Sparkles className="w-2.5 h-2.5 shrink-0" />
                       <span className="truncate">Growth Moments ({earnedBadges.length})</span>
@@ -2493,11 +2598,10 @@ export default function Dashboard() {
 
                     <button
                       onClick={() => setActiveBadgeTab('parents')}
-                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                        activeBadgeTab === 'parents'
+                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${activeBadgeTab === 'parents'
                           ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm'
                           : 'text-neutral-600 hover:text-neutral-900'
-                      }`}
+                        }`}
                     >
                       <Heart className="w-2.5 h-2.5 shrink-0" />
                       <span className="truncate">Parent Recognition ({parentBadges.length})</span>
@@ -2505,11 +2609,10 @@ export default function Dashboard() {
 
                     <button
                       onClick={() => setActiveBadgeTab('teachers')}
-                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                        activeBadgeTab === 'teachers'
+                      className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${activeBadgeTab === 'teachers'
                           ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm'
                           : 'text-neutral-600 hover:text-neutral-900'
-                      }`}
+                        }`}
                     >
                       <BookOpen className="w-2.5 h-2.5 shrink-0" />
                       <span className="truncate">Teacher Recognition ({teacherBadges.length})</span>
@@ -2519,7 +2622,7 @@ export default function Dashboard() {
 
                 {/* --- DIRECT 3D BADGE DISPLAY STAGE --- */}
                 <div className="flex items-center justify-around gap-1.5 flex-1 min-h-[115px] relative z-20 [perspective:800px] pt-1">
-                  
+
                   {/* 1. PLATFORM BADGES */}
                   {activeBadgeTab === 'platform' && (
                     earnedBadges.length > 0 ? (
@@ -2536,15 +2639,12 @@ export default function Dashboard() {
 
                           return (
                             <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
-                              
-                              {/* Hover Tooltip */}
                               <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
                                 <p className="text-[8px] font-black text-amber-300 uppercase tracking-wider mb-0.5">{badge.badgeName}</p>
                                 <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
                                 <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
                               </div>
 
-                              {/* 3D Medal */}
                               <div className="relative mb-2">
                                 <div className="animate-badge-3d transition-all duration-300 ease-out relative">
                                   <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
@@ -2595,7 +2695,6 @@ export default function Dashboard() {
 
                         return (
                           <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
-                            {/* Hover Tooltip */}
                             <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
                               <p className="text-[8px] font-black text-orange-300 uppercase tracking-wider mb-0.5">From {badge.sender} • {badge.date}</p>
                               <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
@@ -2621,8 +2720,8 @@ export default function Dashboard() {
                             <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
                               {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
                             </p>
-                            <span className={`mt-0.5 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border shadow-2xs ${badge.pill}`}>
-                              By {badge.sender}
+                            <span className={`mt-0.5 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[68px] shadow-2xs ${badge.pill}`}>
+                              {badge.sender}
                             </span>
                           </div>
                         );
@@ -2645,7 +2744,6 @@ export default function Dashboard() {
 
                         return (
                           <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
-                            {/* Hover Tooltip */}
                             <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
                               <p className="text-[8px] font-black text-purple-300 uppercase tracking-wider mb-0.5">By {badge.sender} • {badge.date}</p>
                               <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
@@ -2684,160 +2782,159 @@ export default function Dashboard() {
                       </div>
                     )
                   )}
-
                 </div>
               </div>
             </div>
 
 
-<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-    {/* --- ROW 6: SMART WELLBEING CORNER --- */}
-            <div
-              ref={wellbeingRef}
-              className={`animate-slide-up-fade rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 md:px-8 border transition-all duration-700 relative overflow-hidden flex flex-col md:flex-row items-center gap-4 sm:gap-6 shadow-sm mt-4 ${needsWellbeingBreak ? 'bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200 ring-2 ring-amber-300/50' : 'glass-card'}`}
-              style={{ animationDelay: '1s' }} id='wellbeing'
-            >
-              <audio ref={audioRef} src={calmMusic} loop preload="auto"></audio>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* --- ROW 6: SMART WELLBEING CORNER --- */}
+              <div
+                ref={wellbeingRef}
+                className={`animate-slide-up-fade rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 md:px-8 border transition-all duration-700 relative overflow-hidden flex flex-col md:flex-row items-center gap-4 sm:gap-6 shadow-sm mt-4 ${needsWellbeingBreak ? 'bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200 ring-2 ring-amber-300/50' : 'glass-card'}`}
+                style={{ animationDelay: '1s' }} id='wellbeing'
+              >
+                <audio ref={audioRef} src={calmMusic} loop preload="auto"></audio>
 
-              <div className="w-24 h-24 sm:w-32 sm:h-32 shrink-0 relative flex items-center justify-center">
-                <div className={`absolute inset-0 rounded-full blur-2xl ${needsWellbeingBreak ? 'bg-amber-400/20' : 'bg-[#7C9A7B]/20'}`}></div>
-                <img src="/assets/Caracters/GirlMeditation.webp" alt="Wellbeing" className="w-full h-full object-contain relative z-10 animate-float drop-shadow-lg" />
-              </div>
+                <div className="w-24 h-24 sm:w-32 sm:h-32 shrink-0 relative flex items-center justify-center">
+                  <div className={`absolute inset-0 rounded-full blur-2xl ${needsWellbeingBreak ? 'bg-amber-400/20' : 'bg-[#7C9A7B]/20'}`}></div>
+                  <img src="/assets/Caracters/GirlMeditation.webp" alt="Wellbeing" className="w-full h-full object-contain relative z-10 animate-float drop-shadow-lg" />
+                </div>
 
-              <div className="flex-1 w-full text-center md:text-left relative z-10 min-h-[120px] flex flex-col justify-center">
-                {!activeBreak ? (
-                  <>
-                    <h3 className={`text-base sm:text-lg font-serif mb-1 sm:mb-2 flex items-center justify-center md:justify-start gap-2 tracking-tight ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-900'}`}>
-                      Wellbeing Corner <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${needsWellbeingBreak ? 'text-red-500 animate-pulse drop-shadow-md' : 'text-neutral-300'}`} />
-                    </h3>
-                    <p className={`text-[9px] sm:text-[10px] md:text-xs mb-3 font-medium max-w-md mx-auto md:mx-0 leading-relaxed ${needsWellbeingBreak ? 'text-amber-800' : 'text-neutral-500'}`}>
-                      {needsWellbeingBreak ? "We noticed you've been stressed. Take a quick mindful break." : "Your well-being matters just as much as your studies."}
-                    </p>
+                <div className="flex-1 w-full text-center md:text-left relative z-10 min-h-[120px] flex flex-col justify-center">
+                  {!activeBreak ? (
+                    <>
+                      <h3 className={`text-base sm:text-lg font-serif mb-1 sm:mb-2 flex items-center justify-center md:justify-start gap-2 tracking-tight ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-900'}`}>
+                        Wellbeing Corner <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${needsWellbeingBreak ? 'text-red-500 animate-pulse drop-shadow-md' : 'text-neutral-300'}`} />
+                      </h3>
+                      <p className={`text-[9px] sm:text-[10px] md:text-xs mb-3 font-medium max-w-md mx-auto md:mx-0 leading-relaxed ${needsWellbeingBreak ? 'text-amber-800' : 'text-neutral-500'}`}>
+                        {needsWellbeingBreak ? "We noticed you've been stressed. Take a quick mindful break." : "Your well-being matters just as much as your studies."}
+                      </p>
 
-                    <div className="flex flex-row gap-2 sm:gap-3 w-full justify-center md:justify-start">
-                      <button
-                        onClick={() => startBreak('Breather')}
-                        className={`flex-1 md:flex-none flex items-center justify-center gap-1.5 p-2 rounded-[12px] transition-all shadow-sm border ${needsWellbeingBreak ? 'bg-white border-amber-200 hover:border-amber-400' : 'bg-white border-neutral-200 hover:border-mist-green'}`}
-                      >
-                        <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${needsWellbeingBreak ? 'bg-amber-50 text-amber-500' : 'bg-blue-50 text-blue-500'}`}>
-                          <Wind className="w-3 h-3" />
-                        </div>
-                        <p className={`text-[9px] sm:text-[10px] font-bold leading-tight ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-900'}`}>Breather</p>
-                      </button>
+                      <div className="flex flex-row gap-2 sm:gap-3 w-full justify-center md:justify-start">
+                        <button
+                          onClick={() => startBreak('Breather')}
+                          className={`flex-1 md:flex-none flex items-center justify-center gap-1.5 p-2 rounded-[12px] transition-all shadow-sm border ${needsWellbeingBreak ? 'bg-white border-amber-200 hover:border-amber-400' : 'bg-white border-neutral-200 hover:border-mist-green'}`}
+                        >
+                          <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${needsWellbeingBreak ? 'bg-amber-50 text-amber-500' : 'bg-blue-50 text-blue-500'}`}>
+                            <Wind className="w-3 h-3" />
+                          </div>
+                          <p className={`text-[9px] sm:text-[10px] font-bold leading-tight ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-900'}`}>Breather</p>
+                        </button>
 
-                      <button
-                        onClick={() => startBreak('Mindful Break')}
-                        className={`flex-1 md:flex-none flex items-center justify-center gap-1.5 p-2 rounded-[12px] transition-all shadow-sm border ${needsWellbeingBreak ? 'bg-white border-amber-200 hover:border-amber-400' : 'bg-white border-neutral-200 hover:border-mist-green'}`}
-                      >
-                        <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${needsWellbeingBreak ? 'bg-amber-50 text-amber-500' : 'bg-emerald-50 text-emerald-500'}`}>
-                          <Leaf className="w-3 h-3" />
-                        </div>
-                        <p className={`text-[9px] sm:text-[10px] font-bold leading-tight ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-900'}`}>Mindful</p>
-                      </button>
+                        <button
+                          onClick={() => startBreak('Mindful Break')}
+                          className={`flex-1 md:flex-none flex items-center justify-center gap-1.5 p-2 rounded-[12px] transition-all shadow-sm border ${needsWellbeingBreak ? 'bg-white border-amber-200 hover:border-amber-400' : 'bg-white border-neutral-200 hover:border-mist-green'}`}
+                        >
+                          <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${needsWellbeingBreak ? 'bg-amber-50 text-amber-500' : 'bg-emerald-50 text-emerald-500'}`}>
+                            <Leaf className="w-3 h-3" />
+                          </div>
+                          <p className={`text-[9px] sm:text-[10px] font-bold leading-tight ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-900'}`}>Mindful</p>
+                        </button>
 
-                      <button
-                        onClick={() => logWellbeingActivity('Positive Note')}
-                        className={`flex-1 md:flex-none flex items-center justify-center gap-1.5 p-2 rounded-[12px] transition-all shadow-sm border ${needsWellbeingBreak ? 'bg-white border-amber-200 hover:border-amber-400' : 'bg-white border-neutral-200 hover:border-mist-green'}`}
-                      >
-                        <div className="w-6 h-6 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500">
-                          <Heart className="w-3 h-3" />
-                        </div>
-                        <p className={`text-[9px] sm:text-[10px] font-bold leading-tight ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-900'}`}>Positivity</p>
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex flex-col items-center md:items-start animate-in fade-in duration-500 w-full">
-                    <h3 className={`text-sm sm:text-base font-serif mb-2 flex items-center justify-center md:justify-start w-full gap-2 ${needsWellbeingBreak ? 'text-amber-600' : 'text-[#5B7B5B]'}`}>
-                      {activeBreak === 'Mindful Break' ? <Leaf className="w-4 h-4 animate-pulse" /> : <Wind className="w-4 h-4 animate-bounce" />}
-                      {activeBreak} in progress...
-                    </h3>
-
-                    <div className="flex items-center gap-3 w-full justify-center md:justify-start">
-                      <div className={`bg-white border rounded-[12px] px-4 py-1.5 shadow-sm ${needsWellbeingBreak ? 'border-amber-200' : 'border-[#5B7B5B]/20'}`}>
-                        <span className={`text-xl sm:text-2xl font-mono font-black tracking-widest ${needsWellbeingBreak ? 'text-amber-600' : 'text-[#5B7B5B]'}`}>
-                          {formatTime(timeLeft)}
-                        </span>
+                        <button
+                          onClick={() => logWellbeingActivity('Positive Note')}
+                          className={`flex-1 md:flex-none flex items-center justify-center gap-1.5 p-2 rounded-[12px] transition-all shadow-sm border ${needsWellbeingBreak ? 'bg-white border-amber-200 hover:border-amber-400' : 'bg-white border-neutral-200 hover:border-mist-green'}`}
+                        >
+                          <div className="w-6 h-6 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500">
+                            <Heart className="w-3 h-3" />
+                          </div>
+                          <p className={`text-[9px] sm:text-[10px] font-bold leading-tight ${needsWellbeingBreak ? 'text-amber-900' : 'text-neutral-900'}`}>Positivity</p>
+                        </button>
                       </div>
-                      <button onClick={cancelBreak} className="text-[9px] sm:text-[10px] font-bold text-neutral-400 hover:text-red-500 uppercase tracking-widest">
-                        Cancel
-                      </button>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center md:items-start animate-in fade-in duration-500 w-full">
+                      <h3 className={`text-sm sm:text-base font-serif mb-2 flex items-center justify-center md:justify-start w-full gap-2 ${needsWellbeingBreak ? 'text-amber-600' : 'text-[#5B7B5B]'}`}>
+                        {activeBreak === 'Mindful Break' ? <Leaf className="w-4 h-4 animate-pulse" /> : <Wind className="w-4 h-4 animate-bounce" />}
+                        {activeBreak} in progress...
+                      </h3>
+
+                      <div className="flex items-center gap-3 w-full justify-center md:justify-start">
+                        <div className={`bg-white border rounded-[12px] px-4 py-1.5 shadow-sm ${needsWellbeingBreak ? 'border-amber-200' : 'border-[#5B7B5B]/20'}`}>
+                          <span className={`text-xl sm:text-2xl font-mono font-black tracking-widest ${needsWellbeingBreak ? 'text-amber-600' : 'text-[#5B7B5B]'}`}>
+                            {formatTime(timeLeft)}
+                          </span>
+                        </div>
+                        <button onClick={cancelBreak} className="text-[9px] sm:text-[10px] font-bold text-neutral-400 hover:text-red-500 uppercase tracking-widest">
+                          Cancel
+                        </button>
+                      </div>
+                      <p className="text-[9px] sm:text-[10px] font-medium text-neutral-500 mt-2 italic w-full text-center md:text-left">
+                        {activeBreak === 'Mindful Break' ? "Close your eyes, listen to the music, and relax." : "Inhale deeply, exhale slowly."}
+                      </p>
                     </div>
-                    <p className="text-[9px] sm:text-[10px] font-medium text-neutral-500 mt-2 italic w-full text-center md:text-left">
-                      {activeBreak === 'Mindful Break' ? "Close your eyes, listen to the music, and relax." : "Inhale deeply, exhale slowly."}
-                    </p>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
 
-  {/* --- ROW 5: EXPLORE & EXCEL (Moved down & swipable on mobile) --- */}
-            <div
-              className="animate-slide-up-fade glass-card rounded-[24px] p-4 sm:p-5 flex flex-col mt-2"
-              style={{ animationDelay: '0.9s' }}
-            >
+              {/* --- ROW 5: EXPLORE & EXCEL (Moved down & swipable on mobile) --- */}
+              <div
+                className="animate-slide-up-fade glass-card rounded-[24px] p-4 sm:p-5 flex flex-col mt-2"
+                style={{ animationDelay: '0.9s' }}
+              >
                 <span className="absolute top-2 right-2 bg-[#5B7B5B] text-white text-[7px] font-black uppercase px-1.5 py-0.5 rounded-full z-10"> Coming Soon.</span>
-              <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 mb-3">
-                <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Explore & Excel</h3>
-                <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Shine brighter. Go deeper.</p>
-              </div>
-
-              {/* Horizontal Scroll on Mobile */}
-              <div className="flex sm:grid sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3 mb-3 overflow-x-auto hide-scroll pb-2 -mx-3 px-3 sm:mx-0 sm:px-0">
-                <div className="min-w-[120px] sm:min-w-0 bg-white border border-purple-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 hover:-translate-y-1 transition-transform">
-                  <div className="w-8 h-8 bg-purple-50 rounded-xl flex items-center justify-center text-purple-500 mb-2"><Lightbulb className="w-4 h-4" /></div>
-                  <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Curiosity<br />Labs</h4>
-                  <button className="mt-auto w-full bg-purple-50 text-purple-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-purple-500 hover:text-white transition-colors">Explore</button>
+                <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 mb-3">
+                  <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Explore & Excel</h3>
+                  <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Shine brighter. Go deeper.</p>
                 </div>
 
-                <div className="min-w-[120px] sm:min-w-0 bg-white border border-amber-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 hover:-translate-y-1 transition-transform">
-                  <div className="w-8 h-8 bg-amber-50 rounded-xl flex items-center justify-center text-amber-500 mb-2"><Trophy className="w-4 h-4" /></div>
-                  <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Mastery<br />Challenges</h4>
-                  <button className="mt-auto w-full bg-amber-50 text-amber-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-amber-500 hover:text-white transition-colors">Start</button>
-                </div>
+                {/* Horizontal Scroll on Mobile */}
+                <div className="flex sm:grid sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3 mb-3 overflow-x-auto hide-scroll pb-2 -mx-3 px-3 sm:mx-0 sm:px-0">
+                  <div className="min-w-[120px] sm:min-w-0 bg-white border border-purple-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 hover:-translate-y-1 transition-transform">
+                    <div className="w-8 h-8 bg-purple-50 rounded-xl flex items-center justify-center text-purple-500 mb-2"><Lightbulb className="w-4 h-4" /></div>
+                    <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Curiosity<br />Labs</h4>
+                    <button className="mt-auto w-full bg-purple-50 text-purple-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-purple-500 hover:text-white transition-colors">Explore</button>
+                  </div>
 
-                <div className="min-w-[120px] sm:min-w-0 bg-white border border-emerald-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 hover:-translate-y-1 transition-transform">
-                  <div className="w-8 h-8 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 mb-2"><Telescope className="w-4 h-4" /></div>
-                  <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Explore<br />Beyond</h4>
-                  <button className="mt-auto w-full bg-emerald-50 text-emerald-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-emerald-500 hover:text-white transition-colors">Discover</button>
-                </div>
+                  <div className="min-w-[120px] sm:min-w-0 bg-white border border-amber-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 hover:-translate-y-1 transition-transform">
+                    <div className="w-8 h-8 bg-amber-50 rounded-xl flex items-center justify-center text-amber-500 mb-2"><Trophy className="w-4 h-4" /></div>
+                    <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Mastery<br />Challenges</h4>
+                    <button className="mt-auto w-full bg-amber-50 text-amber-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-amber-500 hover:text-white transition-colors">Start</button>
+                  </div>
 
-                <div className="min-w-[120px] sm:min-w-0 bg-white border border-blue-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 hover:-translate-y-1 transition-transform">
-                  <div className="w-8 h-8 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 mb-2"><Compass className="w-4 h-4" /></div>
-                  <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Deep Dive<br />Mode</h4>
-                  <button className="mt-auto w-full bg-blue-50 text-blue-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-blue-600 hover:text-white transition-colors">Dive Deep</button>
-                </div>
+                  <div className="min-w-[120px] sm:min-w-0 bg-white border border-emerald-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 hover:-translate-y-1 transition-transform">
+                    <div className="w-8 h-8 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 mb-2"><Telescope className="w-4 h-4" /></div>
+                    <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Explore<br />Beyond</h4>
+                    <button className="mt-auto w-full bg-emerald-50 text-emerald-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-emerald-500 hover:text-white transition-colors">Discover</button>
+                  </div>
 
-                <div className="min-w-[120px] sm:min-w-0 bg-white border border-rose-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 relative overflow-hidden md:col-span-1 col-span-2 hover:-translate-y-1 transition-transform">
-                  <span className="absolute top-2 right-2 bg-rose-500 text-white text-[7px] font-black uppercase px-1.5 py-0.5 rounded-full z-10">New</span>
-                  <div className="w-8 h-8 bg-rose-50 rounded-xl flex items-center justify-center text-rose-500 mb-2"><Rocket className="w-4 h-4" /></div>
-                  <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Innovation<br />Projects</h4>
-                  <button className="mt-auto w-full bg-rose-50 text-rose-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-rose-500 hover:text-white transition-colors">Create</button>
-                </div>
-              </div>
+                  <div className="min-w-[120px] sm:min-w-0 bg-white border border-blue-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 hover:-translate-y-1 transition-transform">
+                    <div className="w-8 h-8 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 mb-2"><Compass className="w-4 h-4" /></div>
+                    <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Deep Dive<br />Mode</h4>
+                    <button className="mt-auto w-full bg-blue-50 text-blue-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-blue-600 hover:text-white transition-colors">Dive Deep</button>
+                  </div>
 
-              <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/50 rounded-[16px] p-3 flex flex-row items-center justify-between gap-3 relative overflow-hidden mt-auto">
-                <div className="flex items-center gap-3 relative z-10">
-                  <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center shrink-0 shadow-sm"><Award className="w-4 h-4 text-amber-500" /></div>
-                  <div>
-                    <h4 className="font-bold text-neutral-900 text-[11px] sm:text-xs tracking-tight">Excellence Path!</h4>
-                    <p className="text-[8px] sm:text-[9px] text-neutral-600 font-medium">Level up and earn badges.</p>
+                  <div className="min-w-[120px] sm:min-w-0 bg-white border border-rose-100 rounded-[16px] p-3 flex flex-col items-center text-center shadow-sm shrink-0 relative overflow-hidden md:col-span-1 col-span-2 hover:-translate-y-1 transition-transform">
+                    <span className="absolute top-2 right-2 bg-rose-500 text-white text-[7px] font-black uppercase px-1.5 py-0.5 rounded-full z-10">New</span>
+                    <div className="w-8 h-8 bg-rose-50 rounded-xl flex items-center justify-center text-rose-500 mb-2"><Rocket className="w-4 h-4" /></div>
+                    <h4 className="text-[10px] sm:text-xs font-bold text-neutral-900 mb-1 leading-tight">Innovation<br />Projects</h4>
+                    <button className="mt-auto w-full bg-rose-50 text-rose-600 py-1.5 rounded-[10px] text-[9px] font-bold hover:bg-rose-500 hover:text-white transition-colors">Create</button>
                   </div>
                 </div>
-                <button className="bg-neutral-900 text-white text-[9px] sm:text-[10px] font-bold px-3 py-2 rounded-[10px] hover:bg-[#5B7B5B] transition-colors whitespace-nowrap z-10">
-                  View Journey
-                </button>
-                <Sparkles className="absolute -right-2 -bottom-2 w-12 h-12 text-amber-400 opacity-10 pointer-events-none rotate-12" />
+
+                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/50 rounded-[16px] p-3 flex flex-row items-center justify-between gap-3 relative overflow-hidden mt-auto">
+                  <div className="flex items-center gap-3 relative z-10">
+                    <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center shrink-0 shadow-sm"><Award className="w-4 h-4 text-amber-500" /></div>
+                    <div>
+                      <h4 className="font-bold text-neutral-900 text-[11px] sm:text-xs tracking-tight">Excellence Path!</h4>
+                      <p className="text-[8px] sm:text-[9px] text-neutral-600 font-medium">Level up and earn badges.</p>
+                    </div>
+                  </div>
+                  <button className="bg-neutral-900 text-white text-[9px] sm:text-[10px] font-bold px-3 py-2 rounded-[10px] hover:bg-[#5B7B5B] transition-colors whitespace-nowrap z-10">
+                    View Journey
+                  </button>
+                  <Sparkles className="absolute -right-2 -bottom-2 w-12 h-12 text-amber-400 opacity-10 pointer-events-none rotate-12" />
+                </div>
               </div>
+
             </div>
 
- </div>
 
 
 
-          
 
-        
+
 
             {/* Footer Branding */}
             <div className="pt-4 pb-4 flex items-center justify-center gap-2 text-neutral-400">
@@ -2849,21 +2946,21 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <br></br> <br></br>  <br></br> 
+        <br></br> <br></br>  <br></br>
 
         {/* 🌟 THE AI REPORT MODAL 🌟 */}
         <AiReportModal
           report={selectedReport}
           onClose={() => setSelectedReport(null)}
         />
-{/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL 🌟 */}
-   {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL (Direct 3D Medals + Meaning) 🌟 */}
+        {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL 🌟 */}
+        {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL (Direct 3D Medals + Meaning) 🌟 */}
         {showAllBadgesModal && (
-          <div 
+          <div
             className="fixed inset-0 bg-neutral-900/60 backdrop-blur-md flex items-center justify-center z-[100] p-2.5 sm:p-4 animate-in fade-in duration-200"
             onClick={() => setShowAllBadgesModal(false)}
           >
-            <div 
+            <div
               className="bg-[#FDFBF7] border border-white/70 rounded-[22px] sm:rounded-[28px] max-w-xl w-full p-3.5 sm:p-5 shadow-2xl flex flex-col max-h-[85vh] relative overflow-hidden animate-in zoom-in-[0.98] duration-200"
               onClick={(e) => e.stopPropagation()}
             >
@@ -2886,8 +2983,8 @@ export default function Dashboard() {
                     </p>
                   </div>
                 </div>
-                <button 
-                  onClick={() => setShowAllBadgesModal(false)} 
+                <button
+                  onClick={() => setShowAllBadgesModal(false)}
                   className="w-7 h-7 flex items-center justify-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 font-bold text-xs"
                 >
                   ✕
@@ -2896,7 +2993,7 @@ export default function Dashboard() {
 
               {/* Scrollable Partitioned Badges */}
               <div className="overflow-y-auto hide-scroll space-y-4 pr-0.5 relative z-10">
-                
+
                 {/* SECTION 1: GROWTH MOMENTS */}
                 <div className="bg-white/80 rounded-[18px] p-3 border border-emerald-100 shadow-xs">
                   <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] mb-3 flex items-center gap-1.5">

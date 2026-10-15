@@ -558,18 +558,18 @@ const FacebookLogin = fbLoginModule.default || fbLoginModule;
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // 1. Array of varied, encouraging messages tailored to the HeyColugo growth theme
-const welcomeMessages = [
- "Deep roots make strong trees. Let's grow a little more today! 🌳",
-  "Small steps lead to beautiful growth. Welcome back! 🌿",
-  "No rush, no stress. Just steady, beautiful progress. 🍃",
-  "Watering your mind today? We're so glad you're here. 💧",
-  "Your potential is ready to bloom. Let's get started! 🌸",
-  "Bring the sunshine! Let's nurture your goals today. ☀️",
-  "Every effort you make today blossoms tomorrow. 🌱",
-  "Breathe in, focus out. Your study sanctuary is ready. 🧘",
-  "A magnificent forest starts with a single seed. Keep going! 🌲",
-  "Showing up is half the journey. Proud of you for being here! ✨"
-];
+// const welcomeMessages = [
+//  "Deep roots make strong trees. Let's grow a little more today! 🌳",
+//   "Small steps lead to beautiful growth. Welcome back! 🌿",
+//   "No rush, no stress. Just steady, beautiful progress. 🍃",
+//   "Watering your mind today? We're so glad you're here. 💧",
+//   "Your potential is ready to bloom. Let's get started! 🌸",
+//   "Bring the sunshine! Let's nurture your goals today. ☀️",
+//   "Every effort you make today blossoms tomorrow. 🌱",
+//   "Breathe in, focus out. Your study sanctuary is ready. 🧘",
+//   "A magnificent forest starts with a single seed. Keep going! 🌲",
+//   "Showing up is half the journey. Proud of you for being here! ✨"
+// ];
 
 
 // // 2. SweetAlert Toast Configuration
@@ -602,7 +602,7 @@ const Toast = {
       position: isMobile ? 'center' : 'top-end',
       
       showConfirmButton: false,
-      timer: 14000, // 10 seconds
+      timer: 4000, // 10 seconds
       timerProgressBar: true,
       backdrop: false, // Ensures the background remains transparent on mobile
       
@@ -678,17 +678,26 @@ const [showPassword, setShowPassword] = useState(false);
       localStorage.setItem('user', JSON.stringify(data.user));
 
       // 👇 ADD THIS: Select a random message and fire the Toast
-      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
-      
-      Toast.fire({
-        icon: 'success',
-        iconColor: '#5B7B5B',
-        title: randomMessage
-      });
+    // 👇 Replace the random message logic with a simple success toast
+    Toast.fire({
+      icon: 'success',
+      iconColor: '#5B7B5B',
+      title: 'Login successful! Welcome back. 🌱'
+    });
       // 👆 END NEW CODE
 
+      // if (data.hasOnboarded) {
+      //   navigate('/dashboard', { replace: true });
+      // } else {
+      //   navigate('/onboarding', { state: { email: formData.email } });
+      // }
+      // 🌟 FIX 3: Check role and route to the correct dashboard!
       if (data.hasOnboarded) {
-        navigate('/dashboard', { replace: true });
+        if (data.user.role === 'parent') {
+          navigate('/parent/dashboard', { replace: true });
+        } else {
+          navigate('/dashboard', { replace: true });
+        }
       } else {
         navigate('/onboarding', { state: { email: formData.email } });
       }
@@ -728,21 +737,30 @@ const [showPassword, setShowPassword] = useState(false);
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
 
-        // 👇 ADD THIS: Select a random message and fire the Toast
-      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
-      
+      // 👇 Replace the random message logic with a simple success toast
       Toast.fire({
         icon: 'success',
         iconColor: '#5B7B5B',
-        title: randomMessage
+        title: 'Login successful! Welcome back. 🌱'
       });
       // 👆 END NEW CODE
 
-        if (data.hasOnboarded) {
-          navigate('/dashboard', { replace: true });
+        // if (data.hasOnboarded) {
+        //   navigate('/dashboard', { replace: true });
+        // } else {
+        //   navigate('/onboarding', { state: { email: data.user.email } });
+        // }
+
+        // 🌟 FIX 3: Check role and route to the correct dashboard!
+      if (data.hasOnboarded) {
+        if (data.user.role === 'parent') {
+          navigate('/parent/dashboard', { replace: true });
         } else {
-          navigate('/onboarding', { state: { email: data.user.email } });
+          navigate('/dashboard', { replace: true });
         }
+      } else {
+        navigate('/onboarding', { state: { email: formData.email } });
+      }
 
       } catch (err) {
         Swal.fire({ title: 'Google Login Error', text: err.message, icon: 'error', confirmButtonColor: '#5B7B5B' });
@@ -795,14 +813,21 @@ const [showPassword, setShowPassword] = useState(false);
       localStorage.setItem('user', JSON.stringify(data.user));
 
       // 👇 ADD THIS: Select a random message and fire the Toast
-      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+      // const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
       
+      // Toast.fire({
+      //   icon: 'success',
+      //   iconColor: '#5B7B5B',
+      //   title: randomMessage
+      // });
+      // 👆 END NEW CODE
+
+      // 👇 Replace the random message logic with a simple success toast
       Toast.fire({
         icon: 'success',
         iconColor: '#5B7B5B',
-        title: randomMessage
+        title: 'Login successful! Welcome back. 🌱'
       });
-      // 👆 END NEW CODE
 
       if (data.hasOnboarded) {
         navigate('/dashboard', { replace: true });
@@ -841,13 +866,12 @@ const [showPassword, setShowPassword] = useState(false);
       localStorage.setItem('user', JSON.stringify(data.user));
 
       // 👇 ADD THIS: Select a random message and fire the Toast
-      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
-      
-      Toast.fire({
-        icon: 'success',
-        iconColor: '#5B7B5B',
-        title: randomMessage
-      });
+   // 👇 Replace the random message logic with a simple success toast
+   Toast.fire({
+    icon: 'success',
+    iconColor: '#5B7B5B',
+    title: 'Login successful! Welcome back. 🌱'
+  });
       // 👆 END NEW CODE
 
       if (data.hasOnboarded) {
@@ -892,13 +916,13 @@ const [showPassword, setShowPassword] = useState(false);
       localStorage.setItem('user', JSON.stringify(data.user));
 
       // 👇 ADD THIS: Select a random message and fire the Toast
-      const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
-      
+      // 👇 Replace the random message logic with a simple success toast
       Toast.fire({
         icon: 'success',
         iconColor: '#5B7B5B',
-        title: randomMessage
+        title: 'Login successful! Welcome back. 🌱'
       });
+
       // 👆 END NEW CODE
 
       if (data.hasOnboarded) {

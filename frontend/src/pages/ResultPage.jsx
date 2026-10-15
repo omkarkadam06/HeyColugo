@@ -857,20 +857,33 @@ import {
   CalendarCheck, Shield, Sprout, Link, Book, BookOpen, Bot, 
   ChevronDown, Rocket, Pencil, Check, Home
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate ,useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export default function ResultPage() {
   const navigate = useNavigate();
+  const location = useLocation(); // 👈 Naya
+  const passedAttemptId = location.state?.attemptId; // 👈 Naya (Dashboard se aayi hui ID)
   const [animate, setAnimate] = useState(false);
 
   // --- DYNAMIC DATA STATES ---
   const [history, setHistory] = useState([]);
-  const [selectedAttemptId, setSelectedAttemptId] = useState("");
+  // const [selectedAttemptId, setSelectedAttemptId] = useState("");
   const [resultData, setResultData] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // 👇 UPDATE: Agar Dashboard se ID aayi hai, toh use default banao, warna khali chhod do
+  const [selectedAttemptId, setSelectedAttemptId] = useState(passedAttemptId || "");
+
+  const getScoreMeaning = (pct) => {
+    if (pct >= 90) return "Outstanding! You have completely mastered this topic. Keep shining! 🌟";
+    if (pct >= 75) return "Great job! Your concepts are really solid. Just a quick review of your mistakes and you are perfect. 🚀";
+    if (pct >= 50) return "Good effort! You are getting the hang of it. Focus on the incorrect answers and you will nail it next time. 👍";
+    if (pct >= 35) return "Every expert was once a beginner. Review your weak areas and try again, you've got this! 💡";
+    return "This topic is a bit tricky, but that's perfectly okay! Take a deep breath, revise the chapter, and give it another shot. 🌱";
+  };
 
   const getGreetingMessage = (score) => {
     if (score === 100) return "Flawless!";
@@ -925,6 +938,33 @@ export default function ResultPage() {
   }, []);
 
   // 2. Fetch History on mount
+  // useEffect(() => {
+  //   setAnimate(true);
+  //   const fetchHistory = async () => {
+  //     try {
+  //       const token = localStorage.getItem('token');
+  //       const response = await fetch(`${API_BASE_URL}/api/tests/history`, {
+  //         headers: { 'Authorization': `Bearer ${token}` }
+  //       });
+  //       if (response.ok) {
+  //         const data = await response.json();
+  //         setHistory(data);
+  //         if (data.length > 0) setSelectedAttemptId(data[0].attemptId);
+  //         else setLoading(false);
+  //       } else {
+  //         Swal.fire('Oops!', 'Failed to fetch test history.', 'error');
+  //         setLoading(false);
+  //       }
+  //     } catch (err) {
+  //       console.error("Error fetching history", err);
+  //       Swal.fire('Connection Error', 'Could not reach the server.', 'error');
+  //       setLoading(false);
+  //     }
+  //   };
+  //   fetchHistory();
+  // }, []);
+
+  // 2. Fetch History on mount
   useEffect(() => {
     setAnimate(true);
     const fetchHistory = async () => {
@@ -936,8 +976,14 @@ export default function ResultPage() {
         if (response.ok) {
           const data = await response.json();
           setHistory(data);
-          if (data.length > 0) setSelectedAttemptId(data[0].attemptId);
-          else setLoading(false);
+          
+          // 👇 UPDATE: First test tabhi select karo jab Dashboard se koi ID pass nahi hui
+          if (!passedAttemptId && data.length > 0) {
+            setSelectedAttemptId(data[0].attemptId);
+          } else if (data.length === 0) {
+            setLoading(false);
+          }
+          
         } else {
           Swal.fire('Oops!', 'Failed to fetch test history.', 'error');
           setLoading(false);
@@ -949,8 +995,8 @@ export default function ResultPage() {
       }
     };
     fetchHistory();
-  }, []);
-
+  }, [passedAttemptId]); // 👈 Array mein passedAttemptId add kar do
+  
   // 3. Fetch Detailed Test Data when dropdown changes
   useEffect(() => {
     if (!selectedAttemptId) return;
@@ -1318,9 +1364,12 @@ export default function ResultPage() {
             <div className="bg-gradient-to-br from-[#FFF9F5] to-orange-50 rounded-[24px] p-4 sm:p-5 border border-orange-100 flex flex-col items-center text-center relative shadow-sm group">
               <Sparkles className="absolute top-4 right-4 w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
               <h4 className="font-bold text-neutral-900 mb-1.5 flex items-center gap-1.5 text-xs sm:text-sm"><Lightbulb className="w-3.5 h-3.5 text-amber-500"/> What this score means</h4>
+              
+              {/* 🌟 DYNAMIC MESSAGE CALLED HERE */}
               <p className="text-[10px] sm:text-[11px] text-neutral-600 font-medium leading-relaxed mb-3 px-1">
-                {percentage >= 80 ? "You're understanding the concepts beautifully. Excellent work!" : "Every expert was a beginner. Review your weak areas and try again!"}
+                {getScoreMeaning(percentage)}
               </p>
+              
               <img src="/assets/Caracters/ResultSeed2.webp" alt="Happy Mascot" className="w-20 h-20 sm:w-28 sm:h-28 object-contain mt-auto group-hover:-translate-y-1 transition-transform duration-500 drop-shadow-sm" />
             </div>
 

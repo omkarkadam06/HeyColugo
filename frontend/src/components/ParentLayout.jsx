@@ -536,6 +536,7 @@ import {
   LogOut, Plus, CheckCircle2, UserCircle, BookOpen, Clock, Shield
 } from 'lucide-react';
 
+
 // 🌟 Navigation definition mapped with intelligent scroll fallbacks
 const PARENT_NAV_ITEMS = [
   { id: 'parent/dashboard', label: 'Overview', icon: Home, type: 'route' },
@@ -561,9 +562,12 @@ export default function ParentLayout() {
   const token = localStorage.getItem('token');
   const rawUser = localStorage.getItem("user");
 
+  
   if (!token || !rawUser) {
     return <Navigate to="/login" replace />;
   }
+
+  
 
   const [user, setUser] = useState(() => JSON.parse(rawUser));
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(true);
@@ -579,9 +583,11 @@ export default function ParentLayout() {
   const [showMessagesModal, setShowMessagesModal] = useState(false);
 
   // 🌟 Dynamic Connected Children State
-  const [connectedChildren, setConnectedChildren] = useState([
-    { id: 1, name: 'Shivay', grade: '10th Grade', active: true }
-  ]);
+  // const [connectedChildren, setConnectedChildren] = useState([
+  //   { id: 1, name: 'Shivay', grade: '10th Grade', active: true }
+  // ]);
+
+  const [connectedChildren, setConnectedChildren] = useState([]);
   
   const activeChild = connectedChildren.find(c => c.active) || connectedChildren[0];
 
@@ -602,6 +608,8 @@ export default function ParentLayout() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+
 
   // 🌟 Universal Navigation & Intelligent Scroll Handler
   const handleNavClick = (item) => {
@@ -651,26 +659,81 @@ export default function ParentLayout() {
   };
 
   // 🌟 Child Selection Handler
-  const handleSelectChild = (childId) => {
-    const selectedChild = connectedChildren.find(c => c.id === childId);
-    setConnectedChildren(prev => prev.map(c => ({
-      ...c,
-      active: c.id === childId
-    })));
-    setShowChildModal(false);
+  // const handleSelectChild = (childId) => {
+  //   const selectedChild = connectedChildren.find(c => c.id === childId);
+  //   setConnectedChildren(prev => prev.map(c => ({
+  //     ...c,
+  //     active: c.id === childId
+  //   })));
+  //   setShowChildModal(false);
     
-    // Switch Toast Notification
-    Swal.fire({
-      title: 'Switched Profile',
-      text: `Dashboard is now showing data for ${selectedChild.name}.`,
-      icon: 'success',
-      toast: true,
-      position: 'top-end',
-      showConfirmButton: false,
-      timer: 3000,
-      timerProgressBar: true
-    });
+  //   // Switch Toast Notification
+  //   Swal.fire({
+  //     title: 'Switched Profile',
+  //     text: `Dashboard is now showing data for ${selectedChild.name}.`,
+  //     icon: 'success',
+  //     toast: true,
+  //     position: 'top-end',
+  //     showConfirmButton: false,
+  //     timer: 3000,
+  //     timerProgressBar: true
+  //   });
+  // };
+
+// 🌟 FETCH REAL CHILDREN FROM BACKEND
+useEffect(() => {
+  const fetchChildren = async () => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/my-children`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const savedChildId = localStorage.getItem('activeChildId');
+        
+        const updatedList = data.map(child => ({
+          ...child,
+          active: savedChildId ? child.id === savedChildId : false
+        }));
+
+        // If no child is active yet, make the first one active by default
+        if (!updatedList.find(c => c.active) && updatedList.length > 0) {
+          updatedList[0].active = true;
+          localStorage.setItem('activeChildId', updatedList[0].id);
+        }
+        
+        setConnectedChildren(updatedList);
+      }
+    } catch (error) {
+      console.error("Failed to load children list", error);
+    }
   };
+  fetchChildren();
+}, [token]);
+
+// Update handleSelectChild to save to local storage
+const handleSelectChild = (childId) => {
+  localStorage.setItem('activeChildId', childId); // 🌟 Save choice!
+  const selectedChild = connectedChildren.find(c => c.id === childId);
+  
+  setConnectedChildren(prev => prev.map(c => ({
+    ...c,
+    active: c.id === childId
+  })));
+  setShowChildModal(false);
+  
+  Swal.fire({
+    title: 'Switched Profile',
+    text: `Dashboard is now showing data for ${selectedChild.name}.`,
+    icon: 'success',
+    toast: true,
+    position: 'top-end',
+    showConfirmButton: false,
+    timer: 2000
+  });
+};
+
 
   // 🌟 Connect New Child Flow (Email -> OTP -> Add to List)
   const handleConnectNewChild = async () => {
@@ -952,7 +1015,8 @@ export default function ParentLayout() {
         </header>
 
         <div className="flex-1 overflow-y-auto hide-scroll relative">
-          <Outlet />
+         {/* 🌟 PASS ACTIVE CHILD DOWN TO DASHBOARD */}
+         <Outlet context={{ activeChildId: activeChild?.id, activeChildName: activeChild?.name }} />
         </div>
       </main>
 
