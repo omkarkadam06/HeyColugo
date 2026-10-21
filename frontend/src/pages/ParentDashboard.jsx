@@ -2964,7 +2964,7 @@ export default function ParentDashboard() {
                     Emotional balance supports better learning.
                   </p>
                 </div>
-
+{/* 
                 <div className="flex items-center gap-1 bg-white/80 backdrop-blur-md p-1 rounded-full border border-neutral-200/60 shadow-2xs shrink-0" title="Preview Mood Atmospheres">
                   {[
                     { key: 'thriving', dot: 'bg-emerald-500', label: 'Joyful' },
@@ -2984,7 +2984,7 @@ export default function ParentDashboard() {
                       <span className={`w-2.5 h-2.5 rounded-full ${m.dot}`} />
                     </button>
                   ))}
-                </div>
+                </div> */}
               </div>
 
               <div className="relative z-10 flex flex-col items-center justify-center my-1 flex-1">

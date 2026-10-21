@@ -1380,7 +1380,7 @@ export default function Dashboard() {
   const scrollContainerRef = useRef(null);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-
+const [pauseMarquee, setPauseMarquee] = useState(false);
   const [stats, setStats] = useState({
     testsTaken: 0,
     daysConsistent: 0,
@@ -1960,27 +1960,48 @@ export default function Dashboard() {
       {/* --- MAIN CONTENT AREA --- */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden relative transition-all duration-300">
 
-        {/* 🌟 NOTE OF THE DAY BANNER 🌟 */}
-        <div className="animate-slide-up-fade bg-gradient-to-r from-emerald-50 via-white to-emerald-50/30 border border-emerald-100 rounded-[18px] sm:rounded-[24px] p-3.5 sm:p-5 mb-4 sm:mb-6 flex items-center gap-3 sm:gap-4 shadow-sm relative overflow-hidden group">
+    {/* 🌟 SINGLE-LINE SCROLLING NOTE BANNER 🌟 */}
+<div 
+  onClick={() => setPauseMarquee(!pauseMarquee)}
+  className="animate-slide-up-fade  backdrop-blur-md  py-1.5 px-2.5 sm:py-2 sm:px-3 mb-3 sm:mb-4 flex items-center gap-2 shadow-sm relative overflow-hidden cursor-pointer group"
+>
+  {/* Custom CSS for Marquee & Fade Edges */}
+  <style dangerouslySetInnerHTML={{
+    __html: `
+    @keyframes marqueeScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-120%); }
+    }
+    .animate-marquee {
+      display: inline-block;
+      animation: marqueeScroll 15s linear infinite;
+    }
+    .fade-edges {
+      -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+      mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+    }
+  `}} />
 
-          {/* Animated Background Glow */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-200/20 rounded-full blur-2xl group-hover:scale-110 transition-transform duration-700" />
+  {/* Fixed Left Icon */}
+  <div className="w-6 h-6 rounded-full bg-emerald-100/60 flex items-center justify-center shrink-0 relative z-20 border border-emerald-200/50">
+    <Sparkles className="w-3 h-3 text-emerald-600" />
+  </div>
 
-          {/* Sparkle Icon Box */}
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-[12px] sm:rounded-[14px] bg-white border border-emerald-100 flex items-center justify-center shrink-0 shadow-sm relative z-10">
-            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-500 fill-emerald-100/50" />
-          </div>
+  {/* Static Label (Optional, visible only on slightly bigger screens to save mobile space) */}
+  <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-emerald-600/80 shrink-0 z-20 hidden sm:block">
+    Note:
+  </span>
 
-          {/* Note Content */}
-          <div className="relative z-10 min-w-0 flex-1">
-            <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-0.5 sm:mb-1">
-              Note of the Day
-            </h4>
-            <p className="text-xs sm:text-sm font-bold text-neutral-800 leading-snug">
-              "{getDailyNote()}"
-            </p>
-          </div>
-        </div>
+  {/* Scrolling Text Container */}
+  <div className="flex-1 overflow-hidden relative flex items-center fade-edges">
+    <div 
+      className="animate-marquee whitespace-nowrap text-[10px] sm:text-[11px] font-bold text-neutral-800 leading-none group-hover:[animation-play-state:paused]"
+      style={{ animationPlayState: pauseMarquee ? 'paused' : '' }}
+    >
+      "{getDailyNote()}"
+    </div>
+  </div>
+</div>
 
 
         {/* Dashboard Scrollable Content */}
