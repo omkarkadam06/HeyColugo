@@ -22,7 +22,10 @@ app.get('/', (req, res) => {
 });
 
 // Connect to MongoDB Atlas using your secure URI variable
-mongoose.connect(process.env.MONGO_URI)
+mongoose.connect(process.env.MONGO_URI, {
+    serverSelectionTimeoutMS: 5000, // 5 second mein fail ho jayega agar net nahi hai (Default 10s hota hai)
+    socketTimeoutMS: 45000, // Active query ke liye timeout
+  })
     .then(() => console.log('🚀 Connected to MongoDB Atlas successfully!'))
     .catch((err) => console.error('❌ MongoDB connection error:', err));
 

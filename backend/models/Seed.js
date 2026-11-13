@@ -75,11 +75,6 @@ const SeedSchema = new mongoose.Schema({
     of: String, // Stores strings like "Great", "Tired", "Stressed"
     default: {} // Defaults to an empty object {}
   },
-//   earnedBadges: [{
-//     badgeName: { type: String, required: true },
-//     count: { type: Number, default: 1 },
-//     lastEarned: { type: Date, default: Date.now }
-//   }],
 // 👇 UPDATED: Now tracks WHO sent the badge and WHAT type they are
 earnedBadges: [{
     badgeId: { type: String }, // e.g., 'kept_going', 'consistency'

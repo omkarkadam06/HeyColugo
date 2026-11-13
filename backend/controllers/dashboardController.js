@@ -215,14 +215,73 @@ exports.getTopicStats = async (req, res) => {
     // ==========================================
     // 3.8 EXTRACT COMPANION TREE DATA & EVOLUTION
     // ==========================================
+    // let companionTree = null;
+    
+    // if (profile && profile.treeLibraryId) {
+    //   const treeBase = profile.treeLibraryId;
+    //   const allStages = treeBase.stages || [];
+      
+    //   // 🌟 LIFETIME XP ENGINE 🌟
+    //   // 🌟 FIX: Added 'completed' so MCQs and Self-Checks grant XP
+    //   const lifetimeTests = await TestAttempt.countDocuments({
+    //     userId: activeUserId,
+    //     status: { $in: ['submitted', 'evaluated', 'completed'] }
+    //   });
+      
+    //   const lifetimeBreaks = profile?.wellbeingHistory?.length || 0;
+
+    //   // Calculate Total XP
+    //   const totalXP = (lifetimeTests * 10) + (lifetimeBreaks * 2);
+
+    //   // Define Level Milestones
+    //   const xpGoals = [0, 50, 150, 300, 500, 800, 1200, 1700, 2500, 4000];
+
+    //   // Figure out current level based on XP
+    //   let calculatedLevel = 1;
+    //   for (let i = 0; i < xpGoals.length; i++) {
+    //     if (totalXP >= xpGoals[i]) {
+    //       calculatedLevel = i + 1; 
+    //     } else {
+    //       break; 
+    //     }
+    //   }
+
+    //   // Ensure we don't go past maximum stages in database
+    //   const maxLevel = allStages.length > 0 ? allStages.length : 1;
+    //   if (calculatedLevel > maxLevel) calculatedLevel = maxLevel;
+
+    //   const currentStage = allStages.length > 0 ? allStages[calculatedLevel - 1] : {};
+
+    //   // Send data to frontend
+    //   companionTree = {
+    //     customName: profile.seedName || "My Tree",
+    //     species: treeBase.name || "Mystery Tree",
+    //     subtitle: treeBase.subtitle || "Every effort bears fruit",
+
+    //     logo: treeBase.logo || "",
+        
+    //     currentLevel: calculatedLevel,
+    //     maxLevel: maxLevel,
+    //     totalXP: totalXP, 
+    //     nextLevelXP: xpGoals[calculatedLevel] || "Max", 
+        
+    //     stageLabel: currentStage.label || "Seedling", 
+    //     stageImage: currentStage.img || treeBase.logo || "", 
+        
+    //     allStages: allStages 
+    //   };
+    // }
+
+
+    // ==========================================
+    // 3.8 EXTRACT COMPANION TREE DATA & EVOLUTION (Updated for SVG Tree)
+    // ==========================================
     let companionTree = null;
     
     if (profile && profile.treeLibraryId) {
       const treeBase = profile.treeLibraryId;
-      const allStages = treeBase.stages || [];
       
       // 🌟 LIFETIME XP ENGINE 🌟
-      // 🌟 FIX: Added 'completed' so MCQs and Self-Checks grant XP
       const lifetimeTests = await TestAttempt.countDocuments({
         userId: activeUserId,
         status: { $in: ['submitted', 'evaluated', 'completed'] }
@@ -233,42 +292,45 @@ exports.getTopicStats = async (req, res) => {
       // Calculate Total XP
       const totalXP = (lifetimeTests * 10) + (lifetimeBreaks * 2);
 
-      // Define Level Milestones
-      const xpGoals = [0, 50, 150, 300, 500, 800, 1200, 1700, 2500, 4000];
+      // 🌟 NEW: Adjusted for MyTree.jsx (6 Stages: 0 to 5) 🌟
+      const xpGoals = [0, 50, 150, 350, 700, 1200]; // 6 Milestones
 
-      // Figure out current level based on XP
-      let calculatedLevel = 1;
+      // Figure out current SVG stage (0 to 5)
+      let svgStage = 0;
       for (let i = 0; i < xpGoals.length; i++) {
         if (totalXP >= xpGoals[i]) {
-          calculatedLevel = i + 1; 
+          svgStage = i; 
         } else {
           break; 
         }
       }
 
-      // Ensure we don't go past maximum stages in database
-      const maxLevel = allStages.length > 0 ? allStages.length : 1;
-      if (calculatedLevel > maxLevel) calculatedLevel = maxLevel;
+      // 🌟 MAP DB TREE NAME TO SVG TYPES 🌟
+      // MyTree supports: 'mango', 'apple', 'orange', 'cherry', 'gulmohar'
+      const dbTreeName = (treeBase.name || "").toLowerCase();
+      let svgTreeType = "apple"; // Default fallback
+      if (dbTreeName.includes("mango")) svgTreeType = "mango";
+      else if (dbTreeName.includes("orange")) svgTreeType = "orange";
+      else if (dbTreeName.includes("cherry")) svgTreeType = "cherry";
+      else if (dbTreeName.includes("gulmohar") || dbTreeName.includes("flower")) svgTreeType = "gulmohar";
 
-      const currentStage = allStages.length > 0 ? allStages[calculatedLevel - 1] : {};
+      const STAGES_LABELS = ["Seed", "Germination", "Sapling", "Young tree", "Growing tree", "Full tree"];
 
       // Send data to frontend
       companionTree = {
         customName: profile.seedName || "My Tree",
         species: treeBase.name || "Mystery Tree",
         subtitle: treeBase.subtitle || "Every effort bears fruit",
-
-        logo: treeBase.logo || "",
         
-        currentLevel: calculatedLevel,
-        maxLevel: maxLevel,
+        // 👇 NEW PROPS FOR MyTree.jsx 👇
+        svgStage: svgStage,         // Number: 0 to 5
+        svgTreeType: svgTreeType,   // String: "mango", "apple", etc.
+        stageLabel: STAGES_LABELS[svgStage], // String: "Growing tree"
+        
+        currentLevel: svgStage + 1,
+        maxLevel: xpGoals.length,
         totalXP: totalXP, 
-        nextLevelXP: xpGoals[calculatedLevel] || "Max", 
-        
-        stageLabel: currentStage.label || "Seedling", 
-        stageImage: currentStage.img || treeBase.logo || "", 
-        
-        allStages: allStages 
+        nextLevelXP: xpGoals[svgStage + 1] || "Max"
       };
     }
 
