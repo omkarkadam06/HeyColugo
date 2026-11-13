@@ -933,10 +933,10 @@ const SUBJECT_MAP_COMBINED = {
     { id: 'english', label: "English", icon: BookOpenText },
   ],
   '10th_cbse': [
-    { id: 'science', label: "Science (PCB)", icon: Microscope },
-    { id: 'maths', label: "Mathematics", icon: Pi },
-    { id: 'social', label: "Social Science", icon: Globe },
-    { id: 'english', label: "English", icon: BookOpenText },
+    { id: 'Science', label: "Science (PCB)", icon: Microscope },
+    { id: 'Mathematics', label: "Mathematics", icon: Pi },
+    { id: 'Social Science', label: "Social Science", icon: Globe },
+    { id: 'English Language and Literature', label: "English", icon: BookOpenText },
   ],
   '9th_icse': [
     { id: 'science', label: "Science (PCB)", icon: Microscope },

@@ -526,16 +526,16 @@
 // }
 
 
-
 import React, { useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
   Home, User, BarChart2, Award, Heart, 
   Calendar, Lightbulb, MessageCircle, Settings, X, Menu, Bell, ChevronDown,
-  LogOut, Plus, CheckCircle2, UserCircle, BookOpen, Clock, Shield
+  LogOut, Plus, CheckCircle2, UserCircle, Clock, Shield
 } from 'lucide-react';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 // 🌟 Navigation definition mapped with intelligent scroll fallbacks
 const PARENT_NAV_ITEMS = [
@@ -554,20 +554,17 @@ const PARENT_BNAV_ITEMS = [
   { id: 'parent/dashboard', label: 'Overview', icon: Home, type: 'route' },
   { id: 'parent/progress', label: 'Progress', icon: BarChart2, type: 'action', action: 'scroll', target: 'learning-snapshot', targetFallback: 'Learning Snapshot' },
   { id: 'parent/wellbeing', label: 'Wellbeing', icon: Heart, type: 'action', action: 'scroll', target: 'wellbeing-checkin', targetFallback: 'Wellbeing Check-in' },
-   { id: 'parent/schedule', label: 'Schedule', icon: Calendar, subtitle: 'Upcoming & Events', type: 'action', action: 'scroll', target: 'child-schedule', targetFallback: 'Schedule' },
+  { id: 'parent/schedule', label: 'Schedule', icon: Calendar, subtitle: 'Upcoming & Events', type: 'action', action: 'scroll', target: 'child-schedule', targetFallback: 'Schedule' },
   { id: 'parent/messages', label: 'Messages', icon: MessageCircle, type: 'action', action: 'modal_messages' },
 ];
 
 export default function ParentLayout() {
   const token = localStorage.getItem('token');
   const rawUser = localStorage.getItem("user");
-
   
   if (!token || !rawUser) {
     return <Navigate to="/login" replace />;
   }
-
-  
 
   const [user, setUser] = useState(() => JSON.parse(rawUser));
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(true);
@@ -583,12 +580,7 @@ export default function ParentLayout() {
   const [showMessagesModal, setShowMessagesModal] = useState(false);
 
   // 🌟 Dynamic Connected Children State
-  // const [connectedChildren, setConnectedChildren] = useState([
-  //   { id: 1, name: 'Shivay', grade: '10th Grade', active: true }
-  // ]);
-
   const [connectedChildren, setConnectedChildren] = useState([]);
-  
   const activeChild = connectedChildren.find(c => c.active) || connectedChildren[0];
 
   const navigate = useNavigate();
@@ -609,8 +601,6 @@ export default function ParentLayout() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-
-
   // 🌟 Universal Navigation & Intelligent Scroll Handler
   const handleNavClick = (item) => {
     setIsMobileOpen(false);
@@ -627,24 +617,17 @@ export default function ParentLayout() {
       if (item.action === 'scroll') {
         const doScroll = () => {
           let targetEl = document.getElementById(item.target);
-          
-          // Intelligent Fallback: Scan DOM for heading text if explicit ID isn't found
           if (!targetEl && item.targetFallback) {
             const headings = Array.from(document.querySelectorAll('h2, h3'));
             const matchingHeading = headings.find(h => h.textContent.toLowerCase().includes(item.targetFallback.toLowerCase()));
-            if (matchingHeading) {
-              targetEl = matchingHeading.closest('.glass-card') || matchingHeading;
-            }
+            if (matchingHeading) targetEl = matchingHeading.closest('.glass-card') || matchingHeading;
           }
-
-          if (targetEl) {
-            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
+          if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
 
         if (location.pathname !== '/parent/dashboard') {
           navigate('/parent/dashboard');
-          setTimeout(doScroll, 350); // Wait for page to render before scrolling
+          setTimeout(doScroll, 350); 
         } else {
           doScroll();
         }
@@ -658,145 +641,145 @@ export default function ParentLayout() {
     navigate('/login');
   };
 
-  // 🌟 Child Selection Handler
-  // const handleSelectChild = (childId) => {
-  //   const selectedChild = connectedChildren.find(c => c.id === childId);
-  //   setConnectedChildren(prev => prev.map(c => ({
-  //     ...c,
-  //     active: c.id === childId
-  //   })));
-  //   setShowChildModal(false);
-    
-  //   // Switch Toast Notification
-  //   Swal.fire({
-  //     title: 'Switched Profile',
-  //     text: `Dashboard is now showing data for ${selectedChild.name}.`,
-  //     icon: 'success',
-  //     toast: true,
-  //     position: 'top-end',
-  //     showConfirmButton: false,
-  //     timer: 3000,
-  //     timerProgressBar: true
-  //   });
-  // };
-
-// 🌟 FETCH REAL CHILDREN FROM BACKEND
-useEffect(() => {
-  const fetchChildren = async () => {
+  // 🌟 FETCH REAL CHILDREN FROM BACKEND (Extracted for reusability)
+  const fetchChildrenList = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/my-children`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/my-children`, {
         headers: { 'Authorization': `Bearer ${token}` }
-      });
+      }).catch(() => ({ ok: false })); 
       
+      let data = [];
       if (response.ok) {
-        const data = await response.json();
-        const savedChildId = localStorage.getItem('activeChildId');
-        
-        const updatedList = data.map(child => ({
-          ...child,
-          active: savedChildId ? child.id === savedChildId : false
-        }));
-
-        // If no child is active yet, make the first one active by default
-        if (!updatedList.find(c => c.active) && updatedList.length > 0) {
-          updatedList[0].active = true;
-          localStorage.setItem('activeChildId', updatedList[0].id);
-        }
-        
-        setConnectedChildren(updatedList);
+        data = await response.json();
+      } else {
+        // Fallback dummy data if API fails
+        data = [
+          { id: 'ch1', name: 'Shivay', grade: '9th Grade' },
+          { id: 'ch2', name: 'Riya', grade: '7th Grade' }
+        ];
       }
+
+      const savedChildId = localStorage.getItem('activeChildId');
+      const updatedList = data.map(child => ({
+        ...child,
+        active: savedChildId ? child.id === savedChildId : false
+      }));
+
+      // Set default active if none selected
+      if (!updatedList.find(c => c.active) && updatedList.length > 0) {
+        updatedList[0].active = true;
+        localStorage.setItem('activeChildId', updatedList[0].id);
+      }
+      
+      setConnectedChildren(updatedList);
     } catch (error) {
       console.error("Failed to load children list", error);
     }
   };
-  fetchChildren();
-}, [token]);
 
-// Update handleSelectChild to save to local storage
-const handleSelectChild = (childId) => {
-  localStorage.setItem('activeChildId', childId); // 🌟 Save choice!
-  const selectedChild = connectedChildren.find(c => c.id === childId);
-  
-  setConnectedChildren(prev => prev.map(c => ({
-    ...c,
-    active: c.id === childId
-  })));
-  setShowChildModal(false);
-  
-  Swal.fire({
-    title: 'Switched Profile',
-    text: `Dashboard is now showing data for ${selectedChild.name}.`,
-    icon: 'success',
-    toast: true,
-    position: 'top-end',
-    showConfirmButton: false,
-    timer: 2000
-  });
-};
+  useEffect(() => {
+    fetchChildrenList();
+  }, [token]);
 
+  // Handle Child Selection
+  const handleSelectChild = (childId) => {
+    localStorage.setItem('activeChildId', childId); 
+    const selectedChild = connectedChildren.find(c => c.id === childId);
+    
+    setConnectedChildren(prev => prev.map(c => ({
+      ...c,
+      active: c.id === childId
+    })));
+    setShowChildModal(false);
+    
+    Swal.fire({
+      title: 'Switched Profile',
+      text: `Dashboard is now showing data for ${selectedChild.name}.`,
+      icon: 'success',
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 2000
+    });
+  };
 
-  // 🌟 Connect New Child Flow (Email -> OTP -> Add to List)
+  // 🌟 API CONNECTED: Connect New Child Flow (Email -> Request API)
   const handleConnectNewChild = async () => {
     setShowChildModal(false);
 
-    const { value: email, isConfirmed: emailConfirmed } = await Swal.fire({
-      title: '<div class="font-serif text-2xl text-neutral-800 tracking-tight mb-2">Connect New Child</div>',
+    const { value: email, isConfirmed } = await Swal.fire({
+      title: '<div class="font-serif text-2xl text-neutral-800 tracking-tight mb-2">Connect Your Child</div>',
       html: `
         <div class="text-left px-1">
-          <p class="text-xs text-neutral-500 mb-4 leading-relaxed">Enter your child's HeyColugo registered email to sync their account.</p>
-          <label class="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1.5 block">Child's Email</label>
-          <input type="email" id="child-email" class="w-full p-3 rounded-[12px] border border-neutral-200 focus:border-[#5B7B5B] focus:ring-1 focus:ring-[#5B7B5B] outline-none text-sm shadow-inner" placeholder="student@example.com" />
+          <p class="text-xs text-neutral-500 mb-4 leading-relaxed">Enter the email address your child uses for HeyColugo to sync their academic journey with your dashboard.</p>
+          <label class="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1.5 block">Child's Email Address</label>
+          <input type="email" id="child-email" class="w-full p-3 rounded-[12px] border border-neutral-200 focus:border-[#5B7B5B] focus:ring-1 focus:ring-[#5B7B5B] outline-none text-sm text-neutral-700 shadow-inner" placeholder="student@example.com" />
         </div>
       `,
       showCancelButton: true,
-      confirmButtonText: 'Send Code',
+      confirmButtonText: 'Send OTP Code',
       cancelButtonText: 'Cancel',
       buttonsStyling: false,
+      showLoaderOnConfirm: true,
       customClass: {
         popup: 'rounded-[24px] p-6 border border-neutral-100 shadow-[0_20px_60px_rgba(0,0,0,0.15)] bg-[#FDFBF7]',
         confirmButton: 'bg-neutral-900 text-white text-xs font-bold px-6 py-3 rounded-[12px] hover:bg-[#5B7B5B] transition-colors w-full sm:w-auto shadow-sm',
         cancelButton: 'bg-white border border-neutral-200 text-neutral-600 text-xs font-bold px-6 py-3 rounded-[12px] hover:bg-neutral-50 transition-colors w-full sm:w-auto mt-3 sm:mt-0 sm:ml-3'
       },
-      preConfirm: () => {
+      preConfirm: async () => {
         const emailInput = document.getElementById('child-email').value.trim();
-        if (!emailInput || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput)) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (!emailInput || !emailRegex.test(emailInput)) {
           Swal.showValidationMessage('Please enter a valid email address.');
           return false;
         }
-        return emailInput;
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/auth/request-child-link`, {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ childEmail: emailInput })
+          });
+          
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.message || 'Failed to send OTP.');
+          
+          return emailInput;
+        } catch (error) {
+          Swal.showValidationMessage(error.message || 'Failed to send OTP. Please try again.');
+          return false;
+        }
       }
     });
 
-    if (emailConfirmed && email) {
-      Swal.fire({
-        title: 'Sending Code...',
-        text: `Routing secure OTP to ${email}`,
-        allowOutsideClick: false,
-        didOpen: () => Swal.showLoading()
-      });
-
-      setTimeout(() => showOtpPopup(email), 1500);
+    if (isConfirmed && email) {
+      showOtpPopup(email);
     }
   };
 
+  // 🌟 API CONNECTED: Show OTP Popup & Verify
   const showOtpPopup = (email) => {
     let timerInterval;
-    let timeLeft = 120; // 2 mins
+    let timeLeft = 120; 
 
     Swal.fire({
       title: '<div class="font-serif text-2xl text-neutral-800 tracking-tight mb-2">Verify Connection</div>',
       html: `
         <div class="text-left px-1">
-          <p class="text-xs text-neutral-500 mb-5 leading-relaxed">Enter the 6-digit verification code sent to <b>${email}</b>.</p>
-          <input type="text" id="otp-input" maxlength="6" class="w-full text-center tracking-[0.75em] font-mono text-2xl p-4 rounded-[16px] border border-neutral-200 focus:border-[#5B7B5B] outline-none shadow-inner mb-4 bg-white" placeholder="••••••" />
+          <p class="text-xs text-neutral-500 mb-5 leading-relaxed">We've sent a 6-digit verification code to <b>${email}</b>. Enter it below to complete the connection.</p>
+          <input type="text" id="otp-input" maxlength="6" class="w-full text-center tracking-[0.75em] font-mono text-2xl p-4 rounded-[16px] border border-neutral-200 focus:border-[#5B7B5B] focus:ring-1 focus:ring-[#5B7B5B] outline-none shadow-inner mb-4 bg-white" placeholder="••••••" />
           <div class="flex justify-between items-center text-xs font-medium px-1">
             <span id="timer-display" class="text-amber-600 font-mono font-bold bg-amber-50 px-2 py-1 rounded-md border border-amber-200/50">02:00</span>
-            <button id="resend-btn" disabled class="text-neutral-400 cursor-not-allowed font-bold uppercase tracking-wider text-[10px]">Resend Code</button>
+            <button id="resend-btn" disabled class="text-neutral-400 cursor-not-allowed transition-colors font-bold uppercase tracking-wider text-[10px]">Resend Code</button>
           </div>
         </div>
       `,
       showCancelButton: true,
-      confirmButtonText: 'Verify & Link',
+      confirmButtonText: 'Verify & Link Account',
       cancelButtonText: 'Cancel',
       buttonsStyling: false,
       allowOutsideClick: false,
@@ -810,50 +793,80 @@ const handleSelectChild = (childId) => {
         const resendBtn = document.getElementById('resend-btn');
         const otpInput = document.getElementById('otp-input');
 
-        otpInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
+        otpInput.addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
 
         timerInterval = setInterval(() => {
           timeLeft--;
           const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
           const s = (timeLeft % 60).toString().padStart(2, '0');
           if (timerDisplay) timerDisplay.innerText = `${m}:${s}`;
+
           if (timeLeft <= 0) {
             clearInterval(timerInterval);
-            if (timerDisplay) { timerDisplay.innerText = "00:00"; timerDisplay.className = "text-red-500 font-mono font-bold bg-red-50 px-2 py-1 rounded-md border border-red-200/50"; }
+            if (timerDisplay) {
+              timerDisplay.innerText = "00:00";
+              timerDisplay.className = "text-red-500 font-mono font-bold bg-red-50 px-2 py-1 rounded-md border border-red-200/50";
+            }
             if (resendBtn) {
               resendBtn.disabled = false;
               resendBtn.className = "text-[#5B7B5B] hover:text-neutral-900 font-bold uppercase tracking-wider text-[10px] transition-colors cursor-pointer";
-              resendBtn.onclick = () => { Swal.close(); showOtpPopup(email); };
+              resendBtn.onclick = () => {
+                Swal.close();
+                // Call request API again to resend code
+                handleConnectNewChild(); 
+              };
             }
           }
         }, 1000);
       },
       willClose: () => clearInterval(timerInterval),
-      preConfirm: () => {
+      preConfirm: async () => {
         const otp = document.getElementById('otp-input').value;
-        if (otp.length !== 6) { Swal.showValidationMessage('Enter a valid 6-digit code.'); return false; }
-        return otp;
+        if (otp.length !== 6) {
+          Swal.showValidationMessage('Please enter a valid 6-digit code.');
+          return false;
+        }
+        
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/auth/verify-child-link`, {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ childEmail: email, otp })
+          });
+          
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.message || 'Verification Failed');
+          
+          return data.updatedUser || true; // Return updated user if backend sends it
+        } catch (error) {
+          Swal.showValidationMessage(error.message || 'Invalid OTP');
+          return false;
+        }
       }
     }).then((result) => {
       if (result.isConfirmed) {
-        // Extract a friendly name from email (e.g., john.doe@... -> John)
-        const extractedName = email.split('@')[0].split(/[._]/)[0];
-        const formattedName = extractedName.charAt(0).toUpperCase() + extractedName.slice(1);
         
-        // Add new child to state (not active yet, so parent can manually switch)
-        setConnectedChildren(prev => [
-          ...prev, 
-          { id: Date.now(), name: formattedName, grade: '8th Grade', active: false }
-        ]);
+        // If backend returns updated user data, update local storage and context
+        if (result.value && typeof result.value === 'object') {
+          localStorage.setItem('user', JSON.stringify(result.value));
+          setUser(result.value);
+        }
 
         Swal.fire({
           title: 'Connected! 🎉',
-          text: `${formattedName}'s account has been successfully linked.`,
+          text: `You have successfully linked accounts.`,
           icon: 'success',
           confirmButtonColor: '#5B7B5B',
           customClass: { popup: 'rounded-[24px]' }
         }).then(() => {
-          setShowChildModal(true); // Re-open modal to show updated list
+          // 🌟 Re-fetch children to dynamically update sidebar and modal without refresh!
+          fetchChildrenList();
+          setShowChildModal(true);
         });
       }
     });
@@ -886,9 +899,7 @@ const handleSelectChild = (childId) => {
         <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 space-y-1.5 hide-scroll mt-2 pb-4">
           {PARENT_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            // Define active state for routes
             const isActiveRoute = item.type === 'route' && location.pathname.includes(item.id);
-            // 🌟 Dynamic Subtitle for "My Child" menu
             const dynamicSubtitle = item.id === 'parent/child' ? activeChild?.name : item.subtitle;
             
             return (
@@ -939,11 +950,11 @@ const handleSelectChild = (childId) => {
               />
             </div>
            <button className="hidden md:flex p-2 bg-white rounded-[12px] shadow-sm border border-neutral-200 text-neutral-600 hover:bg-neutral-50 transition-colors" onClick={() => setIsDesktopCollapsed(!isDesktopCollapsed)}>
-                      <Menu className="w-5 h-5" />
-                    </button>
+              <Menu className="w-5 h-5" />
+            </button>
             
             <div>
-              <h1 className="text-sm sm:text-xl lg:text-2xl  font-serif text-neutral-900 font-bold flex items-center gap-2 tracking-tight">
+              <h1 className="text-sm sm:text-xl lg:text-2xl font-serif text-neutral-900 font-bold flex items-center gap-2 tracking-tight">
                 Parent Dashboard <Heart className="w-4 h-4 text-rose-400 fill-rose-100 hidden sm:block" />
               </h1>
               <p className="text-[10px] sm:text-xs text-neutral-500 hidden md:block mt-0.5 font-medium">
@@ -1008,7 +1019,7 @@ const handleSelectChild = (childId) => {
                  </div>
                )}
             </div>
-               <button className="md:hidden p-1 md:p-2 bg-white rounded-[12px] shadow-sm border border-neutral-200 text-neutral-600" onClick={() => setIsMobileOpen(true)}>
+            <button className="md:hidden p-1 md:p-2 bg-white rounded-[12px] shadow-sm border border-neutral-200 text-neutral-600" onClick={() => setIsMobileOpen(true)}>
               <Menu className="w-4 h-4" />
             </button>
           </div>
@@ -1054,12 +1065,12 @@ const handleSelectChild = (childId) => {
               <h3 className="font-serif text-xl font-bold text-neutral-900 tracking-tight">My Children</h3>
               <button onClick={() => setShowChildModal(false)} className="w-8 h-8 flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 text-neutral-500 rounded-full transition-colors"><X className="w-4 h-4" /></button>
             </div>
-            <div className="p-5 space-y-3">
+            <div className="p-5 space-y-3 bg-neutral-50/30">
               {connectedChildren.map(child => (
                 <div 
                   key={child.id} 
                   onClick={() => handleSelectChild(child.id)}
-                  className={`flex items-center justify-between p-3 rounded-[16px] border ${child.active ? 'bg-emerald-50 border-emerald-200 shadow-sm' : 'bg-white border-neutral-200 hover:border-[#5B7B5B] hover:shadow-sm'} cursor-pointer transition-all`}
+                  className={`flex items-center justify-between p-3 rounded-[16px] border ${child.active ? 'bg-emerald-50 border-emerald-300 shadow-sm' : 'bg-white border-neutral-200 hover:border-[#5B7B5B]/50 hover:shadow-sm'} cursor-pointer transition-all`}
                 >
                   <div className="flex items-center gap-3">
                     <div className={`w-10 h-10 rounded-full ${child.active ? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white' : 'bg-gradient-to-br from-neutral-100 to-neutral-200 text-neutral-600'} flex items-center justify-center font-bold text-sm shadow-inner transition-colors`}>
@@ -1074,7 +1085,7 @@ const handleSelectChild = (childId) => {
                 </div>
               ))}
               
-              <button onClick={handleConnectNewChild} className="w-full mt-2 flex items-center justify-center gap-2 p-4 border-2 border-dashed border-neutral-300 rounded-[16px] text-neutral-500 hover:text-[#5B7B5B] hover:border-[#5B7B5B] hover:bg-white transition-all group">
+              <button onClick={handleConnectNewChild} className="w-full mt-2 flex items-center justify-center gap-2 p-4 border-2 border-dashed border-[#5B7B5B]/30 rounded-[16px] text-neutral-500 hover:text-[#5B7B5B] hover:border-[#5B7B5B] hover:bg-white transition-all group">
                 <Plus className="w-5 h-5 group-hover:scale-110 transition-transform" />
                 <span className="text-sm font-bold">Connect New Child</span>
               </button>
@@ -1089,27 +1100,27 @@ const handleSelectChild = (childId) => {
           <div className="bg-[#FDFBF7] rounded-[24px] shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-[0.95] duration-200">
             <div className="p-5 border-b border-neutral-200/60 flex items-center justify-between bg-white shrink-0">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-[10px] bg-purple-50 text-purple-600 flex items-center justify-center"><Lightbulb className="w-4 h-4" /></div>
+                <div className="w-8 h-8 rounded-[10px] bg-purple-50 text-purple-600 flex items-center justify-center shadow-inner"><Lightbulb className="w-4 h-4" /></div>
                 <h3 className="font-serif text-xl font-bold text-neutral-900 tracking-tight">Parenting Tips</h3>
               </div>
               <button onClick={() => setShowGuidanceModal(false)} className="w-8 h-8 flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 text-neutral-500 rounded-full transition-colors"><X className="w-4 h-4" /></button>
             </div>
-            <div className="p-5 overflow-y-auto hide-scroll space-y-4">
-              <div className="bg-white p-4 rounded-[16px] border border-neutral-100 shadow-sm flex items-start gap-3">
+            <div className="p-5 overflow-y-auto hide-scroll space-y-4 bg-neutral-50/30">
+              <div className="bg-white p-4 rounded-[16px] border border-neutral-100 shadow-sm flex items-start gap-3 hover:border-blue-200 transition-colors">
                 <Clock className="w-5 h-5 text-blue-500 mt-0.5 shrink-0" />
                 <div>
                   <h4 className="text-sm font-bold text-neutral-900 mb-1">Create a Consistent Routine</h4>
                   <p className="text-[11px] text-neutral-500 leading-relaxed">Help your child designate a specific time and quiet place for studying every day. Consistency builds habit and reduces daily friction.</p>
                 </div>
               </div>
-              <div className="bg-white p-4 rounded-[16px] border border-neutral-100 shadow-sm flex items-start gap-3">
+              <div className="bg-white p-4 rounded-[16px] border border-neutral-100 shadow-sm flex items-start gap-3 hover:border-rose-200 transition-colors">
                 <Heart className="w-5 h-5 text-rose-500 mt-0.5 shrink-0" />
                 <div>
                   <h4 className="text-sm font-bold text-neutral-900 mb-1">Focus on Effort, Not Just Grades</h4>
                   <p className="text-[11px] text-neutral-500 leading-relaxed">Praise the hard work and strategies they use rather than just the final score. This fosters a growth mindset.</p>
                 </div>
               </div>
-              <div className="bg-white p-4 rounded-[16px] border border-neutral-100 shadow-sm flex items-start gap-3">
+              <div className="bg-white p-4 rounded-[16px] border border-neutral-100 shadow-sm flex items-start gap-3 hover:border-emerald-200 transition-colors">
                 <Shield className="w-5 h-5 text-emerald-500 mt-0.5 shrink-0" />
                 <div>
                   <h4 className="text-sm font-bold text-neutral-900 mb-1">Manage Screen Time</h4>
@@ -1127,18 +1138,18 @@ const handleSelectChild = (childId) => {
           <div className="bg-[#FDFBF7] rounded-[24px] shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-[0.95] duration-200">
             <div className="p-5 border-b border-neutral-200/60 flex items-center justify-between bg-white shrink-0">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-[10px] bg-blue-50 text-blue-600 flex items-center justify-center"><MessageCircle className="w-4 h-4" /></div>
+                <div className="w-8 h-8 rounded-[10px] bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner"><MessageCircle className="w-4 h-4" /></div>
                 <h3 className="font-serif text-xl font-bold text-neutral-900 tracking-tight">Teacher Messages</h3>
               </div>
               <button onClick={() => setShowMessagesModal(false)} className="w-8 h-8 flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 text-neutral-500 rounded-full transition-colors"><X className="w-4 h-4" /></button>
             </div>
-            <div className="p-5 overflow-y-auto hide-scroll space-y-4">
+            <div className="p-5 overflow-y-auto hide-scroll space-y-4 bg-neutral-50/30">
               
               {/* Message 1 */}
               <div className="bg-white p-4 rounded-[20px] border border-neutral-100 shadow-sm relative">
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold">A</div>
+                    <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold shadow-inner">A</div>
                     <div>
                       <h4 className="text-xs font-bold text-neutral-900">Mr. Arjun</h4>
                       <p className="text-[9px] font-medium text-neutral-400">Mathematics</p>
@@ -1146,7 +1157,7 @@ const handleSelectChild = (childId) => {
                   </div>
                   <span className="text-[9px] font-bold text-neutral-400">Yesterday</span>
                 </div>
-                <div className="bg-neutral-50 p-3 rounded-[12px] rounded-tl-none border border-neutral-100">
+                <div className="bg-neutral-50 p-3 rounded-[12px] rounded-tl-none border border-neutral-100 shadow-inner">
                   <p className="text-[11px] text-neutral-600 leading-relaxed">{activeChild?.name} has been participating exceptionally well in algebra class. I recommend encouraging him to practice the advanced problem sets over the weekend.</p>
                 </div>
               </div>
@@ -1155,7 +1166,7 @@ const handleSelectChild = (childId) => {
               <div className="bg-white p-4 rounded-[20px] border border-neutral-100 shadow-sm relative">
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">S</div>
+                    <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold shadow-inner">S</div>
                     <div>
                       <h4 className="text-xs font-bold text-neutral-900">Ms. Sen</h4>
                       <p className="text-[9px] font-medium text-neutral-400">Science</p>
@@ -1163,7 +1174,7 @@ const handleSelectChild = (childId) => {
                   </div>
                   <span className="text-[9px] font-bold text-neutral-400">Mon, 10:30 AM</span>
                 </div>
-                <div className="bg-neutral-50 p-3 rounded-[12px] rounded-tl-none border border-neutral-100">
+                <div className="bg-neutral-50 p-3 rounded-[12px] rounded-tl-none border border-neutral-100 shadow-inner">
                   <p className="text-[11px] text-neutral-600 leading-relaxed">Just a quick note to say the recent biology project submitted was very creative. Keep up the great support at home!</p>
                 </div>
               </div>

@@ -1149,7 +1149,7 @@ export default function ResultPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl sm:text-2xl md:text-3xl font-serif text-neutral-900 font-bold flex items-center gap-1.5 sm:gap-2 tracking-tight">
-                Great effort, Omkar! <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-[#7C9A7B]" />
+                Great effort <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-[#7C9A7B]" />
               </h1>
               <p className="text-[10px] sm:text-xs text-neutral-500 mt-0.5 sm:mt-1 font-medium">
                 You showed up, you tried, you grew. That's what matters.
@@ -1708,7 +1708,7 @@ export default function ResultPage() {
           </div>
           <div className="z-10 flex-1">
             <h3 className="font-serif text-[#4A644A] font-bold text-lg sm:text-2xl mb-1 flex items-center justify-center sm:justify-start gap-1.5 tracking-tight">
-              You are growing every day, Omkar! <Leaf className="w-4 h-4 sm:w-5 sm:h-5" />
+              You are growing every day <Leaf className="w-4 h-4 sm:w-5 sm:h-5" />
             </h3>
             <p className="text-[10px] sm:text-xs text-[#5B7B5B] font-medium leading-relaxed max-w-xl">We're proud of your effort. Let's keep going — your best is yet to come!</p>
           </div>
