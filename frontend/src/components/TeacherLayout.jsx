@@ -394,7 +394,7 @@ export default function TeacherLayout() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
-            <div className="hidden lg:flex items-center gap-2 bg-white border border-neutral-200 px-4 py-2 rounded-full shadow-sm text-xs text-neutral-600 font-bold tracking-wide">
+            <div className="hidden lg:flex items-center gap-2 bg-white   px-4 py-2 rounded-full  text-xs text-neutral-600 font-bold tracking-wide">
               <Calendar className="w-3.5 h-3.5" /> {formattedDate}
             </div>
 

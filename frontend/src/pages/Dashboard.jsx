@@ -940,7 +940,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className=" text-green p-3 rounded-[12px] flex items-center justify-center gap-2 mt-3 border-2 border-[#5B7B5B] shadow-[0_0_15px_rgba(91,123,91,0.3)] transition-all duration-300 hover:border-[#7C9A7B] hover:shadow-[0_0_20px_rgba(124,154,123,0.5)]">
+                <div className=" text-green p-3 rounded-[12px] flex items-center justify-center gap-2 mt-3   transition-all duration-300 hover:border-[#7C9A7B] hover:shadow-[0_0_20px_rgba(124,154,123,0.5)]">
                   <p className="text-[9px] sm:text-[10px] font-bold tracking-wide text-[#5B7B5B]">
                     Building a strong habit. Keep going!
                   </p>

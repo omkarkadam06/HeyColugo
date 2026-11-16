@@ -890,7 +890,7 @@ export default function UserLayout() {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-4">
-            <div className="hidden lg:flex items-center gap-2 bg-[#F0F5F0] border border-[#5B7B5B]/20 px-4 py-2 rounded-full shadow-inner text-xs text-[#5B7B5B] font-bold tracking-wide">
+            <div className="hidden lg:flex items-center gap-2   px-4 py-2 rounded-full  text-xs text-[#5B7B5B] font-bold tracking-wide">
               <Calendar className="w-3.5 h-3.5" /> {formattedDate}
             </div>
 
