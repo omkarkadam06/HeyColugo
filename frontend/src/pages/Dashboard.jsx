@@ -149,6 +149,8 @@ export default function Dashboard() {
   const [parentBadges, setParentBadges] = useState([]);
   const [teacherBadges, setTeacherBadges] = useState([]);
 
+  const [familyNotes, setFamilyNotes] = useState([]);
+
   // 🌟 TEMPORARY DEBUG CONTROLS (Testing ke baad hata dena)
   const [useDebug, setUseDebug] = useState(false);
   const [debugStage, setDebugStage] = useState(0);
@@ -267,6 +269,7 @@ export default function Dashboard() {
         setRhythmData(data.rhythm);
         setStats(data.weeklyStats);
         setCompanionTree(data.companionTree);
+        setFamilyNotes(data.familyNotes || []);
 
         const allBadges = data.earnedBadges || [];
 
@@ -1470,6 +1473,40 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
+
+            <div className="bg-[#FAF8F3] rounded-[24px] border border-neutral-200 p-4 sm:p-5 shadow-inner relative flex flex-col">
+  <div className="mb-3">
+    <h3 className="font-bold font-serif text-lg text-neutral-800 mb-0.5 flex items-center gap-2">
+      Notes from Family <Heart className="w-4 h-4 text-rose-400 fill-rose-100" />
+    </h3>
+    <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">
+      Little reminders that your family is cheering for you!
+    </p>
+  </div>
+
+  <div className="flex overflow-x-auto hide-scroll gap-4 pb-2 items-center">
+    {familyNotes.length > 0 ? (
+      familyNotes.map((note) => (
+        <div
+          key={note._id}
+          className={`shrink-0 w-28 h-28 sm:w-32 sm:h-32 ${note.bg || 'bg-yellow-100'} p-3 shadow-md transform ${note.rotation || 'rotate-1'} relative flex flex-col justify-center transition-transform hover:scale-105 hover:z-10`}
+        >
+          <div className="w-3 h-3 rounded-full bg-red-400/50 absolute top-2 left-1/2 -translate-x-1/2 shadow-inner"></div>
+          <p className="text-[10px] sm:text-xs font-bold text-neutral-800 text-center mt-3 leading-snug line-clamp-4">
+            {note.text}
+          </p>
+          <span className="absolute bottom-2 right-2 text-[8px] sm:text-[9px] font-black text-neutral-500 uppercase tracking-wide">
+            - {note.author}
+          </span>
+        </div>
+      ))
+    ) : (
+      <p className="text-xs text-neutral-400 italic py-4">
+        Notes from your parents will appear here.
+      </p>
+    )}
+  </div>
+</div>
 
             {/* Footer Branding */}
             <div className="pt-4 pb-4 flex items-center justify-center gap-2 text-neutral-400">

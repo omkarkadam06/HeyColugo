@@ -53,7 +53,7 @@ const SUBJECT_MAP_COMBINED = {
   '10th_state': ['science', 'maths', 'social', 'english'],
   '9th': ['science', 'maths', 'social', 'english', 'other_sub'],
   '10th': ['science', 'maths', 'social', 'english', 'other_sub'],
-  '11th_cbse': ['physics', 'chemistry', 'maths', 'biology', 'english', 'cs'],
+  '11th_cbse': ['Physics', 'Chemistry', 'Mathematics', 'Biology'],
   '12th_cbse': ['physics', 'chemistry', 'maths', 'biology', 'english', 'cs'],
   '11th_state': ['physics', 'chemistry', 'maths', 'biology', 'accounts', 'economics'],
   '12th_state': ['physics', 'chemistry', 'maths', 'biology', 'accounts', 'economics'],
@@ -177,6 +177,73 @@ const SYLLABUS_CATALOG = {
         { chapter: "Economics – Money and Credit", topics: ["Money", "Formal credit","Informal credit","Self-help groups","Terms of credit"] },
         { chapter: "Economics – Globalisation and the Indian Economy", topics: ["Globalisation", "Factors enabling globalisation","Production across countries","WTO","Fair globalisation"] },
         { chapter: "Economics – Consumer Rights", topics: ["Consumer awareness", "Consumer protection","Standardisation marks","Consumer responsibilities"] }
+      ]
+    },
+    '11th': {
+      Physics: [
+        { chapter: "Units and Measurements", topics: ["SI Units", "Dimensions"] },
+        { chapter: "Motion in a Straight Line", topics: ["Displacement", "Velocity", "Acceleration"] },
+        { chapter: "Motion in a Plane", topics: ["Projectile Motion", "Vectors"] },
+        { chapter: "Laws of Motion", topics: ["Newton’s First Law", "Newton’s Second Law", "Friction"] },
+        { chapter: "Work, Energy and Power", topics: ["Work", "Kinetic Energy", "Power"] },
+        { chapter: "System of Particles and Rotational Motion", topics: ["Centre of Mass", "Torque", "Moment of Inertia"] },
+        { chapter: "Gravitation", topics: ["Universal Law", "Acceleration due to Gravity"] },
+        { chapter: "Mechanical Properties of Solids", topics: ["Stress"] },
+        { chapter: "Mechanical Properties of Fluids", topics: ["Pressure", "Bernoulli Principle"] },
+        { chapter: "Thermal Properties of Matter", topics: ["Specific Heat"] },
+        { chapter: "Thermodynamics", topics: ["First Law"] },
+        { chapter: "Kinetic Theory", topics: ["Ideal Gas"] },
+        { chapter: "Oscillations", topics: ["Simple Harmonic Motion"] }
+      ],
+      Chemistry: [
+        { chapter: "Some Basic Concepts of Chemistry", topics: ["Mole Concept", "Molar Mass"] },
+        { chapter: "Structure of Atom", topics: ["Atomic Number", "Isotopes", "Quantum Numbers"] },
+        { chapter: "Classification of Elements", topics: ["Periodic Law", "Atomic Radius"] },
+        { chapter: "Chemical Bonding", topics: ["Ionic Bond", "Covalent Bond", "Hybridisation"] },
+        { chapter: "States of Matter", topics: ["Gas Laws", "Ideal Gas Equation"] },
+        { chapter: "Thermodynamics", topics: ["Enthalpy", "First Law"] },
+        { chapter: "Equilibrium", topics: ["Dynamic Equilibrium", "Le Chatelier Principle"] },
+        { chapter: "Redox Reactions", topics: ["Oxidation", "Reduction"] },
+        { chapter: "Hydrogen", topics: ["Hydrides"] },
+        { chapter: "The s-Block Elements", topics: ["Alkali Metals"] },
+        { chapter: "The p-Block Elements", topics: ["Group 13"] },
+        { chapter: "Organic Chemistry: Basic Principles", topics: ["Catenation", "Functional Groups"] },
+        { chapter: "Hydrocarbons", topics: ["Alkanes"] },
+        { chapter: "Environmental Chemistry", topics: ["Greenhouse Effect"] }
+      ],
+      Mathematics: [
+        { chapter: "Sets", topics: ["Set Operations", "Intersection"] },
+        { chapter: "Relations and Functions", topics: ["Function"] },
+        { chapter: "Trigonometric Functions", topics: ["Radians", "Identity"] },
+        { chapter: "Complex Numbers", topics: ["Imaginary Unit", "Conjugate"] },
+        { chapter: "Linear Inequalities", topics: ["Inequality Rule"] },
+        { chapter: "Permutations and Combinations", topics: ["Factorial", "Permutation"] },
+        { chapter: "Binomial Theorem", topics: ["Binomial Coefficient"] },
+        { chapter: "Sequences and Series", topics: ["Arithmetic Progression", "Geometric Progression"] },
+        { chapter: "Straight Lines", topics: ["Slope", "Point-Slope Form"] },
+        { chapter: "Conic Sections", topics: ["Circle", "Parabola"] },
+        { chapter: "Introduction to 3D Geometry", topics: ["Distance Formula"] },
+        { chapter: "Limits and Derivatives", topics: ["Limit", "Derivative"] },
+        { chapter: "Mathematical Reasoning", topics: ["Negation"] },
+        { chapter: "Statistics", topics: ["Mean", "Variance"] },
+        { chapter: "Probability", topics: ["Sample Space", "Complement"] }
+      ],
+      Biology: [
+        { chapter: "The Living World", topics: ["Taxonomy", "Binomial Nomenclature"] },
+        { chapter: "Biological Classification", topics: ["Five Kingdoms", "Viruses"] },
+        { chapter: "Plant Kingdom", topics: ["Algae", "Bryophytes", "Pteridophytes"] },
+        { chapter: "Animal Kingdom", topics: ["Symmetry", "Coelom"] },
+        { chapter: "Morphology of Flowering Plants", topics: ["Root", "Flower"] },
+        { chapter: "Anatomy of Flowering Plants", topics: ["Xylem", "Phloem"] },
+        { chapter: "Cell: The Unit of Life", topics: ["Cell Theory", "Mitochondria"] },
+        { chapter: "Biomolecules", topics: ["Enzymes"] },
+        { chapter: "Cell Cycle and Cell Division", topics: ["Mitosis", "Meiosis"] },
+        { chapter: "Transport in Plants", topics: ["Osmosis"] },
+        { chapter: "Mineral Nutrition", topics: ["Nitrogen Fixation"] },
+        { chapter: "Photosynthesis in Higher Plants", topics: ["Light Reaction", "Calvin Cycle"] },
+        { chapter: "Respiration in Plants", topics: ["Glycolysis"] },
+        { chapter: "Plant Growth and Development", topics: ["Auxin"] },
+        { chapter: "Digestion and Absorption", topics: ["Small Intestine"] }
       ]
     },
     '12th': {
@@ -304,16 +371,53 @@ const SYLLABUS_CATALOG = {
 };
 
 // --- HELPER: Safe Syllabus Lookup ---
-const getSyllabusForSubject = (board, grade, subject) => {
-  let cleanBoard = String(board || 'cbse').toLowerCase();
-  let cleanGrade = String(grade || '7th').toLowerCase();
-  if (cleanGrade.includes('_')) cleanGrade = cleanGrade.split('_')[0];
+// const getSyllabusForSubject = (board, grade, subject) => {
+//   let cleanBoard = String(board || 'cbse').toLowerCase();
+//   let cleanGrade = String(grade || '7th').toLowerCase();
+//   if (cleanGrade.includes('_')) cleanGrade = cleanGrade.split('_')[0];
 
-  if (SYLLABUS_CATALOG[cleanBoard]?.[cleanGrade]?.[subject]) return SYLLABUS_CATALOG[cleanBoard][cleanGrade][subject];
-  if (SYLLABUS_CATALOG.cbse?.[cleanGrade]?.[subject]) return SYLLABUS_CATALOG.cbse[cleanGrade][subject];
+//   if (SYLLABUS_CATALOG[cleanBoard]?.[cleanGrade]?.[subject]) return SYLLABUS_CATALOG[cleanBoard][cleanGrade][subject];
+//   if (SYLLABUS_CATALOG.cbse?.[cleanGrade]?.[subject]) return SYLLABUS_CATALOG.cbse[cleanGrade][subject];
+
+//   return [
+//     { chapter: `${SUBJECT_META[subject]?.label || String(subject).toUpperCase()} - Core Concepts`, topics: ["Fundamental Principles", "Problem Solving", "Applied Practice"] }
+//   ];
+// };
+const getSyllabusForSubject = (board, grade, subject) => {
+  const cleanBoard = String(board || 'cbse').trim().toLowerCase();
+
+  // Normalize "11", "Class 11", "11th_cbse", "11th Grade" -> "11th"
+  const gradeMatch = String(grade || '7th').match(/\d+/);
+  const cleanGrade = gradeMatch ? `${gradeMatch[0]}th` : String(grade || '7th').trim().toLowerCase();
+
+  const classCatalog =
+    SYLLABUS_CATALOG[cleanBoard]?.[cleanGrade] ||
+    SYLLABUS_CATALOG.cbse?.[cleanGrade];
+
+  if (classCatalog && subject) {
+    // 1. Direct match
+    if (classCatalog[subject]) return classCatalog[subject];
+
+    // 2. Case-insensitive + alias match (e.g. "physics" -> "Physics", "maths" -> "Mathematics")
+    const cleanSub = String(subject).trim().toLowerCase();
+    const matchedKey = Object.keys(classCatalog).find((key) => {
+      const k = key.toLowerCase();
+      return (
+        k === cleanSub ||
+        (cleanSub === 'maths' && k === 'mathematics') ||
+        (cleanSub === 'english' && k.includes('english')) ||
+        (cleanSub === 'social' && k.includes('social'))
+      );
+    });
+
+    if (matchedKey) return classCatalog[matchedKey];
+  }
 
   return [
-    { chapter: `${SUBJECT_META[subject]?.label || String(subject).toUpperCase()} - Core Concepts`, topics: ["Fundamental Principles", "Problem Solving", "Applied Practice"] }
+    {
+      chapter: `${SUBJECT_META[subject]?.label || String(subject).toUpperCase()} - Core Concepts`,
+      topics: ["Fundamental Principles", "Problem Solving", "Applied Practice"]
+    }
   ];
 };
 

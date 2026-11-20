@@ -897,7 +897,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   CheckCircle2, User, Users, BookOpen, GraduationCap, 
-  Building, Globe, Target, Trophy, Smile, Meh, Frown, 
+  Building, Globe, Target, Trophy, Smile, Meh, Frown, Dna,
   Sun, Moon, Brain, PenTool, Eye, Layout, ChevronRight, ChevronLeft, Backpack, PencilRuler, Calculator, Microscope, Atom, Sparkles, Landmark, Library, Map, Compass, Shapes, Stethoscope, Cpu, Briefcase, ClipboardList, Medal, Star, CloudRain, TrendingUp, Wind, FlaskConical, Sprout, Pi, BookOpenText, MoreHorizontal, Timer, Scale, Hourglass, Heart, ArrowRight, X
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -937,6 +937,12 @@ const SUBJECT_MAP_COMBINED = {
     { id: 'Mathematics', label: "Mathematics", icon: Pi },
     { id: 'Social Science', label: "Social Science", icon: Globe },
     { id: 'English Language and Literature', label: "English", icon: BookOpenText },
+  ],
+  '11th_cbse': [
+    { id: 'Physics', label: "Physics", icon: Atom },
+    { id: 'Chemistry', label: "Chemistry", icon: FlaskConical },
+    { id: 'Mathematics', label: "Mathematics", icon: Pi },
+    { id: 'Biology', label: "Biology", icon: Dna },
   ],
   '9th_icse': [
     { id: 'science', label: "Science (PCB)", icon: Microscope },

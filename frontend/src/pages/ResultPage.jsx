@@ -859,6 +859,7 @@ import {
 } from 'lucide-react';
 import { useNavigate ,useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
+import MyTree from './MyTree';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -1065,11 +1066,11 @@ export default function ResultPage() {
 
   // --- DYNAMIC TREE GROWTH LOGIC ---
   const getTreeGrowth = () => {
-    if (!companionTree || !companionTree.allStages) return null;
+    if (!companionTree) return null;
 
-    const xpGoals = [0, 50, 150, 300, 500, 800, 1200, 1700, 2500, 4000];
-    const afterXP = companionTree.totalXP;
-    const beforeXP = Math.max(0, afterXP - 10); 
+    const xpGoals = [0, 50, 150, 300, 500, 600];
+    const afterXP = Number(companionTree.totalXP) || 0;
+    const beforeXP = Math.max(0, afterXP - 10);
 
     const calculateLevel = (xp) => {
       let level = 1;
@@ -1077,40 +1078,41 @@ export default function ResultPage() {
         if (xp >= xpGoals[i]) level = i + 1;
         else break;
       }
-      return Math.min(level, companionTree.maxLevel);
+      return Math.min(level, companionTree.maxLevel || 6);
     };
 
     const beforeLevel = calculateLevel(beforeXP);
     const currentLevel = calculateLevel(afterXP);
     const didLevelUp = currentLevel > beforeLevel;
-    
-    const isMaxLevel = currentLevel >= companionTree.maxLevel;
+
+    const maxLevel = companionTree.maxLevel || 6;
+    const isMaxLevel = currentLevel >= maxLevel;
     const nextLevel = isMaxLevel ? currentLevel : currentLevel + 1;
 
-    const currentStage = companionTree.allStages[currentLevel - 1] || {};
-    const nextStage = companionTree.allStages[nextLevel - 1] || currentStage;
+    const stages = companionTree.allStages || [];
+    const currentStage = stages[currentLevel - 1] || {};
+    const nextStage = stages[nextLevel - 1] || currentStage;
 
-    const remainingXP = companionTree.nextLevelXP !== "Max" 
-      ? companionTree.nextLevelXP - afterXP 
-      : 0;
+    const nextXP = companionTree.nextLevelXP === "Max" ? 600 : (Number(companionTree.nextLevelXP) || 600);
+    const remainingXP = companionTree.nextLevelXP !== "Max" ? Math.max(0, nextXP - afterXP) : 0;
 
     return {
       current: {
         level: currentLevel,
         label: currentStage.label || "Seedling",
-        img: currentStage.img || companionTree.stageImage
       },
       next: {
         level: nextLevel,
         label: nextStage.label || "Fully Grown",
-        img: nextStage.img || companionTree.stageImage
       },
       didLevelUp,
       isMaxLevel,
       xpGained: 10,
       currentXP: afterXP,
-      nextLevelXP: companionTree.nextLevelXP,
-      remainingXP
+      nextLevelXP: nextXP,
+      remainingXP,
+      svgTreeType: companionTree.svgTreeType || "apple",
+      badgeCount: (resultData?.earnedBadges?.length || 0),
     };
   };
 
@@ -1232,8 +1234,9 @@ export default function ResultPage() {
           </div>
         </div>
 
-        {/* --- GROWTH TREE CARD (Mobile Optimized) --- */}
-        {treeGrowth && (
+        
+       {/* --- GROWTH TREE CARD (Mobile Optimized) --- */}
+       {treeGrowth && (
           <div className="glass-card rounded-[24px] sm:rounded-[32px] p-4 sm:p-6 animate-slide-up-fade relative overflow-hidden" style={{ animationDelay: '0.2s' }}>
             <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-100/40 rounded-full mix-blend-multiply blur-3xl opacity-60 pointer-events-none"></div>
             <div className="absolute bottom-0 left-0 w-48 h-48 bg-amber-100/30 rounded-full mix-blend-multiply blur-3xl opacity-40 pointer-events-none"></div>
@@ -1252,10 +1255,22 @@ export default function ResultPage() {
               <div className="flex flex-col items-center p-2.5 sm:p-5 bg-white/90 backdrop-blur-md border border-[#5B7B5B]/20 rounded-[20px] w-[40%] sm:w-[35%] relative shadow-sm">
                 {treeGrowth.didLevelUp && <Sparkles className="absolute top-2 right-2 w-3 h-3 text-amber-500 animate-pulse" />}
                 <p className="text-[7px] sm:text-[9px] font-black text-neutral-400 uppercase tracking-widest mb-1.5 sm:mb-3">Current Status</p>
-                <div className="relative  mb-2">
+                
+                {/* Explicit size container for MyTree SVG */}
+                {/* 1. CURRENT STATUS CARD tree container */}
+                <div className="relative w-32 h-32 sm:w-44 sm:h-44 mb-2 flex items-end justify-center overflow-visible">
                   <div className="absolute bottom-0 w-full h-2 bg-gradient-to-b from-neutral-100 to-transparent rounded-full blur-[2px]"></div>
-                  <img src={treeGrowth.current.img} alt="Current Level" className="w-full h-full object-contain relative z-10 drop-shadow-md" />
+                  <div className="w-[130%] h-[130%] relative z-10 flex items-end justify-center">
+                    <MyTree
+                      xp={treeGrowth.currentXP}
+                      type={treeGrowth.svgTreeType}
+                      badgeCount={treeGrowth.badgeCount}
+                      weather="fresh"
+                      playBirdSound={false}
+                    />
+                  </div>
                 </div>
+
                 <span className="text-[10px] sm:text-xs font-black text-[#5B7B5B] leading-tight">Level {treeGrowth.current.level}</span>
                 <span className="text-[7px] sm:text-[8px] font-bold text-[#5B7B5B] uppercase tracking-wider bg-[#F0F5F0] px-1.5 py-0.5 rounded-md mt-0.5 truncate w-full text-center">{treeGrowth.current.label}</span>
               </div>
@@ -1287,9 +1302,21 @@ export default function ResultPage() {
               {/* 3. NEXT STATUS CARD */}
               <div className="flex flex-col items-center p-2.5 sm:p-5 bg-white/50 border border-dashed border-neutral-200/80 rounded-[20px] w-[40%] sm:w-[35%] relative">
                 <p className="text-[7px] sm:text-[9px] font-black text-neutral-400 uppercase tracking-widest mb-1.5 sm:mb-3">{treeGrowth.isMaxLevel ? "Final Form" : "Next Evolution"}</p>
-                <div className="relative  mb-2">
-                  <img src={treeGrowth.next.img} alt="Next Level" className={`w-full h-full object-contain drop-shadow-sm ${!treeGrowth.isMaxLevel ? 'opacity-40 grayscale-[50%]' : ''}`} />
+                
+                {/* Explicit size container for Next Evolution preview */}
+                {/* 3. NEXT STATUS CARD tree container */}
+                <div className={`relative w-32 h-32 sm:w-44 sm:h-44 mb-2 flex items-end justify-center overflow-visible ${!treeGrowth.isMaxLevel ? 'opacity-60' : ''}`}>
+                  <div className="w-[130%] h-[130%] relative z-10 flex items-end justify-center">
+                    <MyTree
+                      xp={treeGrowth.isMaxLevel ? 600 : treeGrowth.nextLevelXP}
+                      type={treeGrowth.svgTreeType}
+                      badgeCount={treeGrowth.badgeCount}
+                      weather="fresh"
+                      playBirdSound={false}
+                    />
+                  </div>
                 </div>
+
                 <span className="text-[9px] sm:text-[11px] font-bold text-neutral-400 leading-tight">Level {treeGrowth.next.level}</span>
                 <span className="text-[6px] sm:text-[7px] font-bold text-neutral-400 uppercase bg-neutral-100/80 px-1.5 py-0.5 rounded-md mt-0.5 truncate w-full text-center">{treeGrowth.next.label}</span>
               </div>

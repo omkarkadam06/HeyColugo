@@ -1985,22 +1985,46 @@ import {
   Trophy, ChevronLeft, ChevronRight, ArrowRight, Compass, Brain, CalendarCheck, 
   Leaf, Shield, Link, Book, Star, Microscope, Pi, BookOpenText, Landmark, 
   FlaskConical, Atom, Shapes, Globe, User, Award, ArrowUpRight, Quote,
-  Users, Sparkles
+  Users, Sparkles,Sprout,Calculator,TrendingUp,Cpu,Briefcase,MoreHorizontal
 } from 'lucide-react';
+
+import MyTree from './MyTree';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-const SUBJECT_META = {
-  science: { label: "Science", icon: Microscope },
-  maths: { label: "Mathematics", icon: Pi },
-  english: { label: "English", icon: BookOpenText },
-  social: { label: "Social Science", icon: Globe },
-  physics: { label: "Physics", icon: Atom },
-  chemistry: { label: "Chemistry", icon: FlaskConical },
-  biology: { label: "Biology", icon: Leaf },
-  history: { label: "History", icon: Landmark },
-  other_sub: { label: "Other", icon: Shapes }
+const getSubjectMeta = (subject) => {
+  const clean = String(subject || "").trim().toLowerCase();
+
+  if (SUBJECT_META[clean]) return SUBJECT_META[clean];
+  if (clean.includes("math") && SUBJECT_META.maths) return SUBJECT_META.maths;
+  if ((clean.includes("social") || clean.includes("sst")) && SUBJECT_META.social) return SUBJECT_META.social;
+  if (clean.includes("science") && SUBJECT_META.science) return SUBJECT_META.science;
+  if (clean.includes("english") && SUBJECT_META.english) return SUBJECT_META.english;
+  if (clean.includes("physics") && SUBJECT_META.physics) return SUBJECT_META.physics;
+  if (clean.includes("chem") && SUBJECT_META.chemistry) return SUBJECT_META.chemistry;
+  if (clean.includes("bio") && SUBJECT_META.biology) return SUBJECT_META.biology;
+  if (clean.includes("hist") && SUBJECT_META.history) return SUBJECT_META.history;
+
+  return { label: subject || "Other", icon: Shapes };
 };
+
+const SUBJECT_META = {
+  'Science': { label: "Science", icon: Microscope },
+  'Mathematics': { label: "Mathematics", icon: Pi },
+  'English Language and Literature': { label: "English", icon: BookOpenText },
+  'Social Science': { label: "Social Science", icon: Globe },
+  'Physics': { label: "Physics", icon: Atom },
+  'Chemistry': { label: "Chemistry", icon: FlaskConical },
+  'Biology': { label: "Biology", icon: Sprout },
+  'History': { label: "History", icon: Landmark },
+  'Accountancy': { label: "Accountancy", icon: Calculator },
+  'Economics': { label: "Economics", icon: TrendingUp },
+  'Computer Science': { label: "Computer Science", icon: Cpu },
+  'Business Mgmt': { label: "Business Mgmt", icon: Briefcase },
+  'other_sub': { label: "Other", icon: MoreHorizontal }
+};
+
+
 
 const AVAILABLE_LINK_BADGES = [
   { id: 'kept_going', title: 'Kept Going\nBadge', flatTitle: 'Kept Going Badge', desc: 'For never giving up this week.', icon: Award, bg: 'bg-orange-50', border: 'border-orange-100/80', text: 'text-orange-500', badgeBg: 'bg-orange-100 text-orange-600' },
@@ -2094,10 +2118,7 @@ export default function ParentDashboard() {
   const [needsCareCount, setNeedsCareCount] = useState(0);
   const [wellbeingState, setWellbeingState] = useState('balanced');
   
-  const [familyNotes, setFamilyNotes] = useState([
-    { id: 1, text: "Believe in you always! ☀️", author: "Mom", bg: "bg-yellow-100", rotation: "-rotate-2" },
-    { id: 2, text: "Drink water and take breaks 💧", author: "Dad", bg: "bg-green-100", rotation: "rotate-3" }
-  ]);
+  const [familyNotes, setFamilyNotes] = useState([]);
 
   const [activeBadgeTab, setActiveBadgeTab] = useState('platform');
   const [showAllBadgesModal, setShowAllBadgesModal] = useState(false);
@@ -2134,7 +2155,8 @@ export default function ParentDashboard() {
           setTopicStats(dashData.garden || []);
           setCompanionTree(dashData.companionTree);
           setWeeklyStats(dashData.weeklyStats || { testsTaken: 0, topicsImproving: 0, mindfulBreaks: 0, daysConsistent: 0 });
-          
+          setFamilyNotes(dashData.familyNotes || []);
+
           // 🌟 DYNAMICALLY CHECK TODAY'S MOOD FROM SEED PROFILE
           const todayKey = new Date().toISOString().split('T')[0]; // Format: "2026-10-14"
           const studentMoodMap = dashData.moodHistory || {};
@@ -2206,7 +2228,7 @@ export default function ParentDashboard() {
   
                   return {
                       subject: subject,
-                      meta: SUBJECT_META[subject?.toLowerCase()] || SUBJECT_META.other_sub,
+                      meta: getSubjectMeta(subject),
                       config: { 
                           format: formatLabel, 
                           chapter: chaptersText, 
@@ -2262,37 +2284,112 @@ export default function ParentDashboard() {
     return dict[badgeName] || { icon: Trophy, color: "text-amber-500", bg: "from-amber-100 to-yellow-50" };
   };
 
+  // const getBehavioralGarden = () => {
+  //   return [
+  //     { 
+  //       label: 'Consistency', 
+  //       status: weeklyStats?.daysConsistent >= 3 ? 'Thriving' : 'Needs Care', 
+  //       img: weeklyStats?.daysConsistent >= 3 ? 'Thriving' : 'NeedCares', 
+  //       color: weeklyStats?.daysConsistent >= 3 ? 'text-emerald-500' : 'text-amber-500' 
+  //     },
+  //     { 
+  //       label: 'Confidence', 
+  //       status: overallGrowth >= 70 ? 'Growing' : 'Steady', 
+  //       img: overallGrowth >= 70 ? 'Thriving' : 'GrowingSteady', 
+  //       color: 'text-emerald-500' 
+  //     },
+  //     { 
+  //       label: 'Concepts', 
+  //       status: weeklyStats?.topicsImproving > 0 ? 'Improving' : 'Revision Needed', 
+  //       img: weeklyStats?.topicsImproving > 0 ? 'Thriving' : 'RevisionNeeded', 
+  //       color: weeklyStats?.topicsImproving > 0 ? 'text-emerald-500' : 'text-red-400' 
+  //     },
+  //     { 
+  //       label: 'Focus', 
+  //       status: weeklyStats?.testsTaken > 0 ? 'Good' : 'Needs Care', 
+  //       img: weeklyStats?.testsTaken > 0 ? 'GrowingSteady' : 'NeedCares', 
+  //       color: 'text-emerald-500' 
+  //     },
+  //     { 
+  //       label: 'Wellbeing', 
+  //       status: weeklyStats?.mindfulBreaks > 0 ? 'Balanced' : 'Steady', 
+  //       img: weeklyStats?.mindfulBreaks > 0 ? 'Thriving' : 'GrowingSteady', 
+  //       color: 'text-emerald-500' 
+  //     }
+  //   ];
+  // };
+
   const getBehavioralGarden = () => {
+    // 1-hr vs 3-hr Focus Logic
+    const shortAvg = weeklyStats?.shortTestAvg; // e.g., 78 (from <= 60 min tests)
+    const longAvg = weeklyStats?.longTestAvg;   // e.g., 42 (from >= 150 min tests)
+
+    let focusItem = {
+      label: 'Focus',
+      status: weeklyStats?.testsTaken > 0 ? 'Good' : 'Needs Care',
+      img: weeklyStats?.testsTaken > 0 ? 'GrowingSteady' : 'NeedCares',
+      color: weeklyStats?.testsTaken > 0 ? 'text-emerald-500' : 'text-amber-500',
+      note: weeklyStats?.testsTaken > 0 ? 'Maintaining steady focus in tests.' : 'No recent tests taken to measure focus.'
+    };
+
+    if (shortAvg != null && longAvg != null) {
+      const drop = shortAvg - longAvg;
+      if (shortAvg >= 65 && (longAvg < 50 || drop >= 20)) {
+        focusItem = {
+          label: 'Focus',
+          status: 'Needs Care',
+          img: 'NeedCares',
+          color: 'text-amber-500',
+          note: `Scores well in 1-hr tests (${shortAvg}%), but drops in 3-hr tests (${longAvg}%). Needs stamina practice.`
+        };
+      } else if (longAvg >= 70) {
+        focusItem = {
+          label: 'Focus',
+          status: 'Thriving',
+          img: 'Thriving',
+          color: 'text-emerald-500',
+          note: `Strong focus even in 3-hr tests (${longAvg}%).`
+        };
+      } else {
+        focusItem = {
+          label: 'Focus',
+          status: 'Steady',
+          img: 'GrowingSteady',
+          color: 'text-emerald-500',
+          note: `Consistent across 1-hr (${shortAvg}%) and 3-hr (${longAvg}%) tests.`
+        };
+      }
+    }
+
     return [
-      { 
-        label: 'Consistency', 
-        status: weeklyStats?.daysConsistent >= 3 ? 'Thriving' : 'Needs Care', 
-        img: weeklyStats?.daysConsistent >= 3 ? 'Thriving' : 'NeedCares', 
-        color: weeklyStats?.daysConsistent >= 3 ? 'text-emerald-500' : 'text-amber-500' 
+      {
+        label: 'Consistency',
+        status: weeklyStats?.daysConsistent >= 3 ? 'Thriving' : 'Needs Care',
+        img: weeklyStats?.daysConsistent >= 3 ? 'Thriving' : 'NeedCares',
+        color: weeklyStats?.daysConsistent >= 3 ? 'text-emerald-500' : 'text-amber-500',
+        note: `${weeklyStats?.daysConsistent || 0} consistent days this week.`
       },
-      { 
-        label: 'Confidence', 
-        status: overallGrowth >= 70 ? 'Growing' : 'Steady', 
-        img: overallGrowth >= 70 ? 'Thriving' : 'GrowingSteady', 
-        color: 'text-emerald-500' 
+      {
+        label: 'Confidence',
+        status: overallGrowth >= 70 ? 'Growing' : 'Steady',
+        img: overallGrowth >= 70 ? 'Thriving' : 'GrowingSteady',
+        color: 'text-emerald-500',
+        note: `Overall average is ${overallGrowth}%.`
       },
-      { 
-        label: 'Concepts', 
-        status: weeklyStats?.topicsImproving > 0 ? 'Improving' : 'Revision Needed', 
-        img: weeklyStats?.topicsImproving > 0 ? 'Thriving' : 'RevisionNeeded', 
-        color: weeklyStats?.topicsImproving > 0 ? 'text-emerald-500' : 'text-red-400' 
+      {
+        label: 'Concepts',
+        status: weeklyStats?.topicsImproving > 0 ? 'Improving' : 'Revision Needed',
+        img: weeklyStats?.topicsImproving > 0 ? 'Thriving' : 'RevisionNeeded',
+        color: weeklyStats?.topicsImproving > 0 ? 'text-emerald-500' : 'text-red-400',
+        note: `${weeklyStats?.topicsImproving || 0} topics improving.`
       },
-      { 
-        label: 'Focus', 
-        status: weeklyStats?.testsTaken > 0 ? 'Good' : 'Needs Care', 
-        img: weeklyStats?.testsTaken > 0 ? 'GrowingSteady' : 'NeedCares', 
-        color: 'text-emerald-500' 
-      },
-      { 
-        label: 'Wellbeing', 
-        status: weeklyStats?.mindfulBreaks > 0 ? 'Balanced' : 'Steady', 
-        img: weeklyStats?.mindfulBreaks > 0 ? 'Thriving' : 'GrowingSteady', 
-        color: 'text-emerald-500' 
+      focusItem,
+      {
+        label: 'Wellbeing',
+        status: weeklyStats?.mindfulBreaks > 0 ? 'Balanced' : 'Steady',
+        img: weeklyStats?.mindfulBreaks > 0 ? 'Thriving' : 'GrowingSteady',
+        color: 'text-emerald-500',
+        note: `${weeklyStats?.mindfulBreaks || 0} mindful breaks taken.`
       }
     ];
   };
@@ -2580,25 +2677,44 @@ export default function ParentDashboard() {
     if (formValues) {
       const bgs = ["bg-yellow-100", "bg-green-100", "bg-blue-100", "bg-pink-100"];
       const rots = ["rotate-2", "-rotate-2", "rotate-3", "-rotate-3", "rotate-1"];
-      const newNote = {
-        id: Date.now(),
+      const payload = {
+        childId: activeChildId,
         text: formValues.note,
         author: formValues.author,
         bg: bgs[Math.floor(Math.random() * bgs.length)],
         rotation: rots[Math.floor(Math.random() * rots.length)]
       };
-      
-      setFamilyNotes([newNote, ...familyNotes]);
-      
-      Swal.fire({
-        title: 'Note Posted! 🎉',
-        text: `${childName} will see your message on their wall.`,
-        icon: 'success',
-        confirmButtonColor: '#5B7B5B',
-        timer: 2500,
-        showConfirmButton: false,
-        customClass: { popup: 'rounded-[24px]' }
-      });
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/dashboard/add-note`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          setFamilyNotes((prev) => [data.note, ...prev]);
+
+          Swal.fire({
+            title: 'Note Posted! 🎉',
+            text: `${childName} will see your message on their wall.`,
+            icon: 'success',
+            confirmButtonColor: '#5B7B5B',
+            timer: 2500,
+            showConfirmButton: false,
+            customClass: { popup: 'rounded-[24px]' }
+          });
+        } else {
+          const errData = await res.json();
+          Swal.fire('Error', errData.message || 'Could not save note.', 'error');
+        }
+      } catch (err) {
+        Swal.fire('Error', 'Connection failed.', 'error');
+      }
     }
   };
 
@@ -2777,9 +2893,14 @@ export default function ParentDashboard() {
                 <p className="text-[10px] sm:text-xs text-neutral-500 font-medium">Small steps. Real progress. We're proud of you!</p>
               </div>
 
-              <div className="flex justify-between items-end px-1 sm:px-4">
+           <div className="flex justify-between items-end px-1 sm:px-4">
                 {getBehavioralGarden().map((plant, idx) => (
-                  <div key={idx} className="flex flex-col items-center text-center">
+                  <div key={idx} className="flex flex-col items-center text-center group relative cursor-pointer">
+                    {plant.note && (
+                      <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity absolute -top-14 left-1/2 -translate-x-1/2 w-40 bg-neutral-900 text-white text-[9px] font-medium p-2 rounded-xl shadow-lg z-50 leading-tight">
+                        {plant.note}
+                      </div>
+                    )}
                     <img src={`/assets/PlantGrowth/${plant.img}.webp`} alt={plant.label} className="w-10 h-10 sm:w-14 sm:h-14 object-contain mb-3 hover:-translate-y-1 transition-transform" />
                     <span className="text-[9px] sm:text-[11px] font-bold text-neutral-800 leading-tight">{plant.label}</span>
                     <span className={`text-[8px] sm:text-[9px] font-black mt-0.5 ${plant.color}`}>{plant.status}</span>
@@ -2861,7 +2982,9 @@ export default function ParentDashboard() {
 
           {/* --- ROW 2: GROWTH TREE & WELLBEING --- */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
-            <div className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 relative overflow-hidden flex flex-col" style={{ animationDelay: '0.1s' }}>
+          <div className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 relative overflow-visible flex flex-col hover:z-50 transition-all duration-300"
+              style={{ animationDelay: '0.1s' }}
+            >
               <div className="flex flex-row items-center justify-between mb-3 sm:mb-4 relative z-10">
                 <div>
                   <div className="flex items-center gap-2 sm:gap-3 mb-1">
@@ -2879,34 +3002,41 @@ export default function ParentDashboard() {
               </div>
 
               <div className="flex-1 flex flex-row items-center justify-between relative z-10 gap-3 sm:gap-6">
+                {/* Left: Evolution Stats */}
                 <div className="w-1/2 flex flex-col gap-2 sm:gap-3">
                   <div className="bg-neutral-50/80 backdrop-blur-sm p-2.5 sm:p-3 rounded-[12px] border border-neutral-200/50 shadow-sm">
                     <div className="flex justify-between items-end mb-1">
                       <p className="text-[7px] sm:text-[8px] font-black text-neutral-400 uppercase tracking-widest">Evolution</p>
-                      <p className="text-[8px] sm:text-[9px] font-black text-[#5B7B5B]">{companionTree?.totalXP || 0}/{companionTree?.nextLevelXP || 100} XP</p>
+                      <p className="text-[8px] sm:text-[9px] font-black text-[#5B7B5B]">
+                        {companionTree?.totalXP || 0}/{companionTree?.nextLevelXP || 100} XP
+                      </p>
                     </div>
                     <p className="text-xs sm:text-sm font-bold text-neutral-900 mb-1.5">Level {companionTree?.currentLevel || 1}</p>
-                    <div className="w-full bg-neutral-200/60 rounded-full h-1.5 overflow-hidden shadow-inner">
-                      <div 
-                        className="h-full rounded-full bg-gradient-to-r from-[#7C9A7B] to-[#5B7B5B] transition-all duration-1000"
-                        style={{ width: `${Math.min(((companionTree?.totalXP || 0) / (companionTree?.nextLevelXP || 100)) * 100, 100)}%` }}
-                      ></div>
-                    </div>
+                    {companionTree?.nextLevelXP !== "Max" && (
+                      <div className="w-full bg-neutral-200/60 rounded-full h-1.5 overflow-hidden shadow-inner">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#7C9A7B] to-[#5B7B5B] transition-all duration-1000"
+                          style={{ width: `${Math.min(((companionTree?.totalXP || 0) / (companionTree?.nextLevelXP || 100)) * 100, 100)}%` }}
+                        ></div>
+                      </div>
+                    )}
                   </div>
                 </div>
-                
-                <div className="w-1/2 flex items-end justify-center relative h-24 sm:h-32 md:h-40 group cursor-pointer [perspective:1000px]">
-                  <div className="relative w-full h-full animate-float z-10">
-                    <div className="w-full h-full relative transition-all duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
-                      <div className="absolute inset-0 [backface-visibility:hidden] flex items-end justify-center">
-                        <img src={companionTree?.stageImage || "/assets/PlantGrowth/Thriving.webp"} alt="Tree" className="h-[90%] object-contain drop-shadow-xl" />
-                      </div>
-                      <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] flex items-center justify-center">
-                        <img src={companionTree?.logo || "/assets/Logos/HeyColugoLogo.webp"} alt="Logo" className="h-[85%] sm:h-[90%] object-contain drop-shadow-xl" />
-                      </div>
+
+                {/* Right: Live SVG MyTree (No Flip, Hover Zoom) */}
+                <div className="w-1/2 flex items-end justify-center relative h-28 sm:h-36 md:h-48 group cursor-pointer">
+                  <div className="relative w-full h-full animate-float z-10 flex items-end justify-center pointer-events-none">
+                    <div className="w-[160%] h-[160%] sm:w-[170%] sm:h-[170%] relative bottom-[-5%] flex items-end justify-center origin-bottom transition-transform duration-500 ease-out group-hover:scale-[1.5] group-hover:-translate-y-2">
+                      <MyTree
+                        xp={companionTree?.totalXP || 0}
+                        type={companionTree?.svgTreeType || companionTree?.species?.toLowerCase().split(' ')[0] || "apple"}
+                        badgeCount={earnedBadges.length + parentBadges.length + teacherBadges.length} // 👈 Updated this line
+                        weather="fresh"
+                        playBirdSound={false}
+                      />
                     </div>
                   </div>
-                  <div className="absolute bottom-1 w-20 sm:w-28 h-4 bg-black/10 rounded-[100%] blur-[8px] transition-all duration-700 group-hover:scale-x-75 group-hover:opacity-50"></div>
+                  <div className="absolute bottom-1 w-24 sm:w-32 h-4 bg-black/10 rounded-[100%] blur-[8px] transition-all duration-700 group-hover:scale-x-125 group-hover:opacity-30"></div>
                 </div>
               </div>
             </div>
@@ -3364,7 +3494,7 @@ export default function ParentDashboard() {
                     </div>
                   ) : upcomingTests.length > 0 ? (
                     upcomingTests.map((test, idx) => {
-                      const SubjectIcon = test.meta.icon;
+                      const SubjectIcon = test.meta?.icon || Shapes;
                       const bgColors = ['bg-emerald-50', 'bg-orange-50', 'bg-purple-50', 'bg-blue-50'];
                       const iconColors = ['text-emerald-600', 'text-orange-500', 'text-purple-600', 'text-blue-600'];
                       return (
@@ -3374,7 +3504,7 @@ export default function ParentDashboard() {
                               <SubjectIcon className="w-5 h-5" />
                             </div>
                             <div>
-                              <h4 className="font-bold text-neutral-900 text-xs sm:text-sm leading-tight mb-0.5">{test.meta.label} <span className="text-neutral-300 font-normal mx-1">|</span> <span className="font-medium text-neutral-600">{test.config.format || "Test"}</span></h4>
+                              <h4 className="font-bold text-neutral-900 text-xs sm:text-sm leading-tight mb-0.5">{test.meta?.label || test.subject || "Other"}{' '}<span className="text-neutral-300 font-normal mx-1">|</span> <span className="font-medium text-neutral-600">{test.config.format || "Test"}</span></h4>
                               <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium max-w-[180px] truncate">{test.config.chapter || "Mixed Topics"}</p>
                             </div>
                           </div>
@@ -3516,26 +3646,41 @@ export default function ParentDashboard() {
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
             {/* --- ROW 6: FAMILY NOTE WALL --- */}
             <div className="animate-slide-up-fade bg-[#FAF8F3] xl:col-span-8 rounded-[24px] border border-neutral-200 p-4 sm:p-5 shadow-inner relative flex flex-col" style={{ animationDelay: '0.9s' }}>
-              <div className="mb-3">
-                <h3 className="font-bold font-serif text-lg text-neutral-800 mb-0.5 flex items-center gap-2">Family Note Wall <Heart className="w-4 h-4 text-rose-400 fill-rose-100" /></h3>
-                <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Share love, motivation and kind words.</p>
-              </div>
-              
-              <div className="flex overflow-x-auto hide-scroll gap-4 pb-2 items-center flex-1">
-                <button onClick={handleAddNote} className="shrink-0 w-28 h-28 sm:w-32 sm:h-32 bg-white/60 border-2 border-dashed border-neutral-300 rounded-[16px] flex flex-col items-center justify-center hover:bg-white hover:border-[#5B7B5B] hover:shadow-sm transition-all group">
-                  <Plus className="w-6 h-6 text-neutral-400 group-hover:text-[#5B7B5B] mb-1 transition-colors" />
-                  <span className="text-[10px] font-bold text-neutral-500 group-hover:text-[#5B7B5B] transition-colors">Add Note</span>
-                </button>
+  <div className="mb-3">
+    <h3 className="font-bold font-serif text-lg text-neutral-800 mb-0.5 flex items-center gap-2">
+      Family Note Wall <Heart className="w-4 h-4 text-rose-400 fill-rose-100" />
+    </h3>
+    <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Share love, motivation and kind words.</p>
+  </div>
+  
+  <div className="flex overflow-x-auto hide-scroll gap-4 pb-2 items-center flex-1">
+    <button onClick={handleAddNote} className="shrink-0 w-28 h-28 sm:w-32 sm:h-32 bg-white/60 border-2 border-dashed border-neutral-300 rounded-[16px] flex flex-col items-center justify-center hover:bg-white hover:border-[#5B7B5B] hover:shadow-sm transition-all group">
+      <Plus className="w-6 h-6 text-neutral-400 group-hover:text-[#5B7B5B] mb-1 transition-colors" />
+      <span className="text-[10px] font-bold text-neutral-500 group-hover:text-[#5B7B5B] transition-colors">Add Note</span>
+    </button>
 
-                {familyNotes.map((note) => (
-                  <div key={note.id} className={`shrink-0 w-28 h-28 sm:w-32 sm:h-32 ${note.bg} p-3 shadow-md transform ${note.rotation} relative flex flex-col justify-center transition-transform hover:scale-105 hover:z-10 cursor-pointer`}>
-                    <div className="w-3 h-3 rounded-full bg-red-400/50 absolute top-2 left-1/2 -translate-x-1/2 shadow-inner"></div>
-                    <p className="text-[10px] sm:text-xs font-bold text-neutral-800 text-center mt-3 leading-snug">{note.text}</p>
-                    <span className="absolute bottom-2 right-2 text-[8px] sm:text-[9px] font-black text-neutral-500 uppercase tracking-wide">- {note.author}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+    {familyNotes.length > 0 ? (
+      familyNotes.map((note) => (
+        <div
+          key={note._id || note.id}
+          className={`shrink-0 w-28 h-28 sm:w-32 sm:h-32 ${note.bg || 'bg-yellow-100'} p-3 shadow-md transform ${note.rotation || 'rotate-1'} relative flex flex-col justify-center transition-transform hover:scale-105 hover:z-10 cursor-pointer`}
+        >
+          <div className="w-3 h-3 rounded-full bg-red-400/50 absolute top-2 left-1/2 -translate-x-1/2 shadow-inner"></div>
+          <p className="text-[10px] sm:text-xs font-bold text-neutral-800 text-center mt-3 leading-snug line-clamp-4">
+            {note.text}
+          </p>
+          <span className="absolute bottom-2 right-2 text-[8px] sm:text-[9px] font-black text-neutral-500 uppercase tracking-wide">
+            - {note.author}
+          </span>
+        </div>
+      ))
+    ) : (
+      <p className="text-xs text-neutral-400 italic px-2">
+        No notes yet. Tap "Add Note" to leave the first message for {childName}!
+      </p>
+    )}
+  </div>
+</div>
 
             {/* Child Reflection */}
             <div className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[24px] p-5 sm:p-6 flex flex-col overflow-hidden" style={{ animationDelay: '0.8s' }}>
