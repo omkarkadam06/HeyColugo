@@ -98,7 +98,15 @@ earnedBadges: [{
         type: Date, 
         default: Date.now 
     }
-}]
+}],
+// 👇 NEW: FAMILY NOTE WALL (Parent -> Student)
+familyNotes: [{
+    text: { type: String, required: true, trim: true },
+    author: { type: String, required: true, trim: true },
+    bg: { type: String, default: "bg-yellow-100" },
+    rotation: { type: String, default: "-rotate-2" },
+    createdAt: { type: Date, default: Date.now }
+  }]
 }, { 
     timestamps: true 
 });

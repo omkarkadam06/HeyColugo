@@ -202,8 +202,7 @@ exports.getTopicStats = async (req, res) => {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const testsTaken = await TestAttempt.countDocuments({
       userId: activeUserId,
-      status: { $in: ['submitted', 'evaluated', 'completed'] },
-      updatedAt: { $gte: sevenDaysAgo }
+      status: { $in: ['submitted', 'evaluated', 'completed'] }
     });
 
     // B. Topics Improving (Any topic with an average score >= 70)
@@ -349,7 +348,8 @@ exports.getTopicStats = async (req, res) => {
       companionTree: companionTree ,
       // 👇 ADD THIS LINE TO SEND LIFETIME BADGES 👇
       earnedBadges: profile?.earnedBadges || [],
-      moodHistory: profile?.moodHistory || {} 
+      moodHistory: profile?.moodHistory || {} ,
+      familyNotes: (profile?.familyNotes || []).slice().reverse() // 👈 Newest first
     });
     
   } catch (error) {
@@ -386,5 +386,42 @@ exports.giveBadgeToChild = async (req, res) => {
   } catch (error) {
       console.error("Give Badge Error:", error);
       res.status(500).json({ message: "Server error saving badge." });
+  }
+};
+
+// ==========================================
+// PARENT: ADD NOTE TO FAMILY WALL
+// ==========================================
+exports.addFamilyNote = async (req, res) => {
+  try {
+    const { childId, text, author, bg, rotation } = req.body;
+
+    if (!childId || !text || !author) {
+      return res.status(400).json({ message: "Child ID, note text, and author are required." });
+    }
+
+    const childSeed = await Seed.findOne({ userId: childId });
+    if (!childSeed) {
+      return res.status(404).json({ message: "Child's garden not found." });
+    }
+
+    const newNote = {
+      text: text.trim(),
+      author: author.trim(),
+      bg: bg || "bg-yellow-100",
+      rotation: rotation || "rotate-1",
+      createdAt: new Date()
+    };
+
+    childSeed.familyNotes.push(newNote);
+    await childSeed.save();
+
+    res.status(200).json({
+      message: "Note added successfully!",
+      note: childSeed.familyNotes[childSeed.familyNotes.length - 1]
+    });
+  } catch (error) {
+    console.error("Add Family Note Error:", error);
+    res.status(500).json({ message: "Server error saving note." });
   }
 };

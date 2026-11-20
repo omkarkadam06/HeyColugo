@@ -7,6 +7,7 @@ const TestPaper = require('../models/TestPaper');
 const TestAttempt = require('../models/TestAttempt');
 const McqQuestion = require('../models/McqQuestion');
 const SubjectiveQuestion = require('../models/SubjectiveQuestion');
+const Seed = require('../models/Seed');
 const { evaluateSubjectivePaper } = require('../services/aiGrader');
 const { awardBadges } = require('../utils/badgeEngine');
 
@@ -408,8 +409,9 @@ router.post('/generate', verifyToken, async (req, res) => {
     const format = config.format || req.body.format;
     const difficulty = config.difficulty || req.body.difficulty;
     const focusType = config.focusType || req.body.focusType;
-    const board = config.board || req.body.board;
-    const grade = config.grade || req.body.grade;
+    const seedProfile = await Seed.findOne({ userId: activeUserId });
+    const board = seedProfile?.educationBoard || config.board || req.body.board || 'cbse';
+    const grade = seedProfile?.currentClass || config.grade || req.body.grade || '10th';
 
     const isMCQ = format && format.toUpperCase().includes('MCQ');
     const paperFormat = isMCQ ? 'MCQ' : 'Subjective';

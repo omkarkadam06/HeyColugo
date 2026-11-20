@@ -711,6 +711,60 @@ const getMyChildren = async (req, res) => {
     }
 };
 
+const getParentProfile = async (req, res) => {
+    try {
+        const userId = req.user?.userId || req.user?.id || req.user?._id;
+        const user = await User.findById(userId)
+            .select('-password')
+            .populate('linkedChildren', 'fullName email role');
+
+        if (!user) return res.status(404).json({ message: "Parent not found" });
+
+        res.status(200).json({
+            name: user.fullName || '',
+            email: user.email || '',
+            phone: user.phone || '',
+            linkedChildren: (user.linkedChildren || []).map((child) => ({
+                id: child._id,
+                name: child.fullName || child.email.split('@')[0],
+                email: child.email,
+                grade: 'Student'
+            }))
+        });
+    } catch (error) {
+        console.error("Error fetching parent profile:", error);
+        res.status(500).json({ message: "Server error fetching profile." });
+    }
+};
+
+const updateParentProfile = async (req, res) => {
+    try {
+        const userId = req.user?.userId || req.user?.id || req.user?._id;
+        const { name, phone } = req.body;
+
+        const updateFields = {};
+        if (name !== undefined) updateFields.fullName = name.trim();
+        if (phone !== undefined) updateFields.phone = phone.trim();
+
+        const updatedUser = await User.findByIdAndUpdate(
+            userId,
+            { $set: updateFields },
+            { new: true }
+        ).select('-password');
+
+        res.status(200).json({
+            message: "Profile updated successfully",
+            user: {
+                ...updatedUser.toObject(),
+                name: updatedUser.fullName
+            }
+        });
+    } catch (error) {
+        console.error("Error updating parent profile:", error);
+        res.status(500).json({ message: "Server error updating profile." });
+    }
+};
+
 
 module.exports = { registerUser, verifyOtp, loginUser, googleLoginUser ,facebookLoginUser,instagramLoginUser,appleLoginUser,forgotPassword,
-    resetPassword,setUserRole,requestChildLinkOtp,verifyChildLink,getMyChildren};
+    resetPassword,setUserRole,requestChildLinkOtp,verifyChildLink,getMyChildren, getParentProfile, updateParentProfile};

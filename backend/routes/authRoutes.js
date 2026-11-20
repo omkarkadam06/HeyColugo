@@ -5,7 +5,7 @@ const router = express.Router();
 const verifyToken = require('../middleware/authMiddleware');
 
 const { registerUser, verifyOtp,loginUser,googleLoginUser,facebookLoginUser ,instagramLoginUser,appleLoginUser,forgotPassword,
-    resetPassword,setUserRole,requestChildLinkOtp,verifyChildLink,getMyChildren} = require('../controllers/authController');
+    resetPassword,setUserRole,requestChildLinkOtp,verifyChildLink,getMyChildren, getParentProfile, updateParentProfile} = require('../controllers/authController');
 
 // Route for Registration: POST http://localhost:5000/api/auth/register
 router.post('/register', registerUser);
@@ -26,5 +26,7 @@ router.post('/set-role', verifyToken, setUserRole);
 router.post('/request-child-link', verifyToken, requestChildLinkOtp);
 router.post('/verify-child-link', verifyToken, verifyChildLink);
 router.get('/my-children', verifyToken, getMyChildren);
+router.get('/parent-profile', verifyToken, getParentProfile);
+router.put('/update-profile', verifyToken, updateParentProfile);
 
 module.exports = router;
