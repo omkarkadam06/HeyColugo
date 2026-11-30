@@ -663,7 +663,7 @@ export default function Dashboard() {
                 <div className="flex items-center justify-between mb-3 sm:mb-4">
                   <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Upcoming Tests</h3>
                   {upcomingTests.length > 0 && (
-                    <button onClick={() => navigate('/scheduletest')} className="text-[9px] sm:text-[10px] font-bold text-[#7C9A7B] hover:text-[#5B7B5B] transition-colors flex items-center gap-1 bg-[#5B7B5B]/5 px-2.5 py-1 rounded-full">
+                    <button onClick={() => navigate('/tests')} className="text-[9px] sm:text-[10px] font-bold text-[#7C9A7B] hover:text-[#5B7B5B] transition-colors flex items-center gap-1 bg-[#5B7B5B]/5 px-2.5 py-1 rounded-full">
                       Edit Schedule <ArrowUpRight className="w-3 h-3" />
                     </button>
                   )}
