@@ -663,7 +663,7 @@ export default function Dashboard() {
                 <div className="flex items-center justify-between mb-3 sm:mb-4">
                   <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Upcoming Tests</h3>
                   {upcomingTests.length > 0 && (
-                    <button onClick={() => navigate('/scheduletest')} className="text-[9px] sm:text-[10px] font-bold text-[#7C9A7B] hover:text-[#5B7B5B] transition-colors flex items-center gap-1 bg-[#5B7B5B]/5 px-2.5 py-1 rounded-full">
+                    <button onClick={() => navigate('/tests')} className="text-[9px] sm:text-[10px] font-bold text-[#7C9A7B] hover:text-[#5B7B5B] transition-colors flex items-center gap-1 bg-[#5B7B5B]/5 px-2.5 py-1 rounded-full">
                       Edit Schedule <ArrowUpRight className="w-3 h-3" />
                     </button>
                   )}
@@ -1703,31 +1703,6 @@ export default function Dashboard() {
                 <div className="flex gap-1">
                   <button className="bg-neutral-100 hover:bg-neutral-200 px-3 py-1 rounded" onClick={() => setDebugBadges(Math.max(0, debugBadges - 1))}>-</button>
                   <button className="bg-neutral-100 hover:bg-neutral-200 px-3 py-1 rounded" onClick={() => setDebugBadges(debugBadges + 1)}>+</button>
-                </div>
-              </div>
-
-              {/* 👇 NEW: Weather Change Buttons */}
-              <div className="flex items-center justify-between text-xs font-bold text-neutral-800 pt-1 border-t border-neutral-100">
-                <span>Weather:</span>
-                <div className="flex gap-1">
-                  <button
-                    className={`px-2 py-1 rounded text-[10px] transition-colors border ${debugWeather === 'fresh' ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-neutral-100 border-transparent hover:bg-neutral-200'}`}
-                    onClick={() => setDebugWeather('fresh')}
-                  >
-                    🌿 Fresh
-                  </button>
-                  <button
-                    className={`px-2 py-1 rounded text-[10px] transition-colors border ${debugWeather === 'deep' ? 'bg-green-200 border-green-400 text-green-900' : 'bg-neutral-100 border-transparent hover:bg-neutral-200'}`}
-                    onClick={() => setDebugWeather('deep')}
-                  >
-                    🌲 Deep
-                  </button>
-                  <button
-                    className={`px-2 py-1 rounded text-[10px] transition-colors border ${debugWeather === 'autumn' ? 'bg-orange-100 border-orange-300 text-orange-800' : 'bg-neutral-100 border-transparent hover:bg-neutral-200'}`}
-                    onClick={() => setDebugWeather('autumn')}
-                  >
-                    🍂 Autumn
-                  </button>
                 </div>
               </div>
 
