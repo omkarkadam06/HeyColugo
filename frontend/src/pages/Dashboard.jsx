@@ -1706,31 +1706,6 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* 👇 NEW: Weather Change Buttons */}
-              <div className="flex items-center justify-between text-xs font-bold text-neutral-800 pt-1 border-t border-neutral-100">
-                <span>Weather:</span>
-                <div className="flex gap-1">
-                  <button
-                    className={`px-2 py-1 rounded text-[10px] transition-colors border ${debugWeather === 'fresh' ? 'bg-emerald-100 border-emerald-300 text-emerald-800' : 'bg-neutral-100 border-transparent hover:bg-neutral-200'}`}
-                    onClick={() => setDebugWeather('fresh')}
-                  >
-                    🌿 Fresh
-                  </button>
-                  <button
-                    className={`px-2 py-1 rounded text-[10px] transition-colors border ${debugWeather === 'deep' ? 'bg-green-200 border-green-400 text-green-900' : 'bg-neutral-100 border-transparent hover:bg-neutral-200'}`}
-                    onClick={() => setDebugWeather('deep')}
-                  >
-                    🌲 Deep
-                  </button>
-                  <button
-                    className={`px-2 py-1 rounded text-[10px] transition-colors border ${debugWeather === 'autumn' ? 'bg-orange-100 border-orange-300 text-orange-800' : 'bg-neutral-100 border-transparent hover:bg-neutral-200'}`}
-                    onClick={() => setDebugWeather('autumn')}
-                  >
-                    🍂 Autumn
-                  </button>
-                </div>
-              </div>
-
               <p className="text-[9px] font-medium text-neutral-500 mt-1 leading-tight">
                 Watch it grow every 10 XP! <br />
                 Badges logic: 1=Flowers, 3=Fruits, 5=Butterflies, 7=Birds.

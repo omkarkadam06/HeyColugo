@@ -206,7 +206,9 @@ exports.getTopicStats = async (req, res) => {
     });
 
     // B. Topics Improving (Any topic with an average score >= 70)
-    const topicsImproving = topicStats.filter(t => t.avgScore >= 70).length;
+    // const topicsImproving = topicStats.filter(t => t.avgScore >= 70).length;
+    // ✅ New: Only count subjects where at least 1 test was actually taken
+const topicsImproving = topicStats.filter(t => t.hasTakenTest && t.avgScore >= 70).length;
 
     // C. Mindful Breaks (Count from Seed profile)
     const mindfulBreaks = profile?.wellbeingHistory?.length || 0;

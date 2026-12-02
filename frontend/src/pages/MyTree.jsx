@@ -457,18 +457,28 @@ function TreeLayer({ g, type, pal, flowerN, fruitN, birdN }) {
   );
 }
 
+// 🌦️ Auto-detect season based on current month
+const getSeasonWeather = () => {
+  const month = new Date().getMonth(); // 0 = Jan, 11 = Dec
+  if (month >= 1 && month <= 4) return "fresh";  // Feb - May (Spring/Summer)
+  if (month >= 5 && month <= 8) return "deep";   // Jun - Sep (Monsoon)
+  return "autumn";                               // Oct - Jan (Autumn/Winter)
+};
+
 // 🌟 MAIN COMPONENT 🌟
-export default function MyTree({ xp = 0, type = "apple", badgeCount = 0, weather = "fresh", playBirdSound = false }) {
+export default function MyTree({ xp = 0, type = "apple", badgeCount = 0, playBirdSound = false }) {
   const t = TYPES[type] || TYPES.apple;
   const audio = useRef(null);
-  
-  // 🍂 Weather Logic
+
+  // 🍂 Always auto-apply current season
+  const activeWeather = getSeasonWeather();
+
   const LEAF_MODES = {
     fresh: { pal: t.pal },
     deep: { pal: ["#3f7a2a", "#356d26", "#4f8c34", "#2f6a24"] },
     autumn: { pal: ["#e0a02b", "#d9742a", "#b9472a", "#c9b43d"] }
   };
-  const pal = LEAF_MODES[weather]?.pal || t.pal;
+  const pal = LEAF_MODES[activeWeather]?.pal || t.pal;
   
   // 🌳 TREE SIZE logic (Max 600 XP)
   let targetG = 0;
