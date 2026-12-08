@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
+import { saveBlobFile } from '../utils/appBridge'; // 📱 NEW
 
 // --- API CONFIGURATION ---
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -822,11 +823,7 @@ export default function ScheduleTest() {
       scheduleSummary += `\n[ ${SUBJECT_META[sub]?.label || String(sub).toUpperCase()} ]\n  * Assigned Days : ${assignedDays.join(', ') || 'None'}\n  * Test Type     : ${cfg?.testType}\n  * Difficulty    : ${cfg?.difficulty}\n  * Format        : ${cfg?.format}\n  * Chapters      : ${(cfg?.chapters || []).join(', ')}\n  * Focus         : ${cfg?.focusType === 'Select Topics' ? (cfg?.topics || []).join(', ') : 'All Topics in Chapter'}\n--------------------------------------------------`;
     });
     scheduleSummary += `\nKeep believing in yourself. We're with you!`;
-    const blob = new Blob([scheduleSummary], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = 'HeyColugo_Test_Schedule.txt';
-    document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
+      saveBlobFile(new Blob([scheduleSummary], { type: 'text/plain' }), 'HeyColugo_Test_Schedule.txt'); // 📱 works on website + app
   };
 
   const renderProgressBar = () => (
@@ -1625,6 +1622,7 @@ export default function ScheduleTest() {
                             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                             body: JSON.stringify(formData)
                           });
+                                                    syncTestStatusFromServer(); // 📱 tell the app if today's test is pending
                         } catch (err) { console.error("Backend schedule sync error:", err); }
 
                         Swal.fire({

@@ -11,6 +11,7 @@ import {
 import { useNavigate, useLocation } from 'react-router-dom';
 import { jsPDF } from "jspdf";
 import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
+import { saveBlobFile, reportTestStatusIfChanged  } from '../utils/appBridge'; // 📱 NEW
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -475,7 +476,7 @@ const downloadAnswerKey = async () => {
     });
 
     // Save the file
-    doc.save(`${testPaper.title.replace(/\s+/g, '_')}_Answer_Key.pdf`);
+        saveBlobFile(doc.output('blob'), `${testPaper.title.replace(/\s+/g, '_')}_Answer_Key.pdf`); // 📱 works on website + app
   };
 
   const handleSubmitTest = async () => {
@@ -540,6 +541,7 @@ const downloadAnswerKey = async () => {
       const result = await response.json();
 
       if (response.ok) {
+        reportTestStatusIfChanged(false); // 📱 today's test is done// 📱 today's test is done, so clear the app reminder and alert icon
         if (isMCQTest) {
           Swal.fire({
             title: 'Test Graded! 🎉',

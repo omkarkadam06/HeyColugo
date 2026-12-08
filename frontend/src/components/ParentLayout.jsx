@@ -529,6 +529,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { initAppBridge, appLogout } from '../utils/appBridge'; // 📱 NEW
 import { 
   Home, User, BarChart2, Award, Heart, 
   Calendar, Lightbulb, MessageCircle, Settings, X, Menu, Bell, ChevronDown,
@@ -600,6 +601,8 @@ export default function ParentLayout() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+    // 📱 Android app: register for push notifications
+  useEffect(() => { initAppBridge(); }, []);
 
   // 🌟 Universal Navigation & Intelligent Scroll Handler
   const handleNavClick = (item) => {
@@ -636,6 +639,7 @@ export default function ParentLayout() {
   };
 
   const handleLogout = () => {
+    appLogout(); // 📱 NEW
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     navigate('/login');

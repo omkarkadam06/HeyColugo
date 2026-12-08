@@ -474,6 +474,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
+import { initAppBridge, appLogout } from '../utils/appBridge'; // 📱 NEW
 import { 
   LayoutDashboard, FileText, Map, Sprout, Lightbulb, Heart, 
   Trophy, User, Settings, X, Menu, Calendar, Bell, ChevronDown, Leaf, AlertCircle
@@ -544,6 +545,9 @@ export default function UserLayout() {
       }, 100);
     }
   }, [location]);
+
+    // 📱 Android app: register for push notifications
+  useEffect(() => { initAppBridge(); }, []);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -953,7 +957,7 @@ export default function UserLayout() {
                    <div className="w-full h-px bg-neutral-100 my-1"></div>
                      <button onClick={() => { navigate('/DataDeletion'); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-mist-green/10 transition-colors">Data Deletion</button>
                    <div className="w-full h-px bg-neutral-100 my-1"></div>
-                  <button onClick={() => { localStorage.removeItem('token'); localStorage.removeItem('user'); navigate('/login', { replace: true }); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors">Logout</button>
+                  <button onClick={() => { appLogout(); localStorage.removeItem('token'); localStorage.removeItem('user'); navigate('/login', { replace: true }); setIsProfileOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors">Logout</button>
                  </div>
                )}
             </div>

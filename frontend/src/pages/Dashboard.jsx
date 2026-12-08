@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { reportTestStatusIfChanged } from '../utils/appBridge'; // 📱 NEW
 import calmMusic from '/assets/calm-music.mp3';
 
 // 🌟 Import your new dynamic tree component 🌟
@@ -467,6 +468,7 @@ export default function Dashboard() {
 
   const calculateUpcomingTests = (schedule) => {
     if (!schedule) {
+      reportTestStatusIfChanged(false); // 📱 NEW
       setLoadingTests(false);
       return;
     }
@@ -476,7 +478,8 @@ export default function Dashboard() {
         assignments[day] = schedule.subjects[0];
       });
     }
-    if (Object.keys(assignments).length === 0) {
+     if (Object.keys(assignments).length === 0) {
+      reportTestStatusIfChanged(false); // 📱 NEW
       setLoadingTests(false);
       return;
     }
@@ -512,6 +515,12 @@ export default function Dashboard() {
     });
 
     tests.sort((a, b) => a.daysUntil - b.daysUntil);
+        // 📱 NEW: tell the Android app if today's test is still pending
+    const DONE = ['submitted', 'evaluated', 'completed'];
+    const todays = tests.filter((t) => t.isToday);
+    reportTestStatusIfChanged(
+      todays.some((t) => !DONE.includes(t.completedAttemptData?.status))
+    );
     setUpcomingTests(tests);
     setLoadingTests(false);
   };
@@ -1677,7 +1686,7 @@ export default function Dashboard() {
         {/* 🌟 DEVELOPER TEST PANEL (Bottom Right) 🌟 */}
         {/* 🌟 DEVELOPER TEST PANEL (Bottom Right) 🌟 */}
         {/* 🌟 DEVELOPER TEST PANEL (Bottom Right) 🌟 */}
-        <div className="fixed bottom-4 right-4 bg-white border-2 border-purple-500 p-3 rounded-[16px] shadow-2xl z-[100] flex flex-col gap-3 w-[250px]">
+        {/* <div className="fixed bottom-4 right-4 bg-white border-2 border-purple-500 p-3 rounded-[16px] shadow-2xl z-[100] flex flex-col gap-3 w-[250px]">
           <label className="text-xs font-bold text-purple-700 flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -1712,7 +1721,7 @@ export default function Dashboard() {
               </p>
             </div>
           )}
-        </div>
+        </div> */}
 
 
       </main>

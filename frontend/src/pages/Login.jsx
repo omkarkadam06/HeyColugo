@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, Mail, Lock, ArrowRight, Leaf, PlayCircle , Eye, EyeOff} from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -7,44 +5,12 @@ import { useGoogleLogin } from '@react-oauth/google';
 import fbLoginModule from 'react-facebook-login/dist/facebook-login-render-props';
 import AppleSignin from 'react-apple-signin-auth';
 import Swal from 'sweetalert2'; // 🌟 SWEETALERT INTEGRATION
+import { isApp, googleSignInNative, initAppBridge } from '../utils/appBridge'; // 📱 NEW
 
 const FacebookLogin = fbLoginModule.default || fbLoginModule;
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-// 1. Array of varied, encouraging messages tailored to the HeyColugo growth theme
-// const welcomeMessages = [
-//  "Deep roots make strong trees. Let's grow a little more today! 🌳",
-//   "Small steps lead to beautiful growth. Welcome back! 🌿",
-//   "No rush, no stress. Just steady, beautiful progress. 🍃",
-//   "Watering your mind today? We're so glad you're here. 💧",
-//   "Your potential is ready to bloom. Let's get started! 🌸",
-//   "Bring the sunshine! Let's nurture your goals today. ☀️",
-//   "Every effort you make today blossoms tomorrow. 🌱",
-//   "Breathe in, focus out. Your study sanctuary is ready. 🧘",
-//   "A magnificent forest starts with a single seed. Keep going! 🌲",
-//   "Showing up is half the journey. Proud of you for being here! ✨"
-// ];
-
-
-// // 2. SweetAlert Toast Configuration
-// const Toast = Swal.mixin({
-//   toast: true,
-//   position: 'top-end',
-//   showConfirmButton: false,
-//   timer: 7000, // 👈 1. INCREASED to 5000 (5 seconds)
-//   timerProgressBar: true,
-//   // 👇 2. ADDED: Pauses the timer if they hover or touch it
-//   didOpen: (toast) => {
-//     toast.onmouseenter = Swal.stopTimer;
-//     toast.onmouseleave = Swal.resumeTimer;
-//   },
-//   customClass: {
-//     popup: 'bg-white text-neutral-800 rounded-2xl shadow-lg border border-emerald-100',
-//     title: 'font-sans font-bold text-sm'
-//   }
-// });
-
-// 2. Dynamic SweetAlert Toast Configuration
+// Dynamic SweetAlert Toast Configuration
 const Toast = {
   fire: (options) => {
     // Check screen size at the exact moment the toast is called
@@ -52,47 +18,41 @@ const Toast = {
 
     return Swal.fire({
       // Turn off toast mode on mobile to allow true screen centering
-      toast: !isMobile, 
+      toast: !isMobile,
       position: isMobile ? 'center' : 'top-end',
-      
+
       showConfirmButton: false,
-      timer: 4000, // 10 seconds
+      timer: 4000,
       timerProgressBar: true,
       backdrop: false, // Ensures the background remains transparent on mobile
-      
+
       didOpen: (toast) => {
         toast.onmouseenter = Swal.stopTimer;
         toast.onmouseleave = Swal.resumeTimer;
       },
-      
+
       customClass: {
-        // Compact layout for mobile, standard for desktop
         popup: `bg-white text-neutral-800 shadow-lg border border-emerald-100 transition-all ${
-          isMobile 
-            ? 'rounded-[16px] p-2.5 w-auto max-w-[85%] flex items-center gap-2' 
+          isMobile
+            ? 'rounded-[16px] p-2.5 w-auto max-w-[85%] flex items-center gap-2'
             : 'rounded-2xl p-4'
         }`,
-        
-        // Smaller font and tighter line-height on mobile
         title: `font-sans font-bold ${
-          isMobile 
-            ? 'text-[12px] m-0 p-0 leading-snug' 
+          isMobile
+            ? 'text-[12px] m-0 p-0 leading-snug'
             : 'text-sm'
         }`,
-        
-        // Shrink the icon on mobile to match the compact text
         icon: isMobile ? 'scale-75 m-0' : ''
       },
-      
-      // Merge in any specific options passed to Toast.fire() (like icon and title)
-      ...options 
+
+      ...options
     });
   }
 };
 
 export default function Login() {
   const navigate = useNavigate();
-const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   // --- STATES ---
   const [formData, setFormData] = useState({
     email: '',
@@ -106,6 +66,26 @@ const [showPassword, setShowPassword] = useState(false);
       ...formData,
       [e.target.name]: e.target.value
     });
+  };
+
+  // 📱 NEW: one place that finishes every successful login
+  const finishLogin = (data, fallbackEmail = '') => {
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+
+    Toast.fire({
+      icon: 'success',
+      iconColor: '#5B7B5B',
+      title: 'Login successful! Welcome back. 🌱'
+    });
+
+    initAppBridge(); // 📱 inside the Android app: register push + report test status (does nothing on the website)
+
+    if (data.hasOnboarded) {
+      navigate(data.user?.role === 'parent' ? '/parent/dashboard' : '/dashboard', { replace: true });
+    } else {
+      navigate('/onboarding', { state: { email: data.user?.email || fallbackEmail } });
+    }
   };
 
   // --- 1. STANDARD LOGIN ---
@@ -128,33 +108,7 @@ const [showPassword, setShowPassword] = useState(false);
         throw new Error(data.message || 'Login failed');
       }
 
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-
-      // 👇 ADD THIS: Select a random message and fire the Toast
-    // 👇 Replace the random message logic with a simple success toast
-    Toast.fire({
-      icon: 'success',
-      iconColor: '#5B7B5B',
-      title: 'Login successful! Welcome back. 🌱'
-    });
-      // 👆 END NEW CODE
-
-      // if (data.hasOnboarded) {
-      //   navigate('/dashboard', { replace: true });
-      // } else {
-      //   navigate('/onboarding', { state: { email: formData.email } });
-      // }
-      // 🌟 FIX 3: Check role and route to the correct dashboard!
-      if (data.hasOnboarded) {
-        if (data.user.role === 'parent') {
-          navigate('/parent/dashboard', { replace: true });
-        } else {
-          navigate('/dashboard', { replace: true });
-        }
-      } else {
-        navigate('/onboarding', { state: { email: formData.email } });
-      }
+      finishLogin(data, formData.email);
 
     } catch (err) {
       Swal.fire({
@@ -168,9 +122,9 @@ const [showPassword, setShowPassword] = useState(false);
     }
   };
 
-  // --- 2. GOOGLE LOGIN ---
+  // --- 2. GOOGLE LOGIN (normal website: auth-code popup) ---
   const handleGoogleLoginSuccess = useGoogleLogin({
-    flow: 'auth-code', 
+    flow: 'auth-code',
     onSuccess: async (codeResponse) => {
       setLoading(true);
       try {
@@ -188,33 +142,7 @@ const [showPassword, setShowPassword] = useState(false);
           throw new Error(data.message || 'Google Auth failed');
         }
 
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-
-      // 👇 Replace the random message logic with a simple success toast
-      Toast.fire({
-        icon: 'success',
-        iconColor: '#5B7B5B',
-        title: 'Login successful! Welcome back. 🌱'
-      });
-      // 👆 END NEW CODE
-
-        // if (data.hasOnboarded) {
-        //   navigate('/dashboard', { replace: true });
-        // } else {
-        //   navigate('/onboarding', { state: { email: data.user.email } });
-        // }
-
-        // 🌟 FIX 3: Check role and route to the correct dashboard!
-      if (data.hasOnboarded) {
-        if (data.user.role === 'parent') {
-          navigate('/parent/dashboard', { replace: true });
-        } else {
-          navigate('/dashboard', { replace: true });
-        }
-      } else {
-        navigate('/onboarding', { state: { email: formData.email } });
-      }
+        finishLogin(data, formData.email);
 
       } catch (err) {
         Swal.fire({ title: 'Google Login Error', text: err.message, icon: 'error', confirmButtonColor: '#5B7B5B' });
@@ -225,18 +153,57 @@ const [showPassword, setShowPassword] = useState(false);
     onError: () => Swal.fire({ title: 'Cancelled', text: 'Google Login was cancelled or encountered an error.', icon: 'warning', confirmButtonColor: '#5B7B5B' }),
   });
 
-  // --- 3. INSTAGRAM LOGIN ---
-  // const INSTAGRAM_APP_ID = "1027474213210092"; 
-  
+  // 📱 NEW: Google button handler. Android app = native sign-in, website = your existing flow.
+  const handleGoogleClick = async () => {
+    if (!isApp()) {
+      handleGoogleLoginSuccess();
+      return;
+    }
 
+    setLoading(true);
+    try {
+      const r = await googleSignInNative();
+
+      if (!r || !r.ok) {
+        const cancelled = !r || /cancel/i.test(r.error || '');
+        Swal.fire({
+          title: cancelled ? 'Cancelled' : 'Google Login Error',
+          text: cancelled
+            ? 'Google Login was cancelled or encountered an error.'
+            : (r.error || 'Could not sign in with Google.'),
+          icon: cancelled ? 'warning' : 'error',
+          confirmButtonColor: '#5B7B5B'
+        });
+        return;
+      }
+
+      const response = await fetch(`${API_BASE_URL}/api/auth/google-login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: r.idToken }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Google Auth failed');
+
+      finishLogin(data, formData.email);
+
+    } catch (err) {
+      Swal.fire({ title: 'Google Login Error', text: err.message, icon: 'error', confirmButtonColor: '#5B7B5B' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // --- 3. INSTAGRAM LOGIN ---
   const handleInstagramClick = () => {
     // 1. Pull the ID directly from your .env file
     const INSTAGRAM_APP_ID = import.meta.env.VITE_INSTAGRAM_APP_ID;
     const REDIRECT_URI = "https://heycolugo.com/#/login";
-  
+
     // 2. The variable is now injected into the URL
     const authUrl = `https://api.instagram.com/oauth/authorize?client_id=${INSTAGRAM_APP_ID}&redirect_uri=${REDIRECT_URI}&scope=user_profile,user_media&response_type=code`;
-    
+
     window.location.href = authUrl;
   };
 
@@ -263,31 +230,7 @@ const [showPassword, setShowPassword] = useState(false);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Instagram Auth failed');
 
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-
-      // 👇 ADD THIS: Select a random message and fire the Toast
-      // const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
-      
-      // Toast.fire({
-      //   icon: 'success',
-      //   iconColor: '#5B7B5B',
-      //   title: randomMessage
-      // });
-      // 👆 END NEW CODE
-
-      // 👇 Replace the random message logic with a simple success toast
-      Toast.fire({
-        icon: 'success',
-        iconColor: '#5B7B5B',
-        title: 'Login successful! Welcome back. 🌱'
-      });
-
-      if (data.hasOnboarded) {
-        navigate('/dashboard', { replace: true });
-      } else {
-        navigate('/onboarding', { state: { email: data.user.email } });
-      }
+      finishLogin(data);
     } catch (err) {
       Swal.fire({ title: 'Instagram Login Error', text: err.message, icon: 'error', confirmButtonColor: '#5B7B5B' });
     } finally {
@@ -316,23 +259,7 @@ const [showPassword, setShowPassword] = useState(false);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Apple Auth failed');
 
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-
-      // 👇 ADD THIS: Select a random message and fire the Toast
-   // 👇 Replace the random message logic with a simple success toast
-   Toast.fire({
-    icon: 'success',
-    iconColor: '#5B7B5B',
-    title: 'Login successful! Welcome back. 🌱'
-  });
-      // 👆 END NEW CODE
-
-      if (data.hasOnboarded) {
-        navigate('/dashboard', { replace: true });
-      } else {
-        navigate('/onboarding', { state: { email: data.user.email } });
-      }
+      finishLogin(data);
 
     } catch (err) {
       Swal.fire({ title: 'Apple Login Error', text: err.message, icon: 'error', confirmButtonColor: '#5B7B5B' });
@@ -366,24 +293,7 @@ const [showPassword, setShowPassword] = useState(false);
         throw new Error(data.message || 'Facebook Auth failed');
       }
 
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
-
-      // 👇 ADD THIS: Select a random message and fire the Toast
-      // 👇 Replace the random message logic with a simple success toast
-      Toast.fire({
-        icon: 'success',
-        iconColor: '#5B7B5B',
-        title: 'Login successful! Welcome back. 🌱'
-      });
-
-      // 👆 END NEW CODE
-
-      if (data.hasOnboarded) {
-        navigate('/dashboard', { replace: true });
-      } else {
-        navigate('/onboarding', { state: { email: data.user.email } });
-      }
+      finishLogin(data);
 
     } catch (err) {
       Swal.fire({ title: 'Facebook Login Error', text: err.message, icon: 'error', confirmButtonColor: '#5B7B5B' });
@@ -534,7 +444,7 @@ const [showPassword, setShowPassword] = useState(false);
           {/* Google */}
           <button
             type="button"
-            onClick={() => handleGoogleLoginSuccess()}
+           onClick={handleGoogleClick}
             disabled={loading}
             className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-white border border-neutral-200 rounded-[16px] hover:border-[#5B7B5B]/30 hover:bg-neutral-50 hover:-translate-y-0.5 shadow-sm transition-all disabled:opacity-50"
           >
