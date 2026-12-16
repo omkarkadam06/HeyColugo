@@ -169,7 +169,71 @@ export default function Dashboard() {
   ];
 
   const [activeBadgeTab, setActiveBadgeTab] = useState('platform');
+
+  const hasAutoSelectedBadgeTab = React.useRef(false);
+
+  const [seenBadgesAt, setSeenBadgesAt] = useState(() =>
+    Number(localStorage.getItem('heycolugo_seen_badges_at') || 0)
+  );
+
+  const markBadgesAsSeen = () => {
+    const now = Date.now();
+    localStorage.setItem('heycolugo_seen_badges_at', String(now));
+    setSeenBadgesAt(now);
+  };
+
+  // Safely extract timestamp (handles ISO dates & short strings like "15 Dec")
+  const getBadgeTimestamp = (badge) => {
+    const raw =
+      badge?.lastEarned ||
+      badge?.earnedAt ||
+      badge?.createdAt ||
+      badge?.timestamp ||
+      badge?.date;
+    if (!raw) return 0;
+
+    let str = String(raw).trim();
+    // If date string has no 4-digit year (e.g., "15 Dec"), append current year
+    if (!/\d{4}/.test(str) && /[a-zA-Z]/.test(str)) {
+      str = `${str} ${new Date().getFullYear()}`;
+    }
+
+    const parsed = new Date(str).getTime();
+    return isNaN(parsed) ? 0 : parsed;
+  };
+
+  // Auto-open Parent tab if parent gave a badge more recently; otherwise open Growth tab
+  useEffect(() => {
+    if (hasAutoSelectedBadgeTab.current) return;
+    if ((earnedBadges || []).length === 0 && (parentBadges || []).length === 0) return;
+
+    const latestGrowthTime = Math.max(0, ...(earnedBadges || []).map(getBadgeTimestamp));
+    const latestParentTime = Math.max(0, ...(parentBadges || []).map(getBadgeTimestamp));
+
+    if ((parentBadges || []).length > 0 && latestParentTime > latestGrowthTime) {
+      setActiveBadgeTab('parents');
+    } else {
+      setActiveBadgeTab('platform');
+    }
+
+    hasAutoSelectedBadgeTab.current = true;
+  }, [earnedBadges, parentBadges]);
+
+  const isBadgeRecent = (badge) => {
+    const earnedTime = getBadgeTimestamp(badge);
+    if (!earnedTime) return false;
+    const within24Hours = Date.now() - earnedTime < 24 * 60 * 60 * 1000;
+    return within24Hours && earnedTime > seenBadgesAt;
+  };
+
+  const hasRecentGrowthBadge = (earnedBadges || []).some(isBadgeRecent);
+  const hasRecentParentBadge = (parentBadges || []).some(isBadgeRecent);
+  const hasAnyRecentBadge = hasRecentGrowthBadge || hasRecentParentBadge;
+
+
+
   const [showAllBadgesModal, setShowAllBadgesModal] = useState(false);
+  const [playBirdSound, setPlayBirdSound] = useState(false);
 
   const getBadgeMeaning = (badgeName) => {
     const meanings = {
@@ -409,6 +473,44 @@ export default function Dashboard() {
     }
   };
 
+  const formatScheduleDateLabel = (test) => {
+    const label = test.dateLabel || "";
+    if (/\d/.test(label)) return label; // Already contains a date
+
+    let targetDate = test.date ? new Date(test.date) : null;
+
+    if (!targetDate || isNaN(targetDate.getTime())) {
+      const today = new Date();
+      targetDate = new Date(today);
+      const lower = label.toLowerCase();
+
+      if (lower.includes("today")) {
+        // Keeps today's date
+      } else if (lower.includes("tomorrow")) {
+        targetDate.setDate(today.getDate() + 1);
+      } else {
+        const dayNames = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+        const matchedDay = dayNames.findIndex(
+          (d) => lower.includes(d) || (test.day || "").toLowerCase().startsWith(d)
+        );
+        if (matchedDay !== -1) {
+          let diff = matchedDay - today.getDay();
+          if (diff <= 0) diff += 7;
+          targetDate.setDate(today.getDate() + diff);
+        } else {
+          return label;
+        }
+      }
+    }
+
+    const formattedDate = targetDate.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short", // e.g., "10 Dec"
+    });
+
+    return label ? `${label} • ${formattedDate}` : formattedDate;
+  };
+
   const handleCheckIn = async () => {
     if (!activeMood || isCheckedIn) return;
     const newHistory = { ...moodHistory, [todayStr]: activeMood };
@@ -478,7 +580,7 @@ export default function Dashboard() {
         assignments[day] = schedule.subjects[0];
       });
     }
-     if (Object.keys(assignments).length === 0) {
+    if (Object.keys(assignments).length === 0) {
       reportTestStatusIfChanged(false); // 📱 NEW
       setLoadingTests(false);
       return;
@@ -515,7 +617,7 @@ export default function Dashboard() {
     });
 
     tests.sort((a, b) => a.daysUntil - b.daysUntil);
-        // 📱 NEW: tell the Android app if today's test is still pending
+    // 📱 NEW: tell the Android app if today's test is still pending
     const DONE = ['submitted', 'evaluated', 'completed'];
     const todays = tests.filter((t) => t.isToday);
     reportTestStatusIfChanged(
@@ -665,7 +767,7 @@ export default function Dashboard() {
               </div>
 
               {/* Upcoming Tests */}
-              <div
+              {/* <div
                 className="animate-slide-up-fade lg:col-span-8 glass-card rounded-[20px] sm:rounded-[24px] p-4 flex flex-col relative group"
                 style={{ animationDelay: '0.2s' }}
               >
@@ -724,6 +826,168 @@ export default function Dashboard() {
                                 </span>
                                 <span className={`flex items-center gap-1.5 text-[9px] font-bold ${test.isToday ? 'text-emerald-600' : 'text-neutral-400'}`}>
                                   <Calendar className="w-3 h-3" /> {test.dateLabel}
+                                </span>
+                              </div>
+
+                              {test.isToday ? (
+                                test.completedAttemptData?.status === 'paused' ? (
+                                  <button
+                                    className="w-auto bg-amber-500 text-white px-4 py-1.5 rounded-[10px] text-[10px] font-bold hover:bg-amber-600 shadow-sm transition-all whitespace-nowrap"
+                                    onClick={() => navigate('/testspaper', {
+                                      state: { isResume: true, testAttemptId: test.completedAttemptData._id }
+                                    })}
+                                  >
+                                    Resume ⏯️
+                                  </button>
+                                ) : ['submitted', 'evaluated', 'evaluation_failed', 'completed'].includes(test.completedAttemptData?.status) ? (
+                                  (test.config.format !== 'MCQ' && test.completedAttemptData?.checkMode === 'ai') ? (
+                                    test.completedAttemptData?.status === 'evaluated' ? (
+                                      <button
+                                        onClick={() => navigate('/resultpage', { state: { attemptId: test.completedAttemptData._id } })}
+                                        className="w-auto bg-emerald-50 text-emerald-700 px-4 py-1.5 rounded-[10px] text-[10px] font-bold border border-emerald-200/50 hover:bg-emerald-100 transition-colors whitespace-nowrap"
+                                      >
+                                        View Report
+                                      </button>
+                                    ) : test.completedAttemptData?.status === 'evaluation_failed' ? (
+                                      <div className="flex flex-col items-end gap-0.5 w-auto">
+                                        <button
+                                          onClick={() => Swal.fire({
+                                            title: 'Evaluation Failed ⚠️',
+                                            text: `Reason: ${test.completedAttemptData?.failureReason || 'Your uploaded document could not be read.'}\n\nPlease try taking this test again.`,
+                                            icon: 'error',
+                                            confirmButtonColor: '#d33'
+                                          })}
+                                          className="w-auto bg-red-50 text-red-600 px-3 py-1.5 rounded-[10px] text-[9px] font-bold border border-red-200 hover:bg-red-100 whitespace-nowrap flex justify-center items-center gap-1"
+                                        >
+                                          Failed ❌
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button disabled className="w-auto bg-amber-50 text-amber-600 px-4 py-1.5 rounded-[10px] text-[9px] font-bold border border-amber-100 flex justify-center items-center gap-1 whitespace-nowrap">
+                                        <span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span></span> Grading...
+                                      </button>
+                                    )
+                                  ) : (
+                                    <button disabled className="w-auto bg-neutral-50 text-neutral-500 px-4 py-1.5 rounded-[10px] text-[10px] font-bold border border-neutral-200 cursor-not-allowed whitespace-nowrap">
+                                      Done ✅
+                                    </button>
+                                  )
+                                ) : (
+                                  <button
+                                    className="w-auto bg-neutral-900 text-white px-4 py-1.5 rounded-[10px] text-[10px] font-bold hover:bg-[#5B7B5B] transition-all shadow-sm whitespace-nowrap"
+                                    onClick={() => navigate('/testspaper', {
+                                      state: {
+                                        subject: test.subject || test.subjectId || 'Mathematics',
+                                        testType: test.config.testType,
+                                        format: test.config.format,
+                                        difficulty: test.config.difficulty,
+                                        chapters: test.config.chapters || test.config.chapter,
+                                        focusType: test.config.focusType,
+                                        topics: test.config.topics,
+                                        board: test.board || "cbse",
+                                        grade: test.grade || "10th"
+                                      }
+                                    })}
+                                  >
+                                    Start Test
+                                  </button>
+                                )
+                              ) : (
+                                <button disabled className="w-auto bg-neutral-100 text-neutral-400 px-4 py-1.5 rounded-[10px] text-[10px] font-bold cursor-not-allowed whitespace-nowrap">
+                                  Waiting
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="w-full flex flex-col items-center justify-center min-h-[140px] text-center bg-neutral-50/50 rounded-[16px] border border-dashed border-neutral-200 p-6">
+                        <div className="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center mb-3">
+                          <CalendarCheck className="w-5 h-5 text-[#7C9A7B]" />
+                        </div>
+                        <h4 className="font-serif text-neutral-900 text-sm font-bold mb-1">No upcoming tests</h4>
+                        <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium mb-3">Set up a routine to start growing.</p>
+                        <button onClick={() => navigate('/scheduletest')} className="bg-neutral-900 text-white px-4 py-2 rounded-[10px] text-[9px] sm:text-[10px] font-bold hover:bg-[#5B7B5B] transition-colors">
+                          Schedule a Test
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {upcomingTests.length > 0 && (
+                    <button
+                      onClick={() => scrollContainerRef.current?.scrollBy({ left: 300, behavior: 'smooth' })}
+                      className="hidden sm:flex absolute -right-2 z-10 bg-white/90 backdrop-blur-sm shadow-md border border-neutral-200/50 rounded-full p-1.5 text-neutral-600 hover:text-[#5B7B5B] hover:scale-105 transition-all opacity-0 group-hover:opacity-100"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  )}
+                </div>
+              </div> */}
+              <div
+                className="animate-slide-up-fade lg:col-span-8 glass-card rounded-[20px] sm:rounded-[24px] p-4 flex flex-col relative group"
+                style={{ animationDelay: '0.2s' }}
+              >
+                <div className="flex items-center justify-between mb-3 sm:mb-4">
+                  <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight">Upcoming Tests</h3>
+                  {upcomingTests.length > 0 && (
+                    <button onClick={() => navigate('/tests')} className="text-[9px] sm:text-[10px] font-bold text-[#7C9A7B] hover:text-[#5B7B5B] transition-colors flex items-center gap-1 bg-[#5B7B5B]/5 px-2.5 py-1 rounded-full">
+                      Edit Schedule <ArrowUpRight className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="relative w-full flex items-center">
+                  {upcomingTests.length > 0 && (
+                    <button
+                      onClick={() => scrollContainerRef.current?.scrollBy({ left: -300, behavior: 'smooth' })}
+                      className="hidden sm:flex absolute -left-2 z-10 bg-white/90 backdrop-blur-sm shadow-md border border-neutral-200/50 rounded-full p-1.5 text-neutral-600 hover:text-[#5B7B5B] hover:scale-105 transition-all opacity-0 group-hover:opacity-100"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                  )}
+
+                  <div
+                    ref={scrollContainerRef}
+                    className="flex flex-row gap-3 sm:gap-4 overflow-x-auto pb-2 hide-scroll snap-x snap-mandatory w-full"
+                  >
+                    {loadingTests ? (
+                      <div className="w-full flex flex-col items-center justify-center min-h-[120px] text-neutral-400 gap-2 py-6">
+                        <div className="w-6 h-6 border-2 border-[#5B7B5B]/20 border-t-[#5B7B5B] rounded-full animate-spin"></div>
+                        <p className="text-[10px] sm:text-xs font-medium tracking-wide">Loading your schedule...</p>
+                      </div>
+                    ) : upcomingTests.length > 0 ? (
+                      upcomingTests.map((test, idx) => {
+                        const SubjectIcon = test.meta.icon;
+                        const bgColors = ['bg-emerald-50', 'bg-orange-50', 'bg-purple-50', 'bg-blue-50'];
+                        const iconColors = ['text-emerald-600', 'text-orange-500', 'text-purple-600', 'text-blue-600'];
+                        const iconBg = bgColors[idx % bgColors.length];
+                        const iconColor = iconColors[idx % iconColors.length];
+                        const cleanFormat = (test.config.format || "Test").replace(/\\n|\n/g, " ");
+
+                        return (
+                          <div key={test.id} className="shrink-0 w-[85%] sm:w-[280px] snap-start flex flex-col justify-between p-3 sm:p-4 rounded-[16px] border border-neutral-100 hover:border-[#7C9A7B]/30 hover:shadow-sm transition-all duration-300 gap-3 bg-white">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-10 h-10 ${iconBg} rounded-[12px] flex items-center justify-center ${iconColor} shrink-0 shadow-inner`}>
+                                <SubjectIcon className="w-5 h-5" />
+                              </div>
+                              <div>
+                                <h4 className="font-bold text-neutral-900 text-xs sm:text-sm leading-tight mb-0.5">
+                                  {test.meta.label} <span className="text-neutral-300 font-normal mx-1">|</span>{' '}
+                                  <span className="font-medium text-neutral-600">{cleanFormat}</span>
+                                </h4>
+                                <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium max-w-[180px] truncate">{test.config.chapter}</p>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-row items-center justify-between gap-3 w-full pt-3 border-t border-neutral-100">
+                              <div className="flex flex-col gap-1">
+                                <span className="flex items-center gap-1.5 text-[9px] font-semibold text-neutral-500">
+                                  <BarChart2 className="w-3 h-3" /> {test.config.difficulty}
+                                </span>
+                                <span className={`flex items-center gap-1.5 text-[9px] font-bold ${test.isToday ? 'text-emerald-600' : 'text-neutral-400'}`}>
+                                  <Calendar className="w-3 h-3 shrink-0" /> {formatScheduleDateLabel(test)}
                                 </span>
                               </div>
 
@@ -895,14 +1159,24 @@ export default function Dashboard() {
                             type={companionTree.svgTreeType || "apple"}
                             badgeCount={useDebug ? debugBadges : (earnedBadges.length + parentBadges.length + teacherBadges.length)}
                           /> */}
-                          
 
-                          <MyTree
+
+                          {/* <MyTree
                             xp={useDebug ? debugStage : (companionTree.totalXP || 0)}
                             type={companionTree.svgTreeType || "apple"}
                             weather={useDebug ? debugWeather : "fresh"}
                             badgeCount={useDebug ? debugBadges : (earnedBadges.length + parentBadges.length + teacherBadges.length)}
                             playBirdSound={soundOn}
+                          /> */}
+
+                          <MyTree
+                            xp={useDebug ? debugStage : (companionTree?.totalXP || 0)}
+                            type={companionTree?.svgTreeType || "apple"}
+                            flowers={companionTree?.treeRewards?.flowers || 0}
+                            fruits={companionTree?.treeRewards?.fruits || 0}
+                            butterflies={companionTree?.treeRewards?.butterflies || 0}
+                            birds={companionTree?.treeRewards?.birds || 0}
+                            playBirdSound={playBirdSound}
                           />
                         </div>
 
@@ -1102,7 +1376,7 @@ export default function Dashboard() {
               </div>
 
               {/* Achievements */}
-              <div
+              {/* <div
                 className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-visible"
                 id="achievements"
                 style={{ animationDelay: '0.8s' }}
@@ -1339,7 +1613,243 @@ export default function Dashboard() {
                     )
                   )}
                 </div>
+              </div> */}
+
+              <div
+                className={`animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-visible transition-all duration-500 ${hasAnyRecentBadge
+                    ? 'ring-2 ring-amber-400/80 shadow-[0_8px_30px_rgba(251,191,36,0.22)]'
+                    : ''
+                  }`}
+                id="achievements"
+                style={{ animationDelay: '0.8s' }}
+              >
+                <style dangerouslySetInnerHTML={{
+                  __html: `
+    @keyframes auroraFloat {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(12px, -10px) scale(1.12); }
+    }
+    @keyframes badge3DFloat {
+      0%, 100% { transform: translateY(0px) rotateX(8deg) rotateY(-6deg); }
+      50% { transform: translateY(-4px) rotateX(12deg) rotateY(6deg); }
+    }
+    @keyframes medalShine {
+      0% { transform: translateX(-140%) rotate(25deg); }
+      35%, 100% { transform: translateX(180%) rotate(25deg); }
+    }
+    @keyframes newBadgeGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.45), 0 0 20px rgba(251, 191, 36, 0.25); }
+      50% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.85), 0 0 30px rgba(245, 158, 11, 0.45); }
+    }
+    .animate-aurora-1 { animation: auroraFloat 6s ease-in-out infinite; }
+    .animate-aurora-2 { animation: auroraFloat 8s ease-in-out infinite reverse; }
+    .animate-badge-3d { animation: badge3DFloat 3.6s ease-in-out infinite; transform-style: preserve-3d; }
+    .group:hover .animate-badge-3d { animation-play-state: paused; transform: scale(1.32) translateY(-6px) rotateX(0deg) rotateY(0deg); }
+    .medal-shine-bar { animation: medalShine 4.5s ease-in-out infinite; }
+    .animate-new-glow { animation: newBadgeGlow 2.2s ease-in-out infinite; }
+  `}} />
+
+                <div className="absolute inset-0 rounded-[20px] sm:rounded-[24px] overflow-hidden pointer-events-none z-0">
+                  <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl opacity-40 transition-colors duration-700 animate-aurora-1 ${activeBadgeTab === 'platform' ? 'bg-emerald-300' : 'bg-orange-300'}`} />
+                  <div className={`absolute -bottom-12 -right-8 w-40 h-40 rounded-full blur-2xl opacity-35 transition-colors duration-700 animate-aurora-2 ${activeBadgeTab === 'platform' ? 'bg-amber-200' : 'bg-rose-200'}`} />
+                  <div className="absolute inset-0 opacity-[0.18]" style={{ backgroundImage: 'radial-gradient(#5B7B5B 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
+                </div>
+
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm">
+                        <Trophy className="w-3.5 h-3.5" />
+                      </div>
+                      <h3 className="text-base sm:text-lg font-serif text-neutral-900 tracking-tight font-bold">Achievements</h3>
+                      <span className="text-[9px] font-black bg-white/90 text-[#5B7B5B] border border-[#5B7B5B]/20 px-2 py-0.5 rounded-full shadow-sm">
+                        {earnedBadges.length + parentBadges.length}
+                      </span>
+                      {hasAnyRecentBadge && (
+                        <span className="text-[8px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-orange-500 text-white px-2 py-0.5 rounded-full shadow-sm animate-pulse">
+                          New!
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => {
+                        markBadgesAsSeen();
+                        setShowAllBadgesModal(true);
+                      }}
+                      className="text-[8px] sm:text-[9px] font-bold text-[#5B7B5B] hover:text-white bg-white/90 hover:bg-[#5B7B5B] border border-[#5B7B5B]/20 px-2.5 py-1 rounded-full transition-all shadow-sm"
+                    >
+                      View All
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1 bg-white/70 backdrop-blur-md p-1 rounded-[12px] mb-3 border border-white/80 shadow-inner">
+                    <button
+                      onClick={() => setActiveBadgeTab('platform')}
+                      className={`relative flex items-center justify-center gap-1.5 py-1.5 rounded-[9px] text-[9px] sm:text-[10px] font-bold transition-all ${activeBadgeTab === 'platform'
+                        ? 'bg-gradient-to-r from-[#5B7B5B] to-[#7C9A7B] text-white shadow-sm'
+                        : 'text-neutral-600 hover:text-neutral-900'
+                        }`}
+                    >
+                      <Sparkles className="w-3 h-3 shrink-0" />
+                      <span className="truncate">Growth ({earnedBadges.length})</span>
+                      {hasRecentGrowthBadge && (
+                        <span className="w-2 h-2 rounded-full bg-amber-400 ring-2 ring-white animate-ping shrink-0" />
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => setActiveBadgeTab('parents')}
+                      className={`relative flex items-center justify-center gap-1.5 py-1.5 rounded-[9px] text-[9px] sm:text-[10px] font-bold transition-all ${activeBadgeTab === 'parents'
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm'
+                        : 'text-neutral-600 hover:text-neutral-900'
+                        }`}
+                    >
+                      <Heart className="w-3 h-3 shrink-0" />
+                      <span className="truncate">Parent ({parentBadges.length})</span>
+                      {hasRecentParentBadge && (
+                        <span className="w-2 h-2 rounded-full bg-amber-400 ring-2 ring-white animate-ping shrink-0" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-around gap-1.5 flex-1 min-h-[115px] relative z-20 [perspective:800px] pt-1">
+                  {/* SYSTEM / GROWTH BADGES TAB */}
+                  {activeBadgeTab === 'platform' && (
+                    earnedBadges.length > 0 ? (
+                      [...earnedBadges]
+                        .sort((a, b) => getBadgeTimestamp(b) - getBadgeTimestamp(a))
+                        .slice(0, 3)
+                        .map((badge, idx) => {
+                          const ui = getDashboardBadgeUI(badge.badgeName);
+                          const meta = getBadgeMeaning(badge.badgeName);
+                          const Icon = ui.icon;
+                          const nameParts = badge.badgeName.split(' ');
+                          const firstName = nameParts[0];
+                          const secondName = nameParts.slice(1).join(' ');
+                          const isRecent = isBadgeRecent(badge);
+
+                          return (
+                            <div
+                              key={idx}
+                              onClick={() => isRecent && markBadgesAsSeen()}
+                              className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40"
+                            >
+                              <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
+                                <p className="text-[8px] font-black text-amber-300 uppercase tracking-wider mb-0.5">
+                                  {badge.badgeName} {isRecent ? '• NEW' : ''}
+                                </p>
+                                <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
+                                <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
+                              </div>
+
+                              <div className="relative mb-2">
+                                <div className="animate-badge-3d transition-all duration-300 ease-out relative">
+                                  <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
+                                    <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
+                                    <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
+                                  </svg>
+                                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${isRecent ? 'from-amber-400 via-yellow-300 to-orange-500 animate-new-glow ring-2 ring-amber-300/80' : `${meta.rim} ${meta.shadow}`} relative z-10 overflow-hidden`}>
+                                    <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
+                                    <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${ui.bg} border border-white/90 shadow-inner flex flex-col items-center justify-center relative`}>
+                                      <div className="w-9 h-9 rounded-full border border-dashed border-current opacity-15 absolute" />
+                                      <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${ui.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
+                                    </div>
+                                  </div>
+                                  {isRecent && (
+                                    <div className="absolute -top-2 -left-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-white shadow-md z-30 animate-bounce">
+                                      NEW
+                                    </div>
+                                  )}
+                                  {badge.count > 1 && (
+                                    <div className="absolute -top-1.5 -right-1.5 bg-gradient-to-r from-neutral-900 to-neutral-700 text-amber-300 text-[8px] font-black px-1.5 py-0.5 rounded-full border border-amber-300/60 shadow-md z-30">
+                                      x{badge.count}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <p className={`font-extrabold text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide transition-colors ${isRecent ? 'text-amber-700' : 'text-neutral-800 group-hover:text-[#5B7B5B]'}`}>
+                                {firstName}<br />{secondName}
+                              </p>
+                              <span className={`mt-0.5 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full shadow-2xs ${isRecent ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'text-[#5B7B5B] bg-white/90 border border-[#5B7B5B]/20'}`}>
+                                {isRecent ? '✨ Just Earned' : 'Growth'}
+                              </span>
+                            </div>
+                          );
+                        })
+                    ) : (
+                      <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
+                        <Trophy className="w-6 h-6 mb-1 opacity-25" />
+                        <p className="text-[9px] font-medium italic">Take tests to unlock growth medals!</p>
+                      </div>
+                    )
+                  )}
+
+                  {/* PARENT BADGES TAB */}
+                  {activeBadgeTab === 'parents' && (
+                    parentBadges.length > 0 ? (
+                      [...parentBadges]
+                        .sort((a, b) => getBadgeTimestamp(b) - getBadgeTimestamp(a))
+                        .slice(0, 3)
+                        .map((badge, idx) => {
+                          const Icon = badge.icon;
+                          const meta = getBadgeMeaning(badge.badgeName);
+                          const nameParts = badge.badgeName.split(' ');
+                          const isRecent = isBadgeRecent(badge);
+
+                          return (
+                            <div
+                              key={idx}
+                              onClick={() => isRecent && markBadgesAsSeen()}
+                              className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40"
+                            >
+                              <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
+                                <p className="text-[8px] font-black text-orange-300 uppercase tracking-wider mb-0.5">
+                                  From {badge.sender} • {badge.date} {isRecent ? '• NEW' : ''}
+                                </p>
+                                <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
+                                <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
+                              </div>
+
+                              <div className="relative mb-2">
+                                <div className="animate-badge-3d transition-all duration-300 ease-out relative">
+                                  <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
+                                    <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
+                                    <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
+                                  </svg>
+                                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${isRecent ? 'from-amber-400 via-yellow-300 to-orange-500 animate-new-glow ring-2 ring-amber-300/80' : `${meta.rim} ${meta.shadow}`} relative z-10 overflow-hidden`}>
+                                    <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
+                                    <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${badge.bg} border border-white/90 shadow-inner flex items-center justify-center relative`}>
+                                      <div className="w-9 h-9 rounded-full border border-dashed border-orange-400/30 absolute" />
+                                      <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${badge.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
+                                    </div>
+                                  </div>
+                                  {isRecent && (
+                                    <div className="absolute -top-2 -left-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-white shadow-md z-30 animate-bounce">
+                                      NEW
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <p className={`font-extrabold text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide ${isRecent ? 'text-orange-700' : 'text-neutral-800'}`}>
+                                {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
+                              </p>
+                              <span className={`mt-0.5 text-[6px] sm:text-[7px] font-extrabold px-1.5 py-0.5 rounded-full border truncate max-w-[68px] shadow-2xs ${badge.pill}`}>
+                                {badge.sender}
+                              </span>
+                            </div>
+                          );
+                        })
+                    ) : (
+                      <div className="flex flex-col items-center text-neutral-400 py-2 w-full">
+                        <Heart className="w-6 h-6 mb-1 opacity-25" />
+                        <p className="text-[9px] font-medium italic">Parent appreciation medals appear here!</p>
+                      </div>
+                    )
+                  )}
+                </div>
               </div>
+
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1484,38 +1994,38 @@ export default function Dashboard() {
             </div>
 
             <div className="bg-[#FAF8F3] rounded-[24px] border border-neutral-200 p-4 sm:p-5 shadow-inner relative flex flex-col">
-  <div className="mb-3">
-    <h3 className="font-bold font-serif text-lg text-neutral-800 mb-0.5 flex items-center gap-2">
-      Notes from Family <Heart className="w-4 h-4 text-rose-400 fill-rose-100" />
-    </h3>
-    <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">
-      Little reminders that your family is cheering for you!
-    </p>
-  </div>
+              <div className="mb-3">
+                <h3 className="font-bold font-serif text-lg text-neutral-800 mb-0.5 flex items-center gap-2">
+                  Notes from Family <Heart className="w-4 h-4 text-rose-400 fill-rose-100" />
+                </h3>
+                <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">
+                  Little reminders that your family is cheering for you!
+                </p>
+              </div>
 
-  <div className="flex overflow-x-auto hide-scroll gap-4 pb-2 items-center">
-    {familyNotes.length > 0 ? (
-      familyNotes.map((note) => (
-        <div
-          key={note._id}
-          className={`shrink-0 w-28 h-28 sm:w-32 sm:h-32 ${note.bg || 'bg-yellow-100'} p-3 shadow-md transform ${note.rotation || 'rotate-1'} relative flex flex-col justify-center transition-transform hover:scale-105 hover:z-10`}
-        >
-          <div className="w-3 h-3 rounded-full bg-red-400/50 absolute top-2 left-1/2 -translate-x-1/2 shadow-inner"></div>
-          <p className="text-[10px] sm:text-xs font-bold text-neutral-800 text-center mt-3 leading-snug line-clamp-4">
-            {note.text}
-          </p>
-          <span className="absolute bottom-2 right-2 text-[8px] sm:text-[9px] font-black text-neutral-500 uppercase tracking-wide">
-            - {note.author}
-          </span>
-        </div>
-      ))
-    ) : (
-      <p className="text-xs text-neutral-400 italic py-4">
-        Notes from your parents will appear here.
-      </p>
-    )}
-  </div>
-</div>
+              <div className="flex overflow-x-auto hide-scroll gap-4 pb-2 items-center">
+                {familyNotes.length > 0 ? (
+                  familyNotes.map((note) => (
+                    <div
+                      key={note._id}
+                      className={`shrink-0 w-28 h-28 sm:w-32 sm:h-32 ${note.bg || 'bg-yellow-100'} p-3 shadow-md transform ${note.rotation || 'rotate-1'} relative flex flex-col justify-center transition-transform hover:scale-105 hover:z-10`}
+                    >
+                      <div className="w-3 h-3 rounded-full bg-red-400/50 absolute top-2 left-1/2 -translate-x-1/2 shadow-inner"></div>
+                      <p className="text-[10px] sm:text-xs font-bold text-neutral-800 text-center mt-3 leading-snug line-clamp-4">
+                        {note.text}
+                      </p>
+                      <span className="absolute bottom-2 right-2 text-[8px] sm:text-[9px] font-black text-neutral-500 uppercase tracking-wide">
+                        - {note.author}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-neutral-400 italic py-4">
+                    Notes from your parents will appear here.
+                  </p>
+                )}
+              </div>
+            </div>
 
             {/* Footer Branding */}
             <div className="pt-4 pb-4 flex items-center justify-center gap-2 text-neutral-400">

@@ -466,7 +466,16 @@ const getSeasonWeather = () => {
 };
 
 // 🌟 MAIN COMPONENT 🌟
-export default function MyTree({ xp = 0, type = "apple", badgeCount = 0, playBirdSound = false }) {
+// 🌟 MAIN COMPONENT 🌟
+export default function MyTree({
+  xp = 0,
+  type = "apple",
+  flowers = 0,
+  fruits = 0,
+  butterflies = 0,
+  birds = 0,
+  playBirdSound = false
+}) {
   const t = TYPES[type] || TYPES.apple;
   const audio = useRef(null);
 
@@ -488,16 +497,11 @@ export default function MyTree({ xp = 0, type = "apple", badgeCount = 0, playBir
   
   const g = useTween(targetG);
 
-  // 🎁 EXACT SEQUENTIAL BADGE REWARD DISTRIBUTOR (Starts ONLY after 300 XP)
-  let flowerN = 0, fruitN = 0, butterflyN = 0, birdN = 0;
-  
-  if (xp >= 300) {
-    let b = badgeCount;
-    flowerN = Math.min(b, 44); b -= flowerN;
-    fruitN = Math.min(b, 18); b -= fruitN;
-    butterflyN = Math.min(b, 3); b -= butterflyN;
-    birdN = Math.min(b, 3); 
-  }
+  // 🎁 EXACT REWARD COUNTS FROM BACKEND (Capped to SVG capacity)
+  const flowerN = Math.min(flowers, 44);
+  const fruitN = Math.min(fruits, 18);
+  const butterflyN = Math.min(butterflies, 3);
+  const birdN = Math.min(birds, 3);
 
   // 🎶 BIRD SOUND LOGIC
   useEffect(() => {

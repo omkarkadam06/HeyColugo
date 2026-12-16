@@ -106,7 +106,7 @@
 
 //   const navigate = useNavigate();
 //   const scrollContainerRef = useRef(null);
-  
+
 //   // 🌟 NEW STATE: Controls whether the parent has linked a child yet
 //   // const [isChildConnected, setIsChildConnected] = useState(false);
 
@@ -123,13 +123,13 @@
 //   });
 
 //   // Data States
-  
+
 //   const [topicStats, setTopicStats] = useState([]);
 //   const [companionTree, setCompanionTree] = useState(null);
 //   const [earnedBadges, setEarnedBadges] = useState([]);
 //   const [upcomingTests, setUpcomingTests] = useState([]);
 //   const [isLoading, setIsLoading] = useState(true);
-  
+
 //   const [familyNotes, setFamilyNotes] = useState([
 //     { id: 1, text: "Believe in you always! ☀️", author: "Mom", bg: "bg-yellow-100", rotation: "-rotate-2" },
 //     { id: 2, text: "Drink water and take breaks 💧", author: "Dad", bg: "bg-green-100", rotation: "rotate-3" }
@@ -273,7 +273,7 @@
 
 //   // Find selected badge visuals
 //   const selectedBadgeMeta = AVAILABLE_LINK_BADGES.find(b => b.id === selectedBadgeId);
-  
+
 //   // 🌟 FIX: Use the dynamic activeChildId from useOutletContext() instead of localStorage!
 //   if (!activeChildId) {
 //     Swal.fire('Error', 'No connected child found.', 'error');
@@ -318,7 +318,7 @@
 //       // Add to UI states so it appears instantly
 //       setParentBadges([newBadge, ...parentBadges]);
 //       setLovedOneBadges([newBadge, ...lovedOneBadges].sort((a, b) => new Date(b.lastEarned) - new Date(a.lastEarned)));
-      
+
 //       setShowGiveBadgeModal(false);
 //       setBadgeSender('');
 
@@ -369,12 +369,12 @@
 //     setIsLoading(true);
 //     try {
 //       const token = localStorage.getItem('token');
-      
+
 //       // 🌟 ADD ?childId= TO THE URL
 //       const dashRes = await fetch(`${API_BASE_URL}/api/dashboard/topic-stats?childId=${activeChildId}`, {
 //         headers: { 'Authorization': `Bearer ${token}` }
 //       });
-      
+
 //       if (dashRes.ok) {
 //          // ... (your existing badge formatting code stays here) ...
 //       }
@@ -391,7 +391,7 @@
 //       setIsLoading(false);
 //     }
 //   };
-  
+
 //   fetchParentData();
 // }, [activeChildId]); // 🌟 THIS IS MAGIC: Every time activeChildId changes, it automatically fetches the new data!
 
@@ -420,7 +420,7 @@
 //     preConfirm: async () => {
 //       const emailInput = document.getElementById('child-email').value.trim();
 //       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      
+
 //       if (!emailInput || !emailRegex.test(emailInput)) {
 //         Swal.showValidationMessage('Please enter a valid email address.');
 //         return false;
@@ -436,10 +436,10 @@
 //           },
 //           body: JSON.stringify({ childEmail: emailInput })
 //         });
-        
+
 //         const data = await response.json();
 //         if (!response.ok) throw new Error(data.message);
-        
+
 //         return emailInput; // Pass the successful email to the next step
 //       } catch (error) {
 //         Swal.showValidationMessage(error.message || 'Failed to send OTP. Please try again.');
@@ -531,7 +531,7 @@
 //           Swal.showValidationMessage('Please enter a valid 6-digit code.');
 //           return false;
 //         }
-        
+
 //         // 🌟 REAL BACKEND CALL: Verify and Link
 //         try {
 //           const response = await fetch(`${API_BASE_URL}/api/auth/verify-child-link`, {
@@ -542,10 +542,10 @@
 //             },
 //             body: JSON.stringify({ childEmail: email, otp })
 //           });
-          
+
 //           const data = await response.json();
 //           if (!response.ok) throw new Error(data.message);
-          
+
 //           return data.updatedUser; // Pass the updated DB user forward
 //         } catch (error) {
 //           Swal.showValidationMessage(error.message || 'Invalid OTP');
@@ -554,10 +554,10 @@
 //       }
 //     }).then((result) => {
 //       if (result.isConfirmed) {
-        
+
 //         // 🌟 UPDATE LOCAL STORAGE WITH REAL DB RECORD
 //         localStorage.setItem('user', JSON.stringify(result.value));
-        
+
 //         Swal.fire({
 //           title: 'Connected! 🎉',
 //           text: `You have successfully linked accounts.`,
@@ -617,9 +617,9 @@
 //         bg: bgs[Math.floor(Math.random() * bgs.length)],
 //         rotation: rots[Math.floor(Math.random() * rots.length)]
 //       };
-      
+
 //       setFamilyNotes([newNote, ...familyNotes]);
-      
+
 //       Swal.fire({
 //         title: 'Note Posted! 🎉',
 //         text: `${childName} will see your message on their wall.`,
@@ -634,7 +634,7 @@
 
 //   return (
 //     <div className="flex-1 overflow-y-auto px-3 sm:px-6 pb-24 lg:px-8 hide-scroll pt-4 md:pt-6 relative font-sans">
-      
+
 //       <style dangerouslySetInnerHTML={{
 //         __html: `
 //         @keyframes slideUpFade {
@@ -663,7 +663,7 @@
 //       {/* 🌟 CONDITIONAL RENDER: Empty State vs Full Dashboard */}
 //       {!isChildConnected ? (
 // <div className="animate-slide-up-fade flex flex-col items-center justify-between sm:justify-center w-full px-3 sm:px-6 py-2 sm:py-6 mx-auto max-w-4xl min-h-[calc(100vh-135px)] sm:min-h-[72vh]">
-  
+
 //   {/* --- 1. HERO ICON & COMPACT HEADER --- */}
 //   <div className="flex flex-col items-center text-center max-w-xl mx-auto mb-2.5 sm:mb-6 shrink-0">
 //     <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-50 to-emerald-100/60 rounded-full flex items-center justify-center mb-2 sm:mb-3.5 shadow-sm border border-emerald-200/70 relative group">
@@ -681,7 +681,7 @@
 
 //   {/* --- 2. WHAT YOU'LL UNLOCK (Compact 3-Col Grid on Mobile & Desktop) --- */}
 //   <div className="grid grid-cols-3 gap-2 sm:gap-4 w-full mb-3 sm:mb-6 shrink-0">
-    
+
 //     {/* Feature 1 */}
 //     <div className="glass-card bg-white/70 p-2.5 sm:p-4 rounded-[14px] sm:rounded-[20px] border border-neutral-100 shadow-xs flex flex-col items-center sm:items-start text-center sm:text-left hover:-translate-y-0.5 transition-transform">
 //       <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[10px] sm:rounded-[12px] bg-blue-50 text-blue-600 flex items-center justify-center mb-1.5 sm:mb-2.5 border border-blue-100 shrink-0">
@@ -725,7 +725,7 @@
 
 //   {/* --- 3. STEP-BY-STEP DIRECTIONAL GUIDE FOR PARENTS --- */}
 //   <div className="w-full bg-gradient-to-r from-[#F0F5F0]/90 via-white to-[#FAF8F3] border border-[#5B7B5B]/25 rounded-[18px] sm:rounded-[22px] p-3 sm:p-4 mb-3 sm:mb-6 shadow-xs shrink-0 relative overflow-hidden">
-    
+
 //     {/* Guide Header */}
 //     <div className="flex items-center justify-between mb-2.5 sm:mb-3">
 //       <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] flex items-center gap-1.5">
@@ -738,7 +738,7 @@
 
 //     {/* 3-Step Visual Flow */}
 //     <div className="grid grid-cols-3 gap-1.5 sm:gap-3 relative">
-      
+
 //       {/* Step 1 */}
 //       <div 
 //         onClick={handleConnectChild}
@@ -794,7 +794,7 @@
 
 //   {/* --- 4. DIRECTIONAL CTA BUTTON & SIDEBAR TIP --- */}
 //   <div className="w-full flex flex-col items-center shrink-0">
-    
+
 //     {/* Animated Directional Prompt */}
 //     <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-extrabold text-[#5B7B5B] mb-1.5 animate-bounce">
 //       <span>👇 Start Step 1 Here</span>
@@ -824,7 +824,7 @@
 
 //           {/* --- ROW 1: GROWTH TREE & LEARNING SNAPSHOT --- */}
 //           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
-            
+
 //             {/* GROWTH GARDEN SECTION */}
 //             <div className="animate-slide-up-fade xl:col-span-6 glass-card rounded-[24px] p-5 sm:p-6 flex flex-col justify-between" style={{ animationDelay: '0.3s' }}>
 //               <div className="mb-6">
@@ -892,7 +892,7 @@
 //                       <span className="text-[8px] sm:text-[9px] font-black text-[#5B7B5B] mt-1 flex items-center">↑ 2</span>
 //                     </div>
 //                   </div>
-                  
+
 //                   <div className="flex items-center justify-between">
 //                     <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-neutral-600">
 //                       <div className="bg-purple-50 p-1.5 rounded-lg"><BookOpenText className="w-4 h-4 text-purple-500" /></div> Topics Improved
@@ -902,7 +902,7 @@
 //                       <span className="text-[8px] sm:text-[9px] font-black text-[#5B7B5B] mt-1 flex items-center">↑ 2</span>
 //                     </div>
 //                   </div>
-                  
+
 //                   <div className="flex items-center justify-between">
 //                     <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-neutral-600">
 //                       <div className="bg-red-50 p-1.5 rounded-lg"><Target className="w-4 h-4 text-red-400" /></div> Needs Care
@@ -966,7 +966,7 @@
 //                     </div>
 //                   </div>
 //                 </div>
-                
+
 //                 <div className="w-1/2 flex items-end justify-center relative h-24 sm:h-32 md:h-40 group cursor-pointer [perspective:1000px]">
 //                   <div className="relative w-full h-full animate-float z-10">
 //                     <div className="w-full h-full relative transition-all duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
@@ -982,7 +982,7 @@
 //                 </div>
 //               </div>
 //             </div>
-        
+
 //             {/* Wellbeing Check-in */}
 //          {/* 🌟 WELLBEING CHECK-IN: Atmosphere-Reactive Animated Card 🌟 */}
 //             <div 
@@ -1024,7 +1024,7 @@
 //                 {/* Shifting Weather / Mood Orbs */}
 //                 <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl transition-colors duration-700 wb-orb-1 ${activeWellbeing.aura1}`} />
 //                 <div className={`absolute -bottom-12 -right-10 w-40 h-40 rounded-full blur-2xl transition-colors duration-700 wb-orb-2 ${activeWellbeing.aura2}`} />
-                
+
 //                 {/* Ambient Floating Mood Particles */}
 //                 <span className="wb-particle absolute top-12 left-6 w-2 h-2 rounded-full bg-amber-300/60" style={{ animationDelay: '0.2s' }} />
 //                 <span className="wb-particle absolute top-20 right-8 w-2.5 h-2.5 rounded-full bg-emerald-300/60" style={{ animationDelay: '1.1s' }} />
@@ -1070,7 +1070,7 @@
 
 //               {/* --- CENTER ANIMATED 3D HARMONY METER & BREATHING AVATAR --- */}
 //               <div className="relative z-10 flex flex-col items-center justify-center my-1 flex-1">
-                
+
 //                 {/* Live Atmosphere Status Pill */}
 //                 <div className="mb-1.5 px-2.5 py-0.5 rounded-full bg-white/85 backdrop-blur-md border border-neutral-200/60 shadow-2xs">
 //                   <span className="text-[8px] sm:text-[9px] font-extrabold text-neutral-700 tracking-wide">
@@ -1146,7 +1146,7 @@
 //                       className={`absolute w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr ${activeWellbeing.iconBg}`}
 //                       style={{ animation: `wbBreathRing ${activeWellbeing.pulseSpeed} ease-in-out infinite` }}
 //                     />
-                    
+
 //                     {/* Main 3D Mood Avatar */}
 //                     <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br ${activeWellbeing.iconBg} p-0.5 shadow-lg ring-4 ${activeWellbeing.iconRing} relative z-10 wb-emoji-bob flex items-center justify-center`}>
 //                       <div className="w-full h-full bg-white rounded-full flex items-center justify-center shadow-inner">
@@ -1235,7 +1235,7 @@
 //                           .group:hover .animate-badge-3d { animation-play-state: paused; transform: scale(1.32) translateY(-6px) rotateX(0deg) rotateY(0deg); }
 //                           .medal-shine-bar { animation: medalShine 4.5s ease-in-out infinite; }
 //                         `}} />
-        
+
 //                         {/* 🌟 ANIMATED BACKGROUND LAYER */}
 //                         <div className="absolute inset-0 rounded-[20px] sm:rounded-[24px] overflow-hidden pointer-events-none z-0">
 //                           <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl opacity-40 transition-colors duration-700 animate-aurora-1 ${
@@ -1246,7 +1246,7 @@
 //                           }`} />
 //                           <div className="absolute inset-0 opacity-[0.18]" style={{ backgroundImage: 'radial-gradient(#5B7B5B 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
 //                         </div>
-        
+
 //                         {/* --- HEADER & TABS --- */}
 //                         <div className="relative z-10">
 //                           <div className="flex items-center justify-between mb-2.5">
@@ -1266,7 +1266,7 @@
 //                               View All
 //                             </button>
 //                           </div>
-        
+
 //                           {/* Partitioned Tabs */}
 //                           <div className="grid grid-cols-3 gap-1 bg-white/70 backdrop-blur-md p-1 rounded-[12px] mb-3 border border-white/80 shadow-inner">
 //                             <button
@@ -1280,7 +1280,7 @@
 //                               <Sparkles className="w-2.5 h-2.5 shrink-0" />
 //                               <span className="truncate">Growth Moments ({earnedBadges.length})</span>
 //                             </button>
-        
+
 //                             <button
 //                               onClick={() => setActiveBadgeTab('parents')}
 //                               className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
@@ -1292,7 +1292,7 @@
 //                               <Heart className="w-2.5 h-2.5 shrink-0" />
 //                               <span className="truncate">Parent Recognition ({parentBadges.length})</span>
 //                             </button>
-        
+
 //                             <button
 //                               onClick={() => setActiveBadgeTab('teachers')}
 //                               className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
@@ -1306,10 +1306,10 @@
 //                             </button>
 //                           </div>
 //                         </div>
-        
+
 //                         {/* --- DIRECT 3D BADGE DISPLAY STAGE --- */}
 //                         <div className="flex items-center justify-around gap-1.5 flex-1 min-h-[115px] relative z-20 [perspective:800px] pt-1">
-                          
+
 //                           {/* 1. PLATFORM BADGES */}
 //                           {activeBadgeTab === 'platform' && (
 //                             earnedBadges.length > 0 ? (
@@ -1323,17 +1323,17 @@
 //                                   const nameParts = badge.badgeName.split(' ');
 //                                   const firstName = nameParts[0];
 //                                   const secondName = nameParts.slice(1).join(' ');
-        
+
 //                                   return (
 //                                     <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
-                                      
+
 //                                       {/* Hover Tooltip */}
 //                                       <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
 //                                         <p className="text-[8px] font-black text-amber-300 uppercase tracking-wider mb-0.5">{badge.badgeName}</p>
 //                                         <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
 //                                         <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
 //                                       </div>
-        
+
 //                                       {/* 3D Medal */}
 //                                       <div className="relative mb-2">
 //                                         <div className="animate-badge-3d transition-all duration-300 ease-out relative">
@@ -1341,7 +1341,7 @@
 //                                             <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
 //                                             <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
 //                                           </svg>
-        
+
 //                                           <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative z-10 overflow-hidden`}>
 //                                             <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
 //                                             <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${ui.bg} border border-white/90 shadow-inner flex flex-col items-center justify-center relative`}>
@@ -1349,7 +1349,7 @@
 //                                               <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${ui.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
 //                                             </div>
 //                                           </div>
-        
+
 //                                           {badge.count > 1 && (
 //                                             <div className="absolute -top-1.5 -right-1.5 bg-gradient-to-r from-neutral-900 to-neutral-700 text-amber-300 text-[8px] font-black px-1.5 py-0.5 rounded-full border border-amber-300/60 shadow-md z-30">
 //                                               x{badge.count}
@@ -1357,7 +1357,7 @@
 //                                           )}
 //                                         </div>
 //                                       </div>
-        
+
 //                                       <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide group-hover:text-[#5B7B5B] transition-colors">
 //                                         {firstName}<br />{secondName}
 //                                       </p>
@@ -1374,7 +1374,7 @@
 //                               </div>
 //                             )
 //                           )}
-        
+
 //                           {/* 2. PARENTS BADGES */}
 //                           {activeBadgeTab === 'parents' && (
 //                             parentBadges.length > 0 ? (
@@ -1382,7 +1382,7 @@
 //                                 const Icon = badge.icon;
 //                                 const meta = getBadgeMeaning(badge.badgeName);
 //                                 const nameParts = badge.badgeName.split(' ');
-        
+
 //                                 return (
 //                                   <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
 //                                     {/* Hover Tooltip */}
@@ -1391,7 +1391,7 @@
 //                                       <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
 //                                       <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
 //                                     </div>
-        
+
 //                                     <div className="relative mb-2">
 //                                       <div className="animate-badge-3d transition-all duration-300 ease-out relative">
 //                                         <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
@@ -1407,7 +1407,7 @@
 //                                         </div>
 //                                       </div>
 //                                     </div>
-        
+
 //                                     <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
 //                                       {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
 //                                     </p>
@@ -1424,7 +1424,7 @@
 //                               </div>
 //                             )
 //                           )}
-        
+
 //                           {/* 3. TEACHERS BADGES */}
 //                           {activeBadgeTab === 'teachers' && (
 //                             teacherBadges.length > 0 ? (
@@ -1432,7 +1432,7 @@
 //                                 const Icon = badge.icon;
 //                                 const meta = getBadgeMeaning(badge.badgeName);
 //                                 const nameParts = badge.badgeName.split(' ');
-        
+
 //                                 return (
 //                                   <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
 //                                     {/* Hover Tooltip */}
@@ -1441,7 +1441,7 @@
 //                                       <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
 //                                       <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
 //                                     </div>
-        
+
 //                                     <div className="relative mb-2">
 //                                       <div className="animate-badge-3d transition-all duration-300 ease-out relative">
 //                                         <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
@@ -1457,7 +1457,7 @@
 //                                         </div>
 //                                       </div>
 //                                     </div>
-        
+
 //                                     <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
 //                                       {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
 //                                     </p>
@@ -1474,7 +1474,7 @@
 //                               </div>
 //                             )
 //                           )}
-        
+
 //                         </div>
 //                       </div>
 //           </div>
@@ -1548,7 +1548,7 @@
 //                 <h3 className="text-base sm:text-lg font-serif text-neutral-900 mb-0.5 tracking-tight">Topic Garden</h3>
 //                 <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">How {childName}'s focus subjects are growing.</p>
 //               </div>
-              
+
 //               {isLoading ? (
 //                 <div className="flex-1 flex items-center justify-center py-6">
 //                   <div className="w-6 h-6 border-2 border-[#5B7B5B] border-t-transparent rounded-full animate-spin"></div>
@@ -1584,7 +1584,7 @@
 //           {/* --- ROW 5: ENCOURAGEMENT & BADGES FROM LOVED ONES --- */}
 //         {/* --- ROW 5: ENCOURAGEMENT & BADGES FROM LOVED ONES --- */}
 //           <div id="encouragement-badges" className="animate-slide-up-fade glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 flex flex-col overflow-hidden" style={{ animationDelay: '0.8s' }}>
-            
+
 //             {/* Compact Header with "+ Give Badge" CTA */}
 //             <div className="flex flex-row items-center justify-between mb-4 sm:mb-5 gap-2">
 //               <div>
@@ -1595,7 +1595,7 @@
 //                   Little moments of appreciation, big impact.
 //                 </p>
 //               </div>
-              
+
 //               <button 
 //                 onClick={() => setShowGiveBadgeModal(true)}
 //                 className="shrink-0 bg-neutral-900 hover:bg-[#5B7B5B] text-white text-[10px] sm:text-xs font-bold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full transition-all shadow-sm hover:shadow-md flex items-center gap-1.5 active:scale-95 group"
@@ -1657,7 +1657,7 @@
 //             </div>
 //           </div>
 
-     
+
 
 //           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
 //             {/* --- ROW 6: FAMILY NOTE WALL --- */}
@@ -1666,7 +1666,7 @@
 //                 <h3 className="font-bold font-serif text-lg text-neutral-800 mb-0.5 flex items-center gap-2">Family Note Wall <Heart className="w-4 h-4 text-rose-400 fill-rose-100" /></h3>
 //                 <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Share love, motivation and kind words.</p>
 //               </div>
-              
+
 //               <div className="flex overflow-x-auto hide-scroll gap-4 pb-2 items-center flex-1">
 //                 {/* Add Note Button */}
 //                 <button onClick={handleAddNote} className="shrink-0 w-28 h-28 sm:w-32 sm:h-32 bg-white/60 border-2 border-dashed border-neutral-300 rounded-[16px] flex flex-col items-center justify-center hover:bg-white hover:border-[#5B7B5B] hover:shadow-sm transition-all group">
@@ -1701,13 +1701,13 @@
 //             </div>
 //           </div>
 //         </div>
-        
+
 //       )}
 //         {/* 🌟 GIVE A BADGE POPUP MODAL 🌟 */}
 //           {showGiveBadgeModal && (
 //             <div className="fixed inset-0 bg-neutral-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-3 sm:p-4">
 //               <div className="bg-[#FDFBF7] rounded-[24px] shadow-2xl border border-neutral-100 w-full max-w-md overflow-hidden animate-slide-up-fade">
-                
+
 //                 {/* Modal Header */}
 //                 <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-neutral-200/60 flex items-center justify-between bg-white">
 //                   <div className="flex items-center gap-2">
@@ -1729,7 +1729,7 @@
 
 //                 {/* Modal Form */}
 //                 <form onSubmit={handleGiveBadgeSubmit} className="p-4 sm:p-5 space-y-4">
-                  
+
 //                   {/* Step 1: Select Badge Grid */}
 //                   <div>
 //                     <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-2 block">
@@ -1839,7 +1839,7 @@
 //                   {/* Animated Glow Accents */}
 //                   <div className="absolute -top-16 -right-16 w-48 h-48 bg-amber-200/35 rounded-full blur-3xl pointer-events-none" />
 //                   <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-emerald-200/35 rounded-full blur-3xl pointer-events-none" />
-    
+
 //                   {/* Modal Header */}
 //                   <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3 mb-3 shrink-0 relative z-10">
 //                     <div className="flex items-center gap-2.5">
@@ -1862,10 +1862,10 @@
 //                       ✕
 //                     </button>
 //                   </div>
-    
+
 //                   {/* Scrollable Partitioned Badges */}
 //                   <div className="overflow-y-auto hide-scroll space-y-4 pr-0.5 relative z-10">
-                    
+
 //                     {/* SECTION 1: GROWTH MOMENTS */}
 //                     <div className="bg-white/80 rounded-[18px] p-3 border border-emerald-100 shadow-xs">
 //                       <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-[#5B7B5B] mb-3 flex items-center gap-1.5">
@@ -1877,7 +1877,7 @@
 //                             const ui = getDashboardBadgeUI(b.badgeName);
 //                             const meta = getBadgeMeaning(b.badgeName);
 //                             const Icon = ui.icon;
-    
+
 //                             return (
 //                               <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
 //                                 <div className="relative shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
@@ -1904,7 +1904,7 @@
 //                         <p className="text-xs text-neutral-400 italic">No activity badges earned yet.</p>
 //                       )}
 //                     </div>
-    
+
 //                     {/* SECTION 2: PARENT RECOGNITION */}
 //                     <div className="bg-orange-50/40 rounded-[18px] p-3 border border-orange-100">
 //                       <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-orange-600 mb-3 flex items-center gap-1.5">
@@ -1914,7 +1914,7 @@
 //                         {parentBadges.map((b, i) => {
 //                           const Icon = b.icon;
 //                           const meta = getBadgeMeaning(b.badgeName);
-    
+
 //                           return (
 //                             <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
 //                               <div className="shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
@@ -1936,7 +1936,7 @@
 //                         })}
 //                       </div>
 //                     </div>
-    
+
 //                     {/* SECTION 3: TEACHER RECOGNITION */}
 //                     <div className="bg-purple-50/40 rounded-[18px] p-3 border border-purple-100">
 //                       <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-purple-600 mb-3 flex items-center gap-1.5">
@@ -1946,7 +1946,7 @@
 //                         {teacherBadges.map((b, i) => {
 //                           const Icon = b.icon;
 //                           const meta = getBadgeMeaning(b.badgeName);
-    
+
 //                           return (
 //                             <div key={i} className="bg-white p-2.5 rounded-[16px] border border-neutral-100 flex items-center gap-3 shadow-xs hover:shadow-md transition-all group">
 //                               <div className="shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:z-20">
@@ -1968,7 +1968,7 @@
 //                         })}
 //                       </div>
 //                     </div>
-    
+
 //                   </div>
 //                 </div>
 //               </div>
@@ -1981,11 +1981,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
-  Heart, BookOpen, Zap, Target, Smile, Plus, Calendar, BarChart2, Clock, 
-  Trophy, ChevronLeft, ChevronRight, ArrowRight, Compass, Brain, CalendarCheck, 
-  Leaf, Shield, Link, Book, Star, Microscope, Pi, BookOpenText, Landmark, 
+  Heart, BookOpen, Zap, Target, Smile, Plus, Calendar, BarChart2, Clock,
+  Trophy, ChevronLeft, ChevronRight, ArrowRight, Compass, Brain, CalendarCheck,
+  Leaf, Shield, Link, Book, Star, Microscope, Pi, BookOpenText, Landmark,
   FlaskConical, Atom, Shapes, Globe, User, Award, ArrowUpRight, Quote,
-  Users, Sparkles,Sprout,Calculator,TrendingUp,Cpu,Briefcase,MoreHorizontal
+  Users, Sparkles, Sprout, Calculator, TrendingUp, Cpu, Briefcase, MoreHorizontal
 } from 'lucide-react';
 
 import MyTree from './MyTree';
@@ -2111,13 +2111,14 @@ export default function ParentDashboard() {
   const [lovedOneBadges, setLovedOneBadges] = useState([]);
   const [upcomingTests, setUpcomingTests] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [playBirdSound, setPlayBirdSound] = useState(false);
 
   // Dynamic Metrics States
   const [weeklyStats, setWeeklyStats] = useState({ testsTaken: 0, topicsImproving: 0, mindfulBreaks: 0, daysConsistent: 0 });
   const [overallGrowth, setOverallGrowth] = useState(0);
   const [needsCareCount, setNeedsCareCount] = useState(0);
   const [wellbeingState, setWellbeingState] = useState('balanced');
-  
+
   const [familyNotes, setFamilyNotes] = useState([]);
 
   const [activeBadgeTab, setActiveBadgeTab] = useState('platform');
@@ -2138,20 +2139,20 @@ export default function ParentDashboard() {
   // Main Data Fetch
   useEffect(() => {
     const fetchParentData = async () => {
-      if (!activeChildId) return; 
+      if (!activeChildId) return;
 
       setIsLoading(true);
       try {
         const token = localStorage.getItem('token');
-        
+
         // 1. Dashboard Stats
         const dashRes = await fetch(`${API_BASE_URL}/api/dashboard/topic-stats?childId=${activeChildId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        
+
         if (dashRes.ok) {
           const dashData = await dashRes.json();
-          
+
           setTopicStats(dashData.garden || []);
           setCompanionTree(dashData.companionTree);
           setWeeklyStats(dashData.weeklyStats || { testsTaken: 0, topicsImproving: 0, mindfulBreaks: 0, daysConsistent: 0 });
@@ -2181,7 +2182,7 @@ export default function ParentDashboard() {
           // Format Badges
           const allBadges = dashData.earnedBadges || [];
           setEarnedBadges(allBadges.filter(b => b.senderType === 'platform' || !b.senderType));
-          
+
           const formatBadge = (b) => {
             const visual = AVAILABLE_LINK_BADGES.find(v => v.id === b.badgeId) || AVAILABLE_LINK_BADGES[0];
             return {
@@ -2196,7 +2197,7 @@ export default function ParentDashboard() {
 
           const pBadges = allBadges.filter(b => b.senderType === 'parent').map(formatBadge);
           const tBadges = allBadges.filter(b => b.senderType === 'teacher').map(formatBadge);
-          
+
           setParentBadges(pBadges);
           setTeacherBadges(tBadges);
           setLovedOneBadges([...pBadges, ...tBadges].sort((a, b) => new Date(b.lastEarned) - new Date(a.lastEarned)));
@@ -2206,41 +2207,41 @@ export default function ParentDashboard() {
         const schedRes = await fetch(`${API_BASE_URL}/api/tests/schedule?childId=${activeChildId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        
+
         if (schedRes.ok) {
           const schedData = await schedRes.json();
-          
+
           if (schedData && schedData.dayAssignments) {
-              // 🌟 UPDATE THIS MAPPING TO READ SUBJECT CONFIGS 🌟
-              const formattedTests = Object.entries(schedData.dayAssignments).map(([day, subject]) => {
-                  const config = schedData.subjectConfigs?.[subject] || {};
-                  
-                  // Determine format label based on student settings
-                  let formatLabel = config.format || "Practice Test";
-                  if (config.testType === 'MCQ' || config.format?.includes('MCQ')) {
-                      formatLabel = "MCQ Based Test";
-                  } else if (config.marks) {
-                      formatLabel = `${config.marks} Marks`;
-                  }
-  
-                  // Get chapter/topic summary
-                  const chaptersText = Array.isArray(config.chapters) ? config.chapters.join(', ') : (config.chapters || "Scheduled Syllabus");
-  
-                  return {
-                      subject: subject,
-                      meta: getSubjectMeta(subject),
-                      config: { 
-                          format: formatLabel, 
-                          chapter: chaptersText, 
-                          difficulty: config.difficulty || 'Adaptive' 
-                      },
-                      isToday: false,
-                      dateLabel: day 
-                  };
-              });
-              setUpcomingTests(formattedTests);
+            // 🌟 UPDATE THIS MAPPING TO READ SUBJECT CONFIGS 🌟
+            const formattedTests = Object.entries(schedData.dayAssignments).map(([day, subject]) => {
+              const config = schedData.subjectConfigs?.[subject] || {};
+
+              // Determine format label based on student settings
+              let formatLabel = config.format || "Practice Test";
+              if (config.testType === 'MCQ' || config.format?.includes('MCQ')) {
+                formatLabel = "MCQ Based Test";
+              } else if (config.marks) {
+                formatLabel = `${config.marks} Marks`;
+              }
+
+              // Get chapter/topic summary
+              const chaptersText = Array.isArray(config.chapters) ? config.chapters.join(', ') : (config.chapters || "Scheduled Syllabus");
+
+              return {
+                subject: subject,
+                meta: getSubjectMeta(subject),
+                config: {
+                  format: formatLabel,
+                  chapter: chaptersText,
+                  difficulty: config.difficulty || 'Adaptive'
+                },
+                isToday: false,
+                dateLabel: day
+              };
+            });
+            setUpcomingTests(formattedTests);
           } else {
-              setUpcomingTests([]);
+            setUpcomingTests([]);
           }
         }
 
@@ -2250,7 +2251,7 @@ export default function ParentDashboard() {
         setIsLoading(false);
       }
     };
-    
+
     fetchParentData();
   }, [activeChildId]);
 
@@ -2410,7 +2411,7 @@ export default function ParentDashboard() {
     }
 
     const selectedBadgeMeta = AVAILABLE_LINK_BADGES.find(b => b.id === selectedBadgeId);
-    
+
     if (!activeChildId) {
       Swal.fire('Error', 'No connected child found.', 'error');
       return;
@@ -2419,12 +2420,12 @@ export default function ParentDashboard() {
     try {
       const response = await fetch(`${API_BASE_URL}/api/dashboard/give-badge`, {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({
-          childId: activeChildId, 
+          childId: activeChildId,
           badgeId: selectedBadgeMeta.id,
           badgeName: selectedBadgeMeta.flatTitle,
           senderName: badgeSender.trim()
@@ -2451,7 +2452,7 @@ export default function ParentDashboard() {
 
         setParentBadges([newBadge, ...parentBadges]);
         setLovedOneBadges([newBadge, ...lovedOneBadges].sort((a, b) => new Date(b.lastEarned) - new Date(a.lastEarned)));
-        
+
         setShowGiveBadgeModal(false);
         setBadgeSender('');
 
@@ -2495,7 +2496,7 @@ export default function ParentDashboard() {
       preConfirm: async () => {
         const emailInput = document.getElementById('child-email').value.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        
+
         if (!emailInput || !emailRegex.test(emailInput)) {
           Swal.showValidationMessage('Please enter a valid email address.');
           return false;
@@ -2504,16 +2505,16 @@ export default function ParentDashboard() {
         try {
           const response = await fetch(`${API_BASE_URL}/api/auth/request-child-link`, {
             method: 'POST',
-            headers: { 
+            headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${localStorage.getItem('token')}`
             },
             body: JSON.stringify({ childEmail: emailInput })
           });
-          
+
           const data = await response.json();
           if (!response.ok) throw new Error(data.message);
-          
+
           return emailInput;
         } catch (error) {
           Swal.showValidationMessage(error.message || 'Failed to send OTP. Please try again.');
@@ -2529,7 +2530,7 @@ export default function ParentDashboard() {
 
   const showOtpPopup = (email) => {
     let timerInterval;
-    let timeLeft = 120; 
+    let timeLeft = 120;
 
     Swal.fire({
       title: '<div class="font-serif text-2xl text-neutral-800 tracking-tight mb-2">Verify Connection</div>',
@@ -2559,7 +2560,7 @@ export default function ParentDashboard() {
         const otpInput = document.getElementById('otp-input');
 
         otpInput.addEventListener('input', function (e) {
-            this.value = this.value.replace(/[^0-9]/g, '');
+          this.value = this.value.replace(/[^0-9]/g, '');
         });
 
         timerInterval = setInterval(() => {
@@ -2594,20 +2595,20 @@ export default function ParentDashboard() {
           Swal.showValidationMessage('Please enter a valid 6-digit code.');
           return false;
         }
-        
+
         try {
           const response = await fetch(`${API_BASE_URL}/api/auth/verify-child-link`, {
             method: 'POST',
-            headers: { 
+            headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${localStorage.getItem('token')}`
             },
             body: JSON.stringify({ childEmail: email, otp })
           });
-          
+
           const data = await response.json();
           if (!response.ok) throw new Error(data.message);
-          
+
           return data.updatedUser;
         } catch (error) {
           Swal.showValidationMessage(error.message || 'Invalid OTP');
@@ -2637,6 +2638,8 @@ export default function ParentDashboard() {
     if (avgScore >= 80) return 'thriving';
     return 'growing_steady';
   };
+
+
 
   const handleAddNote = async () => {
     const { value: formValues } = await Swal.fire({
@@ -2720,7 +2723,7 @@ export default function ParentDashboard() {
 
   return (
     <div className="flex-1 overflow-y-auto px-3 sm:px-6 pb-24 lg:px-8 hide-scroll pt-4 md:pt-6 relative font-sans">
-      
+
       <style dangerouslySetInnerHTML={{
         __html: `
         @keyframes slideUpFade {
@@ -2811,7 +2814,7 @@ export default function ParentDashboard() {
             </div>
 
             <div className="grid grid-cols-3 gap-1.5 sm:gap-3 relative">
-              <div 
+              <div
                 onClick={handleConnectChild}
                 className="bg-white/90 border border-neutral-200/70 hover:border-[#5B7B5B] rounded-[12px] sm:rounded-[14px] p-2 sm:p-3 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-1.5 sm:gap-2.5 cursor-pointer transition-all group relative"
               >
@@ -2865,7 +2868,7 @@ export default function ParentDashboard() {
               <span>👇 Start Step 1 Here</span>
             </div>
 
-            <button 
+            <button
               onClick={handleConnectChild}
               className="w-full sm:w-auto bg-neutral-900 text-white px-6 py-3 sm:px-10 sm:py-4 rounded-[14px] sm:rounded-[18px] text-xs sm:text-sm font-bold shadow-lg hover:bg-[#5B7B5B] hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 sm:gap-2.5 group"
             >
@@ -2884,7 +2887,7 @@ export default function ParentDashboard() {
 
           {/* --- ROW 1: GROWTH GARDEN & LEARNING SNAPSHOT --- */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
-            
+
             <div className="animate-slide-up-fade xl:col-span-6 glass-card rounded-[24px] p-5 sm:p-6 flex flex-col justify-between" style={{ animationDelay: '0.3s' }}>
               <div className="mb-6">
                 <h2 className="text-lg sm:text-xl font-serif text-neutral-900 font-bold flex items-center gap-2 mb-1 tracking-tight">
@@ -2893,7 +2896,7 @@ export default function ParentDashboard() {
                 <p className="text-[10px] sm:text-xs text-neutral-500 font-medium">Small steps. Real progress. We're proud of you!</p>
               </div>
 
-           <div className="flex justify-between items-end px-1 sm:px-4">
+              <div className="flex justify-between items-end px-1 sm:px-4">
                 {getBehavioralGarden().map((plant, idx) => (
                   <div key={idx} className="flex flex-col items-center text-center group relative cursor-pointer">
                     {plant.note && (
@@ -2944,7 +2947,7 @@ export default function ParentDashboard() {
                       <span className="font-bold text-sm text-neutral-800 leading-none">{weeklyStats.testsTaken || 0}</span>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-neutral-600">
                       <div className="bg-purple-50 p-1.5 rounded-lg"><BookOpenText className="w-4 h-4 text-purple-500" /></div> Topics Improved
@@ -2953,7 +2956,7 @@ export default function ParentDashboard() {
                       <span className="font-bold text-sm text-neutral-800 leading-none">{weeklyStats.topicsImproving || 0}</span>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3 text-xs sm:text-sm font-medium text-neutral-600">
                       <div className="bg-red-50 p-1.5 rounded-lg"><Target className="w-4 h-4 text-red-400" /></div> Needs Care
@@ -2967,7 +2970,7 @@ export default function ParentDashboard() {
             </div>
 
             {/* Weekly Highlight */}
-            <div className="animate-slide-up-fade bg-orange-50/40 xl:col-span-2 rounded-[24px] border border-orange-100 p-6 shadow-sm flex flex-col justify-center relative overflow-hidden" style={{ animationDelay: '0.4s' }}>
+            {/* <div className="animate-slide-up-fade bg-orange-50/40 xl:col-span-2 rounded-[24px] border border-orange-100 p-6 shadow-sm flex flex-col justify-center relative overflow-hidden" style={{ animationDelay: '0.4s' }}>
               <div className="flex items-center gap-2 mb-3">
                 <Star className="w-5 h-5 text-orange-400 fill-orange-200" />
                 <h3 className="font-bold text-neutral-800 tracking-tight">This Week's Highlight</h3>
@@ -2976,13 +2979,46 @@ export default function ParentDashboard() {
                 {getWeeklyHighlight()}
               </p>
               <img src="/assets/Caracters/HappySeed.webp" alt="Mascot" className="absolute bottom-2 right-2 w-20 h-20 opacity-80" />
+            </div> */}
+
+            <div
+              className="animate-slide-up-fade bg-orange-50/40 xl:col-span-2 rounded-[24px] border border-orange-100 p-6 shadow-sm flex flex-col justify-between relative overflow-hidden"
+              style={{ animationDelay: '0.4s' }}
+            >
+              <div className="relative z-10 pr-16">
+                <div className="flex items-center gap-2 mb-2.5">
+                  <Star className="w-5 h-5 text-orange-400 fill-orange-200 shrink-0" />
+                  <h3 className="font-bold text-neutral-800 tracking-tight">This Week's Highlight</h3>
+                </div>
+                <p className="text-sm text-neutral-600 font-medium leading-relaxed">
+                  {getWeeklyHighlight()}
+                </p>
+              </div>
+
+              <div className="relative z-10 mt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowGiveBadgeModal(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 bg-white/90 hover:bg-white border border-orange-200 px-3.5 py-1.5 rounded-full shadow-2xs transition-all cursor-pointer group"
+                >
+                  <Heart className="w-3.5 h-3.5 text-orange-500 fill-orange-200" />
+                  <span>Send a Badge to {childName}</span>
+                  <span className="group-hover:translate-x-0.5 transition-transform">→</span>
+                </button>
+              </div>
+
+              <img
+                src="/assets/Caracters/HappySeed.webp"
+                alt="Mascot"
+                className="absolute bottom-2 right-2 w-20 h-20 opacity-80 pointer-events-none"
+              />
             </div>
 
           </div>
 
           {/* --- ROW 2: GROWTH TREE & WELLBEING --- */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
-          <div className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 relative overflow-visible flex flex-col hover:z-50 transition-all duration-300"
+            <div className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 relative overflow-visible flex flex-col hover:z-50 transition-all duration-300"
               style={{ animationDelay: '0.1s' }}
             >
               <div className="flex flex-row items-center justify-between mb-3 sm:mb-4 relative z-10">
@@ -3027,12 +3063,21 @@ export default function ParentDashboard() {
                 <div className="w-1/2 flex items-end justify-center relative h-28 sm:h-36 md:h-48 group cursor-pointer">
                   <div className="relative w-full h-full animate-float z-10 flex items-end justify-center pointer-events-none">
                     <div className="w-[160%] h-[160%] sm:w-[170%] sm:h-[170%] relative bottom-[-5%] flex items-end justify-center origin-bottom transition-transform duration-500 ease-out group-hover:scale-[1.5] group-hover:-translate-y-2">
-                      <MyTree
+                      {/* <MyTree
                         xp={companionTree?.totalXP || 0}
                         type={companionTree?.svgTreeType || companionTree?.species?.toLowerCase().split(' ')[0] || "apple"}
                         badgeCount={earnedBadges.length + parentBadges.length + teacherBadges.length} // 👈 Updated this line
                         weather="fresh"
                         playBirdSound={false}
+                      /> */}
+                      <MyTree
+                        xp={companionTree?.totalXP || 0}
+                        type={companionTree?.svgTreeType || "apple"}
+                        flowers={companionTree?.treeRewards?.flowers || 0}
+                        fruits={companionTree?.treeRewards?.fruits || 0}
+                        butterflies={companionTree?.treeRewards?.butterflies || 0}
+                        birds={companionTree?.treeRewards?.birds || 0}
+                        playBirdSound={playBirdSound}
                       />
                     </div>
                   </div>
@@ -3040,10 +3085,10 @@ export default function ParentDashboard() {
                 </div>
               </div>
             </div>
-        
-            <div 
+
+            <div
               id="wellbeing-checkin"
-              className={`animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden border transition-all duration-700 ${activeWellbeing.cardBorder}`} 
+              className={`animate-slide-up-fade xl:col-span-4 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden border transition-all duration-700 ${activeWellbeing.cardBorder}`}
               style={{ animationDelay: '0.4s' }}
             >
               <style dangerouslySetInnerHTML={{
@@ -3094,7 +3139,7 @@ export default function ParentDashboard() {
                     Emotional balance supports better learning.
                   </p>
                 </div>
-{/* 
+                {/* 
                 <div className="flex items-center gap-1 bg-white/80 backdrop-blur-md p-1 rounded-full border border-neutral-200/60 shadow-2xs shrink-0" title="Preview Mood Atmospheres">
                   {[
                     { key: 'thriving', dot: 'bg-emerald-500', label: 'Joyful' },
@@ -3172,11 +3217,11 @@ export default function ParentDashboard() {
                   </svg>
 
                   <div className="absolute -bottom-3 flex items-center justify-center">
-                    <div 
+                    <div
                       className={`absolute w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr ${activeWellbeing.iconBg}`}
                       style={{ animation: `wbBreathRing ${activeWellbeing.pulseSpeed} ease-in-out infinite` }}
                     />
-                    
+
                     <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br ${activeWellbeing.iconBg} p-0.5 shadow-lg ring-4 ${activeWellbeing.iconRing} relative z-10 wb-emoji-bob flex items-center justify-center`}>
                       <div className="w-full h-full bg-white rounded-full flex items-center justify-center shadow-inner">
                         {activeWellbeing.faceType === 'joyful' && <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-500 fill-emerald-100" />}
@@ -3242,17 +3287,15 @@ export default function ParentDashboard() {
                 .group:hover .animate-badge-3d { animation-play-state: paused; transform: scale(1.32) translateY(-6px) rotateX(0deg) rotateY(0deg); }
                 .medal-shine-bar { animation: medalShine 4.5s ease-in-out infinite; }
               `}} />
-        
+
               <div className="absolute inset-0 rounded-[20px] sm:rounded-[24px] overflow-hidden pointer-events-none z-0">
-                <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl opacity-40 transition-colors duration-700 animate-aurora-1 ${
-                  activeBadgeTab === 'platform' ? 'bg-emerald-300' : activeBadgeTab === 'parents' ? 'bg-orange-300' : 'bg-purple-300'
-                }`} />
-                <div className={`absolute -bottom-12 -right-8 w-40 h-40 rounded-full blur-2xl opacity-35 transition-colors duration-700 animate-aurora-2 ${
-                  activeBadgeTab === 'platform' ? 'bg-amber-200' : activeBadgeTab === 'parents' ? 'bg-rose-200' : 'bg-indigo-200'
-                }`} />
+                <div className={`absolute -top-10 -left-10 w-36 h-36 rounded-full blur-2xl opacity-40 transition-colors duration-700 animate-aurora-1 ${activeBadgeTab === 'platform' ? 'bg-emerald-300' : activeBadgeTab === 'parents' ? 'bg-orange-300' : 'bg-purple-300'
+                  }`} />
+                <div className={`absolute -bottom-12 -right-8 w-40 h-40 rounded-full blur-2xl opacity-35 transition-colors duration-700 animate-aurora-2 ${activeBadgeTab === 'platform' ? 'bg-amber-200' : activeBadgeTab === 'parents' ? 'bg-rose-200' : 'bg-indigo-200'
+                  }`} />
                 <div className="absolute inset-0 opacity-[0.18]" style={{ backgroundImage: 'radial-gradient(#5B7B5B 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
               </div>
-        
+
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-2.5">
                   <div className="flex items-center gap-1.5">
@@ -3264,55 +3307,52 @@ export default function ParentDashboard() {
                       {earnedBadges.length + parentBadges.length + teacherBadges.length}
                     </span>
                   </div>
-                  <button 
+                  <button
                     onClick={() => setShowAllBadgesModal(true)}
                     className="text-[8px] sm:text-[9px] font-bold text-[#5B7B5B] hover:text-white bg-white/90 hover:bg-[#5B7B5B] border border-[#5B7B5B]/20 px-2.5 py-1 rounded-full transition-all shadow-sm"
                   >
                     View All
                   </button>
                 </div>
-        
+
                 <div className="grid grid-cols-3 gap-1 bg-white/70 backdrop-blur-md p-1 rounded-[12px] mb-3 border border-white/80 shadow-inner">
                   <button
                     onClick={() => setActiveBadgeTab('platform')}
-                    className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                      activeBadgeTab === 'platform'
+                    className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${activeBadgeTab === 'platform'
                         ? 'bg-gradient-to-r from-[#5B7B5B] to-[#7C9A7B] text-white shadow-sm'
                         : 'text-neutral-600 hover:text-neutral-900'
-                    }`}
+                      }`}
                   >
                     <Sparkles className="w-2.5 h-2.5 shrink-0" />
                     <span className="truncate">Growth ({earnedBadges.length})</span>
                   </button>
-        
+
                   <button
                     onClick={() => setActiveBadgeTab('parents')}
-                    className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                      activeBadgeTab === 'parents'
+                    className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${activeBadgeTab === 'parents'
                         ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm'
                         : 'text-neutral-600 hover:text-neutral-900'
-                    }`}
+                      }`}
                   >
                     <Heart className="w-2.5 h-2.5 shrink-0" />
                     <span className="truncate">Parents ({parentBadges.length})</span>
                   </button>
-        
+
                   <button
                     onClick={() => setActiveBadgeTab('teachers')}
-                    className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${
-                      activeBadgeTab === 'teachers'
+                    className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${activeBadgeTab === 'teachers'
                         ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm'
                         : 'text-neutral-600 hover:text-neutral-900'
-                    }`}
+                      }`}
                   >
                     <BookOpen className="w-2.5 h-2.5 shrink-0" />
                     <span className="truncate">Teachers ({teacherBadges.length})</span>
                   </button>
                 </div>
               </div>
-        
+
               <div className="flex items-center justify-around gap-1.5 flex-1 min-h-[115px] relative z-20 [perspective:800px] pt-1">
-                
+
                 {activeBadgeTab === 'platform' && (
                   earnedBadges.length > 0 ? (
                     [...earnedBadges]
@@ -3325,7 +3365,7 @@ export default function ParentDashboard() {
                         const nameParts = badge.badgeName.split(' ');
                         const firstName = nameParts[0];
                         const secondName = nameParts.slice(1).join(' ');
-        
+
                         return (
                           <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
                             <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
@@ -3333,14 +3373,14 @@ export default function ParentDashboard() {
                               <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
                               <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
                             </div>
-        
+
                             <div className="relative mb-2">
                               <div className="animate-badge-3d transition-all duration-300 ease-out relative">
                                 <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
                                   <polygon points="6,0 18,0 14,18 6,13" fill={meta.ribbon} />
                                   <polygon points="22,0 34,0 34,13 26,18" fill={meta.ribbon} opacity="0.85" />
                                 </svg>
-        
+
                                 <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${meta.rim} ${meta.shadow} relative z-10 overflow-hidden`}>
                                   <div className="absolute inset-0 w-1/2 h-[200%] bg-white/45 blur-[2px] medal-shine-bar pointer-events-none z-20" />
                                   <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${ui.bg} border border-white/90 shadow-inner flex flex-col items-center justify-center relative`}>
@@ -3348,7 +3388,7 @@ export default function ParentDashboard() {
                                     <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${ui.color} drop-shadow-[0_2px_3px_rgba(0,0,0,0.15)] relative z-10 fill-current/15`} />
                                   </div>
                                 </div>
-        
+
                                 {badge.count > 1 && (
                                   <div className="absolute -top-1.5 -right-1.5 bg-gradient-to-r from-neutral-900 to-neutral-700 text-amber-300 text-[8px] font-black px-1.5 py-0.5 rounded-full border border-amber-300/60 shadow-md z-30">
                                     x{badge.count}
@@ -3356,7 +3396,7 @@ export default function ParentDashboard() {
                                 )}
                               </div>
                             </div>
-        
+
                             <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide group-hover:text-[#5B7B5B] transition-colors">
                               {firstName}<br />{secondName}
                             </p>
@@ -3373,14 +3413,14 @@ export default function ParentDashboard() {
                     </div>
                   )
                 )}
-        
+
                 {activeBadgeTab === 'parents' && (
                   parentBadges.length > 0 ? (
                     parentBadges.slice(0, 3).map((badge, idx) => {
                       const Icon = badge.icon;
                       const meta = getBadgeMeaning(badge.badgeName);
                       const nameParts = badge.badgeName.split(' ');
-        
+
                       return (
                         <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
                           <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
@@ -3388,7 +3428,7 @@ export default function ParentDashboard() {
                             <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
                             <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
                           </div>
-        
+
                           <div className="relative mb-2">
                             <div className="animate-badge-3d transition-all duration-300 ease-out relative">
                               <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
@@ -3404,7 +3444,7 @@ export default function ParentDashboard() {
                               </div>
                             </div>
                           </div>
-        
+
                           <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
                             {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
                           </p>
@@ -3421,14 +3461,14 @@ export default function ParentDashboard() {
                     </div>
                   )
                 )}
-        
+
                 {activeBadgeTab === 'teachers' && (
                   teacherBadges.length > 0 ? (
                     teacherBadges.slice(0, 3).map((badge, idx) => {
                       const Icon = badge.icon;
                       const meta = getBadgeMeaning(badge.badgeName);
                       const nameParts = badge.badgeName.split(' ');
-        
+
                       return (
                         <div key={idx} className="flex flex-col items-center text-center group cursor-pointer relative hover:z-40">
                           <div className="opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 absolute -top-16 left-1/2 -translate-x-1/2 w-40 bg-neutral-900/95 backdrop-blur-md text-white p-2 rounded-[12px] shadow-xl z-50 border border-white/15">
@@ -3436,7 +3476,7 @@ export default function ParentDashboard() {
                             <p className="text-[8px] text-neutral-200 leading-tight font-medium">{meta.meaning}</p>
                             <div className="w-2 h-2 bg-neutral-900 rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2" />
                           </div>
-        
+
                           <div className="relative mb-2">
                             <div className="animate-badge-3d transition-all duration-300 ease-out relative">
                               <svg className="w-8 h-4 absolute -bottom-2 left-1/2 -translate-x-1/2 z-0 drop-shadow-sm" viewBox="0 0 40 20">
@@ -3452,7 +3492,7 @@ export default function ParentDashboard() {
                               </div>
                             </div>
                           </div>
-        
+
                           <p className="font-extrabold text-neutral-800 text-[7px] sm:text-[8px] leading-tight uppercase tracking-wide">
                             {nameParts[0]}<br />{nameParts.slice(1).join(' ')}
                           </p>
@@ -3541,7 +3581,7 @@ export default function ParentDashboard() {
                 <h3 className="text-base sm:text-lg font-serif text-neutral-900 mb-0.5 tracking-tight">Topic Garden</h3>
                 <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">How {childName}'s focus subjects are growing.</p>
               </div>
-              
+
               {isLoading ? (
                 <div className="flex-1 flex items-center justify-center py-6">
                   <div className="w-6 h-6 border-2 border-[#5B7B5B] border-t-transparent rounded-full animate-spin"></div>
@@ -3585,8 +3625,8 @@ export default function ParentDashboard() {
                   Little moments of appreciation, big impact.
                 </p>
               </div>
-              
-              <button 
+
+              <button
                 onClick={() => setShowGiveBadgeModal(true)}
                 className="shrink-0 bg-neutral-900 hover:bg-[#5B7B5B] text-white text-[10px] sm:text-xs font-bold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full transition-all shadow-sm hover:shadow-md flex items-center gap-1.5 active:scale-95 group"
               >
@@ -3601,8 +3641,8 @@ export default function ParentDashboard() {
                 const BadgeIcon = badgeMeta.icon;
 
                 return (
-                  <div 
-                    key={item.id} 
+                  <div
+                    key={item.id}
                     className="snap-start w-[185px] sm:w-[240px] bg-white border border-neutral-100/90 rounded-[18px] sm:rounded-[20px] p-3 sm:p-4 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-[#7C9A7B]/40 transition-all shrink-0 group"
                   >
                     <div className="flex items-center justify-between gap-1 mb-2.5 sm:mb-3">
@@ -3646,41 +3686,41 @@ export default function ParentDashboard() {
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
             {/* --- ROW 6: FAMILY NOTE WALL --- */}
             <div className="animate-slide-up-fade bg-[#FAF8F3] xl:col-span-8 rounded-[24px] border border-neutral-200 p-4 sm:p-5 shadow-inner relative flex flex-col" style={{ animationDelay: '0.9s' }}>
-  <div className="mb-3">
-    <h3 className="font-bold font-serif text-lg text-neutral-800 mb-0.5 flex items-center gap-2">
-      Family Note Wall <Heart className="w-4 h-4 text-rose-400 fill-rose-100" />
-    </h3>
-    <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Share love, motivation and kind words.</p>
-  </div>
-  
-  <div className="flex overflow-x-auto hide-scroll gap-4 pb-2 items-center flex-1">
-    <button onClick={handleAddNote} className="shrink-0 w-28 h-28 sm:w-32 sm:h-32 bg-white/60 border-2 border-dashed border-neutral-300 rounded-[16px] flex flex-col items-center justify-center hover:bg-white hover:border-[#5B7B5B] hover:shadow-sm transition-all group">
-      <Plus className="w-6 h-6 text-neutral-400 group-hover:text-[#5B7B5B] mb-1 transition-colors" />
-      <span className="text-[10px] font-bold text-neutral-500 group-hover:text-[#5B7B5B] transition-colors">Add Note</span>
-    </button>
+              <div className="mb-3">
+                <h3 className="font-bold font-serif text-lg text-neutral-800 mb-0.5 flex items-center gap-2">
+                  Family Note Wall <Heart className="w-4 h-4 text-rose-400 fill-rose-100" />
+                </h3>
+                <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">Share love, motivation and kind words.</p>
+              </div>
 
-    {familyNotes.length > 0 ? (
-      familyNotes.map((note) => (
-        <div
-          key={note._id || note.id}
-          className={`shrink-0 w-28 h-28 sm:w-32 sm:h-32 ${note.bg || 'bg-yellow-100'} p-3 shadow-md transform ${note.rotation || 'rotate-1'} relative flex flex-col justify-center transition-transform hover:scale-105 hover:z-10 cursor-pointer`}
-        >
-          <div className="w-3 h-3 rounded-full bg-red-400/50 absolute top-2 left-1/2 -translate-x-1/2 shadow-inner"></div>
-          <p className="text-[10px] sm:text-xs font-bold text-neutral-800 text-center mt-3 leading-snug line-clamp-4">
-            {note.text}
-          </p>
-          <span className="absolute bottom-2 right-2 text-[8px] sm:text-[9px] font-black text-neutral-500 uppercase tracking-wide">
-            - {note.author}
-          </span>
-        </div>
-      ))
-    ) : (
-      <p className="text-xs text-neutral-400 italic px-2">
-        No notes yet. Tap "Add Note" to leave the first message for {childName}!
-      </p>
-    )}
-  </div>
-</div>
+              <div className="flex overflow-x-auto hide-scroll gap-4 pb-2 items-center flex-1">
+                <button onClick={handleAddNote} className="shrink-0 w-28 h-28 sm:w-32 sm:h-32 bg-white/60 border-2 border-dashed border-neutral-300 rounded-[16px] flex flex-col items-center justify-center hover:bg-white hover:border-[#5B7B5B] hover:shadow-sm transition-all group">
+                  <Plus className="w-6 h-6 text-neutral-400 group-hover:text-[#5B7B5B] mb-1 transition-colors" />
+                  <span className="text-[10px] font-bold text-neutral-500 group-hover:text-[#5B7B5B] transition-colors">Add Note</span>
+                </button>
+
+                {familyNotes.length > 0 ? (
+                  familyNotes.map((note) => (
+                    <div
+                      key={note._id || note.id}
+                      className={`shrink-0 w-28 h-28 sm:w-32 sm:h-32 ${note.bg || 'bg-yellow-100'} p-3 shadow-md transform ${note.rotation || 'rotate-1'} relative flex flex-col justify-center transition-transform hover:scale-105 hover:z-10 cursor-pointer`}
+                    >
+                      <div className="w-3 h-3 rounded-full bg-red-400/50 absolute top-2 left-1/2 -translate-x-1/2 shadow-inner"></div>
+                      <p className="text-[10px] sm:text-xs font-bold text-neutral-800 text-center mt-3 leading-snug line-clamp-4">
+                        {note.text}
+                      </p>
+                      <span className="absolute bottom-2 right-2 text-[8px] sm:text-[9px] font-black text-neutral-500 uppercase tracking-wide">
+                        - {note.author}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-neutral-400 italic px-2">
+                    No notes yet. Tap "Add Note" to leave the first message for {childName}!
+                  </p>
+                )}
+              </div>
+            </div>
 
             {/* Child Reflection */}
             <div className="animate-slide-up-fade xl:col-span-4 glass-card rounded-[24px] p-5 sm:p-6 flex flex-col overflow-hidden" style={{ animationDelay: '0.8s' }}>
@@ -3714,8 +3754,8 @@ export default function ParentDashboard() {
                   <p className="text-[10px] text-neutral-500 font-medium mt-0.5">Send appreciation to {childName}</p>
                 </div>
               </div>
-              <button 
-                onClick={() => setShowGiveBadgeModal(false)} 
+              <button
+                onClick={() => setShowGiveBadgeModal(false)}
                 className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 text-neutral-500 rounded-full transition-colors"
               >
                 ✕
@@ -3736,11 +3776,10 @@ export default function ParentDashboard() {
                         type="button"
                         key={b.id}
                         onClick={() => setSelectedBadgeId(b.id)}
-                        className={`p-2.5 sm:p-3 rounded-[16px] border text-left flex flex-col justify-between transition-all relative ${
-                          isSelected 
-                            ? 'border-[#5B7B5B] bg-[#F0F5F0]/90 shadow-sm ring-1 ring-[#5B7B5B]' 
+                        className={`p-2.5 sm:p-3 rounded-[16px] border text-left flex flex-col justify-between transition-all relative ${isSelected
+                            ? 'border-[#5B7B5B] bg-[#F0F5F0]/90 shadow-sm ring-1 ring-[#5B7B5B]'
                             : 'border-neutral-200/80 bg-white hover:border-neutral-300'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-start justify-between w-full mb-2">
                           <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] ${b.bg} border ${b.border} flex items-center justify-center shrink-0`}>
@@ -3766,11 +3805,11 @@ export default function ParentDashboard() {
                 <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1.5 block">
                   2. From Whom?
                 </label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={badgeSender}
                   onChange={(e) => setBadgeSender(e.target.value)}
-                  placeholder="E.g., Mom, Dad, Grandma, Aaji..." 
+                  placeholder="E.g., Mom, Dad, Grandma, Aaji..."
                   maxLength={18}
                   className="w-full p-3 rounded-[12px] border border-neutral-200 bg-white focus:border-[#5B7B5B] focus:ring-1 focus:ring-[#5B7B5B] outline-none text-xs sm:text-sm text-neutral-800 shadow-inner"
                 />
@@ -3783,11 +3822,10 @@ export default function ParentDashboard() {
                     type="button"
                     key={role}
                     onClick={() => setBadgeSender(role)}
-                    className={`text-[9px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
-                      badgeSender === role 
-                        ? 'bg-[#5B7B5B] text-white border-[#5B7B5B]' 
+                    className={`text-[9px] font-bold px-2.5 py-1 rounded-full border transition-colors ${badgeSender === role
+                        ? 'bg-[#5B7B5B] text-white border-[#5B7B5B]'
                         : 'bg-white text-neutral-600 border-neutral-200 hover:bg-neutral-50'
-                    }`}
+                      }`}
                   >
                     {role}
                   </button>
@@ -3816,11 +3854,11 @@ export default function ParentDashboard() {
 
       {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL 🌟 */}
       {showAllBadgesModal && (
-        <div 
+        <div
           className="fixed inset-0 bg-neutral-900/60 backdrop-blur-md flex items-center justify-center z-[100] p-2.5 sm:p-4 animate-in fade-in duration-200"
           onClick={() => setShowAllBadgesModal(false)}
         >
-          <div 
+          <div
             className="bg-[#FDFBF7] border border-white/70 rounded-[22px] sm:rounded-[28px] max-w-xl w-full p-3.5 sm:p-5 shadow-2xl flex flex-col max-h-[85vh] relative overflow-hidden animate-in zoom-in-[0.98] duration-200"
             onClick={(e) => e.stopPropagation()}
           >
@@ -3841,8 +3879,8 @@ export default function ParentDashboard() {
                   </p>
                 </div>
               </div>
-              <button 
-                onClick={() => setShowAllBadgesModal(false)} 
+              <button
+                onClick={() => setShowAllBadgesModal(false)}
                 className="w-7 h-7 flex items-center justify-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 font-bold text-xs"
               >
                 ✕
