@@ -106,9 +106,21 @@ familyNotes: [{
     bg: { type: String, default: "bg-yellow-100" },
     rotation: { type: String, default: "-rotate-2" },
     createdAt: { type: Date, default: Date.now }
-  }]
-}, { 
-    timestamps: true 
-});
+  }],
+
+  // 👇 NEW: Tracks unique days the student logged in (YYYY-MM-DD) for the 75-day Bird reward
+  loginDates: {
+      type: [String],
+      default: []
+  },
+  
+  // 👇 NEW: Tracks tests completed AFTER reaching 300 XP (1 test = 1 flower, 25 flowers = 1 fruit)
+  flowerTestsCount: {
+      type: Number,
+      default: 0
+  }
+  }, { 
+      timestamps: true 
+  });
 
 module.exports = mongoose.model('Seed', SeedSchema);

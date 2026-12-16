@@ -229,9 +229,58 @@ router.get('/mood', verifyToken, async (req, res) => {
 // ==========================================
 // 5. MINDFUL BREAKS (Wellbeing Log)
 // ==========================================
+// router.post('/wellbeing-log', verifyToken, async (req, res) => {
+//   try {
+//     const activeUserId = req.user?.userId || req.user?.id || req.user?._id; 
+//     const { activityType } = req.body;
+
+//     if (!activityType) {
+//       return res.status(400).json({ message: "Activity type is required." });
+//     }
+
+//     const profile = await Seed.findOne({ userId: activeUserId });
+//     if (!profile) return res.status(404).json({ message: "Profile not found." });
+
+//     const startOfDay = new Date();
+//     startOfDay.setHours(0, 0, 0, 0);
+//     const endOfDay = new Date();
+//     endOfDay.setHours(23, 59, 59, 999);
+
+//     const todaysLogs = (profile.wellbeingHistory || []).filter(log => {
+//       const logDate = new Date(log.timestamp);
+//       return logDate >= startOfDay && logDate <= endOfDay;
+//     });
+
+//     if (todaysLogs.length >= 3) {
+//       return res.status(429).json({ message: "Daily limit reached! You have already taken 3 breaks today." });
+//     }
+
+//     await Seed.findOneAndUpdate(
+//       { userId: activeUserId },
+//       { 
+//         $push: { 
+//           wellbeingHistory: { 
+//             activityType, 
+//             timestamp: new Date() 
+//           } 
+//         } 
+//       },
+//       { new: true }
+//     );
+
+//     res.status(200).json({ 
+//       message: "Wellbeing activity logged successfully!",
+//       breaksRemaining: 2 - todaysLogs.length
+//     });
+//   } catch (error) {
+//     console.error("Error logging wellbeing activity:", error);
+//     res.status(500).json({ message: "Server error logging activity." });
+//   }
+// });
+
 router.post('/wellbeing-log', verifyToken, async (req, res) => {
   try {
-    const activeUserId = req.user?.userId || req.user?.id || req.user?._id; 
+    const activeUserId = req.user?.userId || req.user?.id || req.user?._id;
     const { activityType } = req.body;
 
     if (!activityType) {
@@ -241,35 +290,38 @@ router.post('/wellbeing-log', verifyToken, async (req, res) => {
     const profile = await Seed.findOne({ userId: activeUserId });
     if (!profile) return res.status(404).json({ message: "Profile not found." });
 
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
-    const endOfDay = new Date();
-    endOfDay.setHours(23, 59, 59, 999);
+    // 🌟 Match IST date logic used in dashboardController.js
+    const toISTDate = (date = new Date()) =>
+      new Date(date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
-    const todaysLogs = (profile.wellbeingHistory || []).filter(log => {
-      const logDate = new Date(log.timestamp);
-      return logDate >= startOfDay && logDate <= endOfDay;
-    });
+    const todayIST = toISTDate();
+    const todaysLogs = (profile.wellbeingHistory || []).filter(
+      (log) => toISTDate(log.timestamp) === todayIST
+    );
 
     if (todaysLogs.length >= 3) {
-      return res.status(429).json({ message: "Daily limit reached! You have already taken 3 breaks today." });
+      return res.status(429).json({
+        message: "Daily limit reached! You have already taken 3 breaks today.",
+        xpAwarded: 0
+      });
     }
 
     await Seed.findOneAndUpdate(
       { userId: activeUserId },
-      { 
-        $push: { 
-          wellbeingHistory: { 
-            activityType, 
-            timestamp: new Date() 
-          } 
-        } 
+      {
+        $push: {
+          wellbeingHistory: {
+            activityType,
+            timestamp: new Date()
+          }
+        }
       },
       { new: true }
     );
 
-    res.status(200).json({ 
-      message: "Wellbeing activity logged successfully!",
+    res.status(200).json({
+      message: "Wellbeing activity logged! +1 XP added to your tree.",
+      xpAwarded: 1,
       breaksRemaining: 2 - todaysLogs.length
     });
   } catch (error) {

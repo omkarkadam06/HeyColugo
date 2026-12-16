@@ -655,34 +655,123 @@ router.post('/generate', verifyToken, async (req, res) => {
 // ==========================================
 // 3. SUBMIT TEST & INSTANT GRADING
 // ==========================================
+// router.post('/submit', verifyToken, async (req, res) => {
+//   try {
+//     // 🌟 THE FIX: Rely on testAttemptId sent from frontend 🌟
+//     const { testAttemptId, responses, uploadedFileUrl, timeLeftSeconds, checkMode } = req.body;
+//     const activeUserId = req.user?.userId || req.user?.id || req.user?._id;
+
+//     const attempt = await TestAttempt.findOne({ _id: testAttemptId, userId: activeUserId });
+//     if (!attempt) return res.status(404).json({ message: "Test attempt not found." });
+
+//     const testPaper = await TestPaper.findById(attempt.testPaperId).populate('questions.questionId');
+//     if (!testPaper) return res.status(404).json({ message: "Test paper not found." });
+
+//     let finalScore = 0;
+//     let status = 'submitted';
+    
+//     const formattedResponses = [];
+//     const frontendResponses = responses || []; // What the student just submitted
+
+//     for (const paperQuestion of testPaper.questions) {
+//       const actualDbQuestion = paperQuestion.questionId;
+//       if (!actualDbQuestion) continue; 
+
+//       // Find what the student answered for this question
+//       const studentRes = frontendResponses.find(r => r.questionId.toString() === actualDbQuestion._id.toString());
+      
+//       const studentAnswer = studentRes ? studentRes.userAnswer : "";
+//       const isAttempted = studentRes ? studentRes.isAttempted : false;
+      
+//       let isCorrect = false;
+//       let marksAwarded = 0;
+
+//       if (testPaper.paperFormat === 'MCQ' && isAttempted) {
+//         if (studentAnswer === actualDbQuestion.correctAnswer) {
+//           isCorrect = true;
+//           marksAwarded = paperQuestion.marksAllocated || 1;
+//           finalScore += marksAwarded;
+//         }
+//       }
+
+//       formattedResponses.push({
+//         questionId: actualDbQuestion._id,
+//         userAnswer: studentAnswer,
+//         isAttempted: isAttempted,
+//         isCorrect: isCorrect,
+//         marksAwarded: marksAwarded,
+//         aiFeedback: "" 
+//       });
+//     }
+
+//     if (testPaper.paperFormat === 'MCQ') {
+//       status = 'evaluated'; 
+//     }
+
+//     // 🌟 THE FIX: UPDATE the existing attempt, don't create a new one! 🌟
+//     attempt.timeLeftSeconds = timeLeftSeconds || 0;
+//     attempt.responses = formattedResponses;
+//     attempt.uploadedFileUrl = uploadedFileUrl || "";
+//     attempt.status = status;
+//     attempt.scoreSecured = finalScore;
+//     attempt.checkMode = testPaper.paperFormat === 'MCQ' ? 'ai' : (checkMode || 'expert');
+
+//     if (testPaper.paperFormat === 'MCQ' || checkMode === 'self') {
+//       const newlyEarnedBadges = await awardBadges(activeUserId, attempt, testPaper);
+//       attempt.earnedBadges = newlyEarnedBadges; 
+//     }
+
+//     await attempt.save();
+
+//     if (checkMode === 'ai' && uploadedFileUrl) {
+//       evaluateSubjectivePaper(attempt._id); 
+//     }
+
+//     res.status(200).json({
+//       message: status === 'evaluated' ? "Test graded successfully!" : "Test submitted for review.",
+//       scoreSecured: finalScore,
+//       totalMarks: testPaper.totalMarks,
+//       status: status
+//     });
+
+//   } catch (error) {
+//     console.error("❌ ERROR SUBMITTING TEST:", error);
+//     res.status(500).json({ message: "Failed to submit test.", error: error.message });
+//   }
+// });
+
+// ==========================================
+// 3. SUBMIT TEST & INSTANT GRADING
+// ==========================================
 router.post('/submit', verifyToken, async (req, res) => {
   try {
-    // 🌟 THE FIX: Rely on testAttemptId sent from frontend 🌟
     const { testAttemptId, responses, uploadedFileUrl, timeLeftSeconds, checkMode } = req.body;
     const activeUserId = req.user?.userId || req.user?.id || req.user?._id;
 
     const attempt = await TestAttempt.findOne({ _id: testAttemptId, userId: activeUserId });
     if (!attempt) return res.status(404).json({ message: "Test attempt not found." });
 
+    // Prevent double-counting if already submitted
+    const wasAlreadySubmitted = ['submitted', 'evaluated', 'completed'].includes(attempt.status);
+
     const testPaper = await TestPaper.findById(attempt.testPaperId).populate('questions.questionId');
     if (!testPaper) return res.status(404).json({ message: "Test paper not found." });
 
     let finalScore = 0;
     let status = 'submitted';
-    
+
     const formattedResponses = [];
-    const frontendResponses = responses || []; // What the student just submitted
+    const frontendResponses = responses || [];
 
     for (const paperQuestion of testPaper.questions) {
       const actualDbQuestion = paperQuestion.questionId;
-      if (!actualDbQuestion) continue; 
+      if (!actualDbQuestion) continue;
 
-      // Find what the student answered for this question
       const studentRes = frontendResponses.find(r => r.questionId.toString() === actualDbQuestion._id.toString());
-      
+
       const studentAnswer = studentRes ? studentRes.userAnswer : "";
       const isAttempted = studentRes ? studentRes.isAttempted : false;
-      
+
       let isCorrect = false;
       let marksAwarded = 0;
 
@@ -700,15 +789,14 @@ router.post('/submit', verifyToken, async (req, res) => {
         isAttempted: isAttempted,
         isCorrect: isCorrect,
         marksAwarded: marksAwarded,
-        aiFeedback: "" 
+        aiFeedback: ""
       });
     }
 
     if (testPaper.paperFormat === 'MCQ') {
-      status = 'evaluated'; 
+      status = 'evaluated';
     }
 
-    // 🌟 THE FIX: UPDATE the existing attempt, don't create a new one! 🌟
     attempt.timeLeftSeconds = timeLeftSeconds || 0;
     attempt.responses = formattedResponses;
     attempt.uploadedFileUrl = uploadedFileUrl || "";
@@ -718,20 +806,57 @@ router.post('/submit', verifyToken, async (req, res) => {
 
     if (testPaper.paperFormat === 'MCQ' || checkMode === 'self') {
       const newlyEarnedBadges = await awardBadges(activeUserId, attempt, testPaper);
-      attempt.earnedBadges = newlyEarnedBadges; 
+      attempt.earnedBadges = newlyEarnedBadges;
     }
 
     await attempt.save();
 
+    // 🌸 TREE REWARD: Award 1 flower per test AFTER crossing 300 XP
+    let flowerAwarded = false;
+    if (!wasAlreadySubmitted) {
+      const seedProfile = await Seed.findOne({ userId: activeUserId });
+      if (seedProfile) {
+        const lifetimeTests = await TestAttempt.countDocuments({
+          userId: activeUserId,
+          status: { $in: ['submitted', 'evaluated', 'completed'] }
+        });
+
+        // Calculate Meditation XP (1 XP each, max 3/day in IST)
+        const meditationByDate = {};
+        (seedProfile.wellbeingHistory || []).forEach((entry) => {
+          const dayKey = new Date(entry.timestamp || new Date()).toLocaleDateString('en-CA', {
+            timeZone: 'Asia/Kolkata'
+          });
+          meditationByDate[dayKey] = (meditationByDate[dayKey] || 0) + 1;
+        });
+
+        const meditationXP = Object.values(meditationByDate).reduce(
+          (sum, count) => sum + Math.min(count, 3),
+          0
+        );
+
+        const totalXP = (lifetimeTests * 10) + meditationXP;
+
+        if (totalXP > 300) {
+          await Seed.updateOne(
+            { _id: seedProfile._id },
+            { $inc: { flowerTestsCount: 1 } }
+          );
+          flowerAwarded = true;
+        }
+      }
+    }
+
     if (checkMode === 'ai' && uploadedFileUrl) {
-      evaluateSubjectivePaper(attempt._id); 
+      evaluateSubjectivePaper(attempt._id);
     }
 
     res.status(200).json({
       message: status === 'evaluated' ? "Test graded successfully!" : "Test submitted for review.",
       scoreSecured: finalScore,
       totalMarks: testPaper.totalMarks,
-      status: status
+      status: status,
+      flowerAwarded: flowerAwarded
     });
 
   } catch (error) {
@@ -739,7 +864,6 @@ router.post('/submit', verifyToken, async (req, res) => {
     res.status(500).json({ message: "Failed to submit test.", error: error.message });
   }
 });
-
 
 // ==========================================
 // 5. GET ALL COMPLETED TESTS (HISTORY LIST)
