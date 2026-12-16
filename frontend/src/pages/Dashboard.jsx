@@ -47,11 +47,66 @@ export default function Dashboard() {
   const [activeSeedId] = useState(() => localStorage.getItem('userTreeType') || 'mango');
   const [customTreeName] = useState(() => localStorage.getItem('userTreeName') || 'My Wisdom Tree');
 
-  const PLANT_STATES = {
-    thriving: { label: "Thriving", img: "/assets/PlantGrowth/Thriving.webp", color: "text-[#5B7B5B]", imgClasses: "h-[90%] opacity-100 drop-shadow-md" },
-    growing_steady: { label: "Growing Steady", img: "/assets/PlantGrowth/GrowingSteady.webp", color: "text-[#7C9A7B]", imgClasses: "h-[80%] opacity-100 drop-shadow-sm" },
-    needs_care: { label: "Needs Care", img: "/assets/PlantGrowth/NeedCares.webp", color: "text-amber-500", imgClasses: "h-[75%] opacity-90 drop-shadow-sm" },
-    revision_needed: { label: "Revision Needed", img: "/assets/PlantGrowth/RevisionNeeded.webp", color: "text-red-400", imgClasses: "h-[70%] opacity-80 grayscale-[20%]" }
+  // const PLANT_STATES = {
+  //   thriving: { label: "Thriving", img: "/assets/PlantGrowth/Thriving.webp", color: "text-[#5B7B5B]", imgClasses: "h-[90%] opacity-100 drop-shadow-md" },
+  //   growing_steady: { label: "Growing Steady", img: "/assets/PlantGrowth/GrowingSteady.webp", color: "text-[#7C9A7B]", imgClasses: "h-[80%] opacity-100 drop-shadow-sm" },
+  //   needs_care: { label: "Needs Care", img: "/assets/PlantGrowth/NeedCares.webp", color: "text-amber-500", imgClasses: "h-[75%] opacity-90 drop-shadow-sm" },
+  //   revision_needed: { label: "Revision Needed", img: "/assets/PlantGrowth/RevisionNeeded.webp", color: "text-red-400", imgClasses: "h-[70%] opacity-80 grayscale-[20%]" }
+  // };
+
+const PLANT_STATES = {
+    thriving: {
+      label: "Thriving",
+      weatherLabel: "Sunny",
+      img: "/assets/PlantGrowth/Thriving.webp",
+      color: "text-emerald-900",
+      cardBg:
+        "bg-gradient-to-b from-amber-100/75 via-emerald-50/90 to-teal-100/65 border-emerald-300/80 shadow-[0_8px_22px_-4px_rgba(16,185,129,0.22)] hover:border-amber-300",
+      soilBg: "bg-gradient-to-r from-emerald-500/35 via-amber-400/35 to-emerald-500/35",
+      weatherPill: "bg-amber-100/90 text-amber-800 border-amber-300/70",
+      pillClasses: "bg-emerald-500 text-white border-emerald-400 shadow-xs",
+      dotClasses: "bg-amber-200",
+      imgClasses: "h-[92%] opacity-100 drop-shadow-[0_6px_12px_rgba(16,185,129,0.28)] animate-plant-thrive"
+    },
+    growing_steady: {
+      label: "Growing Steady",
+      weatherLabel: "Breezy",
+      img: "/assets/PlantGrowth/GrowingSteady.webp",
+      color: "text-[#3E573E]",
+      cardBg:
+        "bg-gradient-to-b from-sky-100/75 via-[#EFF6EF] to-emerald-50/75 border-sky-200/80 shadow-[0_6px_18px_-4px_rgba(56,189,248,0.16)] hover:border-[#5B7B5B]/50",
+      soilBg: "bg-[#5B7B5B]/35",
+      weatherPill: "bg-sky-100/90 text-sky-800 border-sky-200/80",
+      pillClasses: "bg-[#E4EFE4] text-[#3E573E] border-[#7C9A7B]/40",
+      dotClasses: "bg-[#5B7B5B]",
+      imgClasses: "h-[82%] opacity-100 drop-shadow-[0_4px_8px_rgba(91,123,91,0.22)] animate-plant-sway"
+    },
+    needs_care: {
+      label: "Needs Care",
+      weatherLabel: "Dry Heat",
+      img: "/assets/PlantGrowth/NeedCares.webp",
+      color: "text-amber-900",
+      cardBg:
+        "bg-gradient-to-b from-orange-100/90 via-amber-50/85 to-yellow-50/70 border-amber-300/85 shadow-[0_6px_18px_-4px_rgba(245,158,11,0.22)] hover:border-orange-400",
+      soilBg: "bg-amber-600/30",
+      weatherPill: "bg-orange-100/90 text-orange-800 border-orange-300/70",
+      pillClasses: "bg-amber-100 text-amber-900 border-amber-300",
+      dotClasses: "bg-orange-500 animate-ping",
+      imgClasses: "h-[76%] opacity-95 drop-shadow-[0_4px_8px_rgba(245,158,11,0.24)] animate-plant-thirsty"
+    },
+    revision_needed: {
+      label: "Revision Needed",
+      weatherLabel: "Rainy",
+      img: "/assets/PlantGrowth/RevisionNeeded.webp",
+      color: "text-rose-800",
+      cardBg:
+        "bg-gradient-to-b from-slate-200/85 via-indigo-50/65 to-rose-100/75 border-slate-300/80 shadow-[0_6px_18px_-4px_rgba(100,116,139,0.2)] hover:border-rose-300",
+      soilBg: "bg-slate-400/35",
+      weatherPill: "bg-slate-200/90 text-slate-700 border-slate-300/80",
+      pillClasses: "bg-rose-100 text-rose-800 border-rose-300/80",
+      dotClasses: "bg-rose-500 animate-ping",
+      imgClasses: "h-[72%] opacity-85 grayscale-[15%] drop-shadow-[0_4px_8px_rgba(100,116,139,0.22)] animate-plant-wilted"
+    }
   };
 
   const getDashboardBadgeUI = (badgeName) => {
@@ -233,6 +288,7 @@ export default function Dashboard() {
 
 
   const [showAllBadgesModal, setShowAllBadgesModal] = useState(false);
+  const [showBadgeGuideModal, setShowBadgeGuideModal] = useState(false);
   const [playBirdSound, setPlayBirdSound] = useState(false);
 
   const getBadgeMeaning = (badgeName) => {
@@ -1142,9 +1198,27 @@ export default function Dashboard() {
                         )}
                       </div>
 
-                      <button onClick={() => navigate('/resultpage')} className="w-full bg-neutral-900 text-white py-2 sm:py-2.5 rounded-[10px] text-[9px] sm:text-[10px] font-bold shadow-sm hover:bg-[#5B7B5B] transition-colors flex items-center justify-center gap-1 group">
+                      {/* <button onClick={() => navigate('/resultpage')} className="w-full bg-neutral-900 text-white py-2 sm:py-2.5 rounded-[10px] text-[9px] sm:text-[10px] font-bold shadow-sm hover:bg-[#5B7B5B] transition-colors flex items-center justify-center gap-1 group">
                         Timeline <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                      </button>
+                      </button> */}
+                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2 w-full">
+  <button
+    onClick={() => navigate('/resultpage')}
+    className="w-full bg-neutral-900 text-white py-2 sm:py-2.5 px-2 rounded-[10px] text-[9px] sm:text-[10px] font-bold shadow-sm hover:bg-[#5B7B5B] transition-colors flex items-center justify-center gap-1 group"
+  >
+    <span>Timeline</span>
+    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform shrink-0" />
+  </button>
+
+  <button
+    type="button"
+    onClick={() => setShowBadgeGuideModal(true)}
+    className="w-full bg-[#F0F5F0] text-[#4A644A] border border-[#5B7B5B]/25 py-2 sm:py-2.5 px-2 rounded-[10px] text-[9px] sm:text-[10px] font-bold shadow-2xs hover:bg-[#5B7B5B] hover:text-white transition-all flex items-center justify-center gap-1 group cursor-pointer"
+  >
+    <Award className="w-3 h-3 text-amber-500 group-hover:text-amber-300 transition-colors shrink-0" />
+    <span className="">Badge Rules</span>
+  </button>
+</div>
                     </div>
 
                     {/* Right: SVG MyTree Component */}
@@ -1236,16 +1310,112 @@ export default function Dashboard() {
             </div>
 
             {/* --- ROW 3: TOPIC GARDEN & RHYTHM --- */}
+        {/* --- ROW 3: TOPIC GARDEN & RHYTHM --- */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 pt-2">
+              <style dangerouslySetInnerHTML={{
+                __html: `
+                @keyframes plantThrive {
+                  0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); }
+                  50% { transform: translateY(-4px) scale(1.05) rotate(1.5deg); }
+                }
+                @keyframes plantSway {
+                  0%, 100% { transform: rotate(-2deg); }
+                  50% { transform: rotate(2.5deg); }
+                }
+                @keyframes plantThirsty {
+                  0%, 100% { transform: translateY(0px) rotate(0deg); }
+                  35% { transform: translateY(1.5px) rotate(-2.5deg); }
+                  70% { transform: translateY(1px) rotate(1.5deg); }
+                }
+                @keyframes plantWilted {
+                  0%, 100% { transform: rotate(-3.5deg) translateX(-1px); }
+                  50% { transform: rotate(1deg) translateX(1px); }
+                }
+                @keyframes sunRotate {
+                  0% { transform: rotate(0deg) scale(1); }
+                  50% { transform: rotate(180deg) scale(1.08); }
+                  100% { transform: rotate(360deg) scale(1); }
+                }
+                @keyframes cloudDrift {
+                  0%, 100% { transform: translateX(-4px); }
+                  50% { transform: translateX(6px); }
+                }
+                @keyframes breezeSweep {
+                  0% { opacity: 0; transform: translateX(-18px); }
+                  45% { opacity: 0.75; }
+                  100% { opacity: 0; transform: translateX(22px); }
+                }
+                @keyframes rainFall {
+                  0% { opacity: 0; transform: translate(2px, -8px); }
+                  35% { opacity: 0.85; }
+                  100% { opacity: 0; transform: translate(-4px, 18px); }
+                }
+                @keyframes heatShimmer {
+                  0%, 100% { opacity: 0.25; transform: translateY(2px) scaleX(0.95); }
+                  50% { opacity: 0.75; transform: translateY(-5px) scaleX(1.05); }
+                }
+                @keyframes waterBob {
+                  0%, 100% { transform: translateY(0px) scale(1); opacity: 0.85; }
+                  50% { transform: translateY(4px) scale(1.12); opacity: 1; }
+                }
+                @keyframes butterflyFlutter {
+                  0%, 100% { transform: translate(0px, 0px) rotate(-8deg) scaleX(1); }
+                  25% { transform: translate(-4px, -5px) rotate(6deg) scaleX(0.75); }
+                  50% { transform: translate(-8px, -2px) rotate(-6deg) scaleX(1); }
+                  75% { transform: translate(-3px, -6px) rotate(8deg) scaleX(0.75); }
+                }
+                @keyframes pollenRise {
+                  0% { opacity: 0; transform: translateY(6px) scale(0.7); }
+                  50% { opacity: 0.95; }
+                  100% { opacity: 0; transform: translateY(-14px) scale(1.15); }
+                }
+                @keyframes leafFall {
+                  0% { opacity: 0; transform: translate(0px, -4px) rotate(0deg); }
+                  35% { opacity: 0.9; }
+                  100% { opacity: 0; transform: translate(10px, 16px) rotate(65deg); }
+                }
+                .animate-plant-thrive { animation: plantThrive 3s ease-in-out infinite; transform-origin: bottom center; }
+                .animate-plant-sway { animation: plantSway 3.6s ease-in-out infinite; transform-origin: bottom center; }
+                .animate-plant-thirsty { animation: plantThirsty 3.4s ease-in-out infinite; transform-origin: bottom center; }
+                .animate-plant-wilted { animation: plantWilted 2.8s ease-in-out infinite; transform-origin: bottom center; }
+                .animate-sun-rotate { animation: sunRotate 16s linear infinite; }
+                .animate-cloud-drift { animation: cloudDrift 5s ease-in-out infinite; }
+                .animate-breeze-sweep { animation: breezeSweep 3.2s ease-in-out infinite; }
+                .animate-rain-fall { animation: rainFall 1.35s linear infinite; }
+                .animate-heat-shimmer { animation: heatShimmer 2.4s ease-in-out infinite; }
+                .animate-water-bob { animation: waterBob 2s ease-in-out infinite; }
+                .animate-butterfly { animation: butterflyFlutter 3.8s ease-in-out infinite; }
+                .animate-pollen-rise { animation: pollenRise 2.8s ease-out infinite; }
+                .animate-leaf-fall { animation: leafFall 3s ease-in-out infinite; }
+              `}} />
 
               {/* Topic Garden */}
               <div
-                className="animate-slide-up-fade xl:col-span-7 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between"
+                className="animate-slide-up-fade xl:col-span-7 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden"
                 style={{ animationDelay: '0.5s' }}
               >
-                <div className="mb-3">
-                  <h3 className="text-base sm:text-lg font-serif text-neutral-900 mb-0.5 tracking-tight">Topic Garden</h3>
-                  <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">How your focus subjects are growing.</p>
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 className="text-base sm:text-lg font-serif text-neutral-900 mb-0.5 tracking-tight flex items-center gap-1.5">
+                      Topic Garden <Sprout className="w-4 h-4 text-[#5B7B5B]" />
+                    </h3>
+                    <p className="text-[9px] sm:text-[10px] text-neutral-500 font-medium">
+                      Live weather & growth across your focus subjects.
+                    </p>
+                  </div>
+
+                  {/* Weather Legend Pills */}
+                  <div className="hidden sm:flex items-center gap-1.5 text-[8px] font-bold">
+                    <span className="bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200/70">
+                      ☀️ Thriving
+                    </span>
+                    <span className="bg-sky-50 text-sky-800 px-2 py-0.5 rounded-full border border-sky-200/70">
+                      🌤️ Steady
+                    </span>
+                    <span className="bg-orange-50 text-orange-800 px-2 py-0.5 rounded-full border border-orange-200/70">
+                      🌡️ Needs Care
+                    </span>
+                  </div>
                 </div>
 
                 {isLoadingGarden ? (
@@ -1258,34 +1428,133 @@ export default function Dashboard() {
                     <p className="text-[9px] sm:text-[10px] font-bold text-neutral-900 mb-0.5">Your garden is empty.</p>
                   </div>
                 ) : (
-                  <div className="flex overflow-x-auto hide-scroll sm:grid sm:grid-cols-4 gap-2 pb-2">
+                  <div className="flex overflow-x-auto hide-scroll sm:grid sm:grid-cols-4 gap-2.5 pb-1">
                     {topicStats.map((stat, idx) => {
                       const statusKey = getPlantStatus(stat.avgScore, stat.daysSinceLast, stat.hasTakenTest);
-                      const visual = PLANT_STATES[statusKey];
+                      const visual = PLANT_STATES[statusKey] || PLANT_STATES.growing_steady;
 
                       return (
                         <div
                           key={idx}
-                          className="min-w-[90px] sm:min-w-0 flex flex-col items-center text-center bg-white border border-neutral-100 p-2.5 rounded-[12px] hover:-translate-y-1 transition-transform shrink-0"
+                          className={`min-w-[114px] sm:min-w-0 flex flex-col items-center text-center border p-2.5 sm:p-3 rounded-[18px] hover:-translate-y-1 transition-all duration-300 shrink-0 relative overflow-hidden group ${visual.cardBg}`}
                         >
-                          <div className="h-24 sm:h-28 w-full flex items-end justify-center mb-2 relative">
-                            <div className="absolute bottom-0 w-10 h-1.5 bg-gradient-to-b from-neutral-100 to-transparent rounded-full blur-[2px]"></div>
+                          {/* TOP-LEFT MINI WEATHER BADGE */}
+                          <div className="w-full flex items-center justify-between relative z-20 mb-0.5">
+                            <span className={`text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border backdrop-blur-xs ${visual.weatherPill}`}>
+                              {visual.weatherLabel}
+                            </span>
+                          </div>
 
+                          {/* =================================================== */}
+                          {/* WEATHER LAYER 1: THRIVING (Sunbeams + Butterfly)    */}
+                          {/* =================================================== */}
+                          {statusKey === 'thriving' && (
+                            <>
+                              {/* Radiant Sun Halo */}
+                              <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-amber-300/40 blur-xl pointer-events-none" />
+                              {/* Spinning Sun SVG */}
+                              <svg className="w-7 h-7 text-amber-400 absolute top-1.5 right-1.5 animate-sun-rotate pointer-events-none opacity-90" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="12" r="5" />
+                                <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                                  <line x1="12" y1="1" x2="12" y2="3.5" />
+                                  <line x1="12" y1="20.5" x2="12" y2="23" />
+                                  <line x1="4.22" y1="4.22" x2="5.98" y2="5.98" />
+                                  <line x1="18.02" y1="18.02" x2="19.78" y2="19.78" />
+                                  <line x1="1" y1="12" x2="3.5" y2="12" />
+                                  <line x1="20.5" y1="12" x2="23" y2="12" />
+                                  <line x1="4.22" y1="19.78" x2="5.98" y2="18.02" />
+                                  <line x1="18.02" y1="5.98" x2="19.78" y2="4.22" />
+                                </g>
+                              </svg>
+                              {/* Fluttering Butterfly */}
+                              <svg className="w-4 h-4 text-pink-500 absolute top-9 left-2.5 animate-butterfly pointer-events-none z-20 drop-shadow-2xs" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c-2.5-4.5-7-6-8.5-3.5S4 15 8.5 15c-2.5 1-3.5 4-1.5 5.5S11 18 12 15c1 3 3 7 5 5.5s1-4.5-1.5-5.5c4.5 0 6.5-4 5-6.5S14.5 7.5 12 12z" />
+                              </svg>
+                              {/* Rising Golden Pollen */}
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 absolute bottom-14 left-4 animate-pollen-rise pointer-events-none" />
+                              <span className="w-1 h-1 rounded-full bg-emerald-400 absolute bottom-16 right-4 animate-pollen-rise pointer-events-none" style={{ animationDelay: '1.1s' }} />
+                            </>
+                          )}
+
+                          {/* =================================================== */}
+                          {/* WEATHER LAYER 2: GROWING STEADY (Cloud + Breeze)    */}
+                          {/* =================================================== */}
+                          {statusKey === 'growing_steady' && (
+                            <>
+                              {/* Drifting Fluffy Cloud */}
+                              <svg className="w-9 h-6 text-white/95 absolute top-1.5 right-1.5 animate-cloud-drift pointer-events-none drop-shadow-xs" viewBox="0 0 36 24" fill="currentColor">
+                                <path d="M9 20h18a6 6 0 0 0 .8-11.95A8 8 0 0 0 12.2 6.5 6.5 6.5 0 0 0 9 20z" />
+                              </svg>
+                              {/* Gentle Wind Breeze Lines */}
+                              <svg className="w-8 h-4 text-sky-400/70 absolute top-11 left-2 animate-breeze-sweep pointer-events-none" viewBox="0 0 32 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                                <path d="M2 5h18c2 0 3-1.2 3-2.5S22 0 20.5 0" />
+                                <path d="M5 10h22c1.8 0 2.8 1 2.8 2.2" />
+                              </svg>
+                              {/* Morning Dew Sparkle */}
+                              <span className="w-1.5 h-1.5 rounded-full bg-sky-300 absolute bottom-14 right-3.5 animate-pollen-rise pointer-events-none" />
+                            </>
+                          )}
+
+                          {/* =================================================== */}
+                          {/* WEATHER LAYER 3: NEEDS CARE (Heatwave + Water Drop) */}
+                          {/* =================================================== */}
+                          {statusKey === 'needs_care' && (
+                            <>
+                              {/* Warm Sun Glow */}
+                              <div className="absolute -top-5 -right-5 w-16 h-16 rounded-full bg-orange-400/35 blur-lg animate-pulse pointer-events-none" />
+                              {/* Pleading Water Droplet (Needs Watering) */}
+                              <svg className="w-4 h-5 text-sky-500 absolute top-2 right-2 animate-water-bob pointer-events-none z-20 drop-shadow-xs" viewBox="0 0 20 26" fill="currentColor">
+                                <path d="M10 1C10 1 2 10.5 2 16.5C2 21.2 5.6 25 10 25C14.4 25 18 21.2 18 16.5C18 10.5 10 1 10 1Z" />
+                                <ellipse cx="7" cy="16" rx="1.5" ry="3" fill="white" opacity="0.55" />
+                              </svg>
+                              {/* Rising Heat Shimmer Waves */}
+                              <svg className="w-12 h-5 text-orange-400/60 absolute bottom-12 left-1/2 -translate-x-1/2 animate-heat-shimmer pointer-events-none" viewBox="0 0 48 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                                <path d="M8 14c-2-3 2-5 0-8M24 14c-2-3 2-5 0-8M40 14c-2-3 2-5 0-8" />
+                              </svg>
+                            </>
+                          )}
+
+                          {/* =================================================== */}
+                          {/* WEATHER LAYER 4: REVISION NEEDED (Storm + Rain)     */}
+                          {/* =================================================== */}
+                          {statusKey === 'revision_needed' && (
+                            <>
+                              {/* Overcast Storm Cloud */}
+                              <svg className="w-10 h-6 text-slate-400/80 absolute top-1.5 right-1.5 animate-cloud-drift pointer-events-none" viewBox="0 0 36 24" fill="currentColor">
+                                <path d="M9 20h18a6 6 0 0 0 .8-11.95A8 8 0 0 0 12.2 6.5 6.5 6.5 0 0 0 9 20z" />
+                              </svg>
+                              {/* Animated Rain Streaks */}
+                              <span className="w-[1.5px] h-3 rounded-full bg-sky-500/75 absolute top-8 right-7 animate-rain-fall pointer-events-none" />
+                              <span className="w-[1.5px] h-3 rounded-full bg-sky-500/75 absolute top-9 right-4 animate-rain-fall pointer-events-none" style={{ animationDelay: '0.45s' }} />
+                              <span className="w-[1.5px] h-2.5 rounded-full bg-indigo-400/75 absolute top-8 left-4 animate-rain-fall pointer-events-none" style={{ animationDelay: '0.8s' }} />
+                              {/* Falling Leaf in Wind */}
+                              <Leaf className="w-3 h-3 text-rose-400/85 absolute top-10 left-3 animate-leaf-fall pointer-events-none" />
+                            </>
+                          )}
+
+                          {/* PLANT STAGE & SOIL MOUND */}
+                          <div className="h-24 sm:h-28 w-full flex items-end justify-center mb-2 relative z-10">
+                            <div className={`absolute bottom-0 w-14 h-2.5 rounded-full blur-[3px] transition-all group-hover:scale-110 ${visual.soilBg}`} />
                             <img
                               src={visual.img}
                               alt={visual.label}
-                              className={`${visual.imgClasses} h-20 sm:h-24 w-auto object-contain relative z-10`}
+                              className={`${visual.imgClasses} w-auto object-contain relative z-10 transition-transform duration-300 group-hover:scale-105`}
                             />
                           </div>
 
-                          <p className="font-bold text-neutral-900 text-[9px] sm:text-[10px] capitalize leading-tight mb-1 truncate w-full">
+                          {/* SUBJECT NAME */}
+                          <p className="font-bold text-neutral-900 text-[10px] sm:text-[11px] capitalize leading-tight mb-1.5 truncate w-full relative z-10">
                             {stat.subject}
                           </p>
 
+                          {/* STATUS PILL */}
                           <span
-                            className={`px-1.5 py-0.5 rounded border border-neutral-100 text-[7px] font-black uppercase tracking-widest ${visual.color}`}
+                            className={`inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full border text-[7px] sm:text-[8px] font-black uppercase tracking-wider relative z-10 max-w-full ${visual.pillClasses}`}
                           >
-                            {visual.label}
+                            <span className="relative flex h-1.5 w-1.5 shrink-0">
+                              <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${visual.dotClasses}`} />
+                            </span>
+                            <span className="truncate">{visual.label}</span>
                           </span>
                         </div>
                       );
@@ -1296,7 +1565,7 @@ export default function Dashboard() {
 
               {/* Rhythm Card */}
               <div
-                className="animate-slide-up-fade xl:col-span-5 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between"
+                className="animate-slide-up-fade xl:col-span-5 glass-card rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden"
                 style={{ animationDelay: '0.6s' }}
               >
                 <div>
@@ -1316,18 +1585,18 @@ export default function Dashboard() {
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 mb-3">
-                    <div className="bg-white rounded-[12px] p-2 text-center border border-neutral-100 shadow-sm">
+                    <div className="bg-gradient-to-b from-amber-50/60 to-white rounded-[12px] p-2 text-center border border-amber-100/80 shadow-2xs">
                       <Sun className="w-3.5 h-3.5 text-amber-500 mx-auto mb-1" />
                       <p className="text-[7px] text-neutral-400 font-black uppercase tracking-widest mb-0.5">Focus</p>
                       <p className="font-serif text-neutral-900 font-bold text-[9px] capitalize">{rhythmData?.focusTime || 'Evenings'}</p>
                     </div>
-                    <div className="bg-white rounded-[12px] p-2 text-center border border-neutral-100 shadow-sm">
+                    <div className="bg-gradient-to-b from-neutral-50 to-white rounded-[12px] p-2 text-center border border-neutral-100 shadow-2xs">
                       <Calendar className="w-3.5 h-3.5 text-neutral-500 mx-auto mb-1" />
                       <p className="text-[7px] text-neutral-400 font-black uppercase tracking-widest mb-0.5">Type</p>
                       <p className="font-serif text-neutral-900 font-bold text-[9px] capitalize">{rhythmData?.testPreference || 'Balanced'}</p>
                     </div>
-                    <div className="bg-white rounded-[12px] p-2 text-center border border-neutral-100 shadow-sm">
-                      <Leaf className="w-3.5 h-3.5 text-[#7C9A7B] mx-auto mb-1" />
+                    <div className="bg-gradient-to-b from-[#F0F5F0] to-white rounded-[12px] p-2 text-center border border-[#7C9A7B]/25 shadow-2xs">
+                      <Leaf className="w-3.5 h-3.5 text-[#5B7B5B] mx-auto mb-1" />
                       <p className="text-[7px] text-neutral-400 font-black uppercase tracking-widest mb-0.5">Streak</p>
                       <p className="font-serif text-neutral-900 font-bold text-[9px]">
                         {rhythmData?.streak || 0} Day
@@ -2044,6 +2313,10 @@ export default function Dashboard() {
           report={selectedReport}
           onClose={() => setSelectedReport(null)}
         />
+        <BadgeDistributionModal
+  isOpen={showBadgeGuideModal}
+  onClose={() => setShowBadgeGuideModal(false)}
+/>
 
         {/* 🌟 ALL ACHIEVEMENTS PARTITIONED MODAL 🌟 */}
         {showAllBadgesModal && (
@@ -2157,7 +2430,7 @@ export default function Dashboard() {
                 </div>
 
                 {/* SECTION 3: TEACHER RECOGNITION */}
-                <div className="bg-purple-50/40 rounded-[18px] p-3 border border-purple-100">
+                {/* <div className="bg-purple-50/40 rounded-[18px] p-3 border border-purple-100">
                   <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-purple-600 mb-3 flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5" /> Teacher Recognition ({teacherBadges.length})
                   </h4>
@@ -2186,7 +2459,7 @@ export default function Dashboard() {
                       );
                     })}
                   </div>
-                </div>
+                </div> */}
 
               </div>
             </div>
@@ -2281,6 +2554,450 @@ const AiReportModal = ({ report, onClose }) => {
   );
 };
 
+
+
+const BadgeDistributionModal = ({ isOpen, onClose }) => {
+  const [activeTab, setActiveTab] = useState('pillars'); // 'pillars' | 'simulator' | 'journey'
+  const [selectedScenario, setSelectedScenario] = useState(0);
+
+  if (!isOpen) return null;
+
+  const PILLARS = [
+    {
+      num: '01',
+      title: 'Conceptual Understanding',
+      subtitle: 'Based on Test Accuracy %',
+      accent: 'from-purple-500 to-indigo-600',
+      bgTint: 'bg-purple-50/60 border-purple-100',
+      badges: [
+        {
+          name: 'Deep Thinker',
+          rule: 'Accuracy ≥ 80%',
+          quote: 'You did not just remember the answer—you understood it.',
+          icon: Brain,
+          color: 'text-purple-600',
+          iconBg: 'from-purple-100 to-fuchsia-50',
+          rim: 'from-purple-400 via-fuchsia-200 to-purple-700'
+        },
+        {
+          name: 'Growing Mind',
+          rule: 'Accuracy 51% – 79%',
+          quote: 'You improved today. Every small step matters.',
+          icon: Sprout,
+          color: 'text-emerald-700',
+          iconBg: 'from-emerald-100 to-green-50',
+          rim: 'from-emerald-400 via-teal-200 to-emerald-600'
+        },
+        {
+          name: 'Resilient Learner',
+          rule: 'Accuracy ≤ 50%',
+          quote: 'Every setback became your next step forward.',
+          icon: Shield,
+          color: 'text-indigo-600',
+          iconBg: 'from-indigo-100 to-blue-50',
+          rim: 'from-indigo-400 via-blue-200 to-indigo-700'
+        }
+      ]
+    },
+    {
+      num: '02',
+      title: 'Learning Habit',
+      subtitle: 'Based on Paper Difficulty',
+      accent: 'from-sky-500 to-blue-600',
+      bgTint: 'bg-sky-50/60 border-sky-100',
+      badges: [
+        {
+          name: 'Curious Explorer',
+          rule: 'Moderate or High Difficulty',
+          quote: 'Curiosity is where every great learner begins.',
+          icon: Compass,
+          color: 'text-blue-600',
+          iconBg: 'from-blue-100 to-sky-50',
+          rim: 'from-sky-400 via-blue-200 to-blue-600'
+        },
+        {
+          name: 'Strong Roots',
+          rule: 'Easy / Revision Paper',
+          quote: 'Strong learners grow by strengthening their roots.',
+          icon: Leaf,
+          color: 'text-emerald-700',
+          iconBg: 'from-emerald-100 to-teal-50',
+          rim: 'from-emerald-500 via-green-200 to-teal-700'
+        }
+      ]
+    },
+    {
+      num: '03',
+      title: 'Discipline & Consistency',
+      subtitle: 'Guaranteed on Every Test',
+      accent: 'from-amber-500 to-orange-500',
+      bgTint: 'bg-amber-50/60 border-amber-100',
+      badges: [
+        {
+          name: 'Consistency Champion',
+          rule: 'Any Completed Test',
+          quote: 'Progress loves consistency, not perfection.',
+          icon: CalendarCheck,
+          color: 'text-orange-600',
+          iconBg: 'from-orange-100 to-amber-50',
+          rim: 'from-amber-400 via-yellow-200 to-orange-500'
+        }
+      ]
+    }
+  ];
+
+  const SCENARIOS = [
+    {
+      label: 'High Mastery',
+      example: '17/20 in Moderate Science',
+      accuracy: '85% Accuracy',
+      difficulty: 'Moderate',
+      awarded: [
+        { name: 'Deep Thinker', pillar: 'Understanding', icon: Brain, color: 'text-purple-600', bg: 'from-purple-100 to-fuchsia-50', rim: 'from-purple-400 to-purple-600' },
+        { name: 'Curious Explorer', pillar: 'Habit', icon: Compass, color: 'text-blue-600', bg: 'from-blue-100 to-sky-50', rim: 'from-sky-400 to-blue-600' },
+        { name: 'Consistency Champion', pillar: 'Consistency', icon: CalendarCheck, color: 'text-orange-600', bg: 'from-orange-100 to-amber-50', rim: 'from-amber-400 to-orange-500' }
+      ]
+    },
+    {
+      label: 'Steady Progress',
+      example: '13/20 in Easy Mathematics',
+      accuracy: '65% Accuracy',
+      difficulty: 'Easy',
+      awarded: [
+        { name: 'Growing Mind', pillar: 'Understanding', icon: Sprout, color: 'text-emerald-700', bg: 'from-emerald-100 to-green-50', rim: 'from-emerald-400 to-emerald-600' },
+        { name: 'Strong Roots', pillar: 'Habit', icon: Leaf, color: 'text-emerald-700', bg: 'from-emerald-100 to-teal-50', rim: 'from-emerald-500 to-teal-700' },
+        { name: 'Consistency Champion', pillar: 'Consistency', icon: CalendarCheck, color: 'text-orange-600', bg: 'from-orange-100 to-amber-50', rim: 'from-amber-400 to-orange-500' }
+      ]
+    },
+    {
+      label: 'Tough Challenge',
+      example: '15/40 in High Physics',
+      accuracy: '37.5% Accuracy',
+      difficulty: 'High / Hard',
+      awarded: [
+        { name: 'Resilient Learner', pillar: 'Understanding', icon: Shield, color: 'text-indigo-600', bg: 'from-indigo-100 to-blue-50', rim: 'from-indigo-400 to-indigo-700' },
+        { name: 'Curious Explorer', pillar: 'Habit', icon: Compass, color: 'text-blue-600', bg: 'from-blue-100 to-sky-50', rim: 'from-sky-400 to-blue-600' },
+        { name: 'Consistency Champion', pillar: 'Consistency', icon: CalendarCheck, color: 'text-orange-600', bg: 'from-orange-100 to-amber-50', rim: 'from-amber-400 to-orange-500' }
+      ]
+    }
+  ];
+
+  const WORKFLOW_STEPS = [
+    {
+      step: '1',
+      title: 'Auto-Evaluated After Grading',
+      desc: 'Runs right after MCQ submission or AI subjective grading, calculating (Score ÷ Total Marks) × 100.'
+    },
+    {
+      step: '2',
+      title: '3 Badges Per Test (1 Per Pillar)',
+      desc: 'Every completed test awards 1 Understanding badge + 1 Habit badge + 1 Consistency badge.'
+    },
+    {
+      step: '3',
+      title: 'NEW Glow vs. x2 / x3 Multiplier',
+      desc: 'First-time unlocks glow NEW with an alert; repeat wins stack multipliers (x2, x3) cleanly without spam.'
+    },
+    {
+      step: '4',
+      title: 'Grows Your Tree & Dashboards',
+      desc: 'Syncs instantly to your Result Page (+10 Tree XP), Student Achievements, and Parent Dashboard.'
+    }
+  ];
+
+  const UPCOMING_BADGES = [
+    { name: 'Purposeful Learner', icon: Target, color: 'text-teal-600' },
+    { name: 'Connection Maker', icon: Link, color: 'text-pink-600' },
+    { name: 'Lifelong Learner', icon: Book, color: 'text-cyan-600' },
+    { name: 'Reflection Star', icon: Star, color: 'text-amber-500' }
+  ];
+
+  const currentScenario = SCENARIOS[selectedScenario];
+
+  return (
+    <div
+      className="fixed inset-0 bg-neutral-900/65 backdrop-blur-md flex items-center justify-center z-[110] p-2.5 sm:p-4 animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <style dangerouslySetInnerHTML={{
+        __html: `
+        @keyframes guideFloat {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-4px); }
+        }
+        @keyframes guidePop {
+          from { opacity: 0; transform: scale(0.92) translateY(8px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-guide-float { animation: guideFloat 3s ease-in-out infinite; }
+        .animate-guide-pop { animation: guidePop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      `}} />
+
+      <div
+        className="bg-[#FDFBF7] border border-white/80 rounded-[24px] sm:rounded-[30px] max-w-2xl w-full p-4 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.22)] flex flex-col max-h-[88vh] relative overflow-hidden animate-guide-pop"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Ambient Decorative Blurs */}
+        <div className="absolute -top-20 -right-20 w-56 h-56 bg-emerald-200/35 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-56 h-56 bg-amber-200/35 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 border-b border-neutral-200/70 pb-3.5 shrink-0 relative z-10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] bg-gradient-to-br from-[#5B7B5B] to-[#3E573E] text-white flex items-center justify-center shadow-md shrink-0">
+              <Award className="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-serif text-base sm:text-xl font-bold text-neutral-900 leading-tight">
+                  How Post-Test Badges Work
+                </h3>
+                <span className="hidden sm:inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider bg-[#F0F5F0] text-[#5B7B5B] border border-[#5B7B5B]/20 px-2 py-0.5 rounded-full">
+                  3 Badges / Test
+                </span>
+              </div>
+              <p className="text-[10px] sm:text-xs text-neutral-500 font-medium mt-0.5">
+                Every test rewards understanding, habit, and consistency—not just marks.
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-neutral-100 text-neutral-500 hover:bg-neutral-200 hover:text-neutral-900 font-bold text-xs transition-colors shrink-0 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="grid grid-cols-3 gap-1.5 bg-white/80 p-1 rounded-[14px] border border-neutral-200/70 shadow-inner my-3.5 shrink-0 relative z-10">
+          {[
+            { id: 'pillars', label: '3 Badge Pillars', icon: Trophy },
+            { id: 'simulator', label: 'Live Examples', icon: Sparkles },
+            { id: 'journey', label: 'How It Syncs', icon: Zap }
+          ].map((tab) => {
+            const TabIcon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-[10px] text-[10px] sm:text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-r from-[#5B7B5B] to-[#7C9A7B] text-white shadow-sm'
+                    : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50'
+                }`}
+              >
+                <TabIcon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="overflow-y-auto hide-scroll space-y-4 pr-0.5 flex-1 relative z-10">
+
+          {/* TAB 1: 3-PILLAR EVALUATION MATRIX */}
+          {activeTab === 'pillars' && (
+            <div className="space-y-3.5 animate-in fade-in duration-300">
+              <div className="bg-gradient-to-r from-[#F0F5F0] to-[#FAF8F3] border border-[#5B7B5B]/20 rounded-[16px] p-3 flex items-center gap-2.5">
+                <Sprout className="w-5 h-5 text-[#5B7B5B] shrink-0" />
+                <p className="text-[10px] sm:text-xs text-[#3E573E] font-medium leading-relaxed">
+                  After every test, our engine picks <strong>1 badge from each pillar below</strong>—so you always earn <strong>3 badges</strong> celebrating effort, resilience, and discipline.
+                </p>
+              </div>
+
+              {PILLARS.map((pillar) => (
+                <div key={pillar.num} className={`rounded-[20px] border p-3.5 sm:p-4 ${pillar.bgTint} space-y-2.5`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[10px] font-black text-white px-2 py-0.5 rounded-full bg-gradient-to-r ${pillar.accent}`}>
+                        Pillar {pillar.num}
+                      </span>
+                      <h4 className="font-serif font-bold text-neutral-900 text-xs sm:text-sm">
+                        {pillar.title}
+                      </h4>
+                    </div>
+                    <span className="text-[9px] sm:text-[10px] font-bold text-neutral-500">
+                      {pillar.subtitle}
+                    </span>
+                  </div>
+
+                  <div className={`grid grid-cols-1 ${pillar.badges.length > 1 ? 'sm:grid-cols-2 lg:grid-cols-3' : ''} gap-2.5`}>
+                    {pillar.badges.map((b) => {
+                      const BadgeIcon = b.icon;
+                      return (
+                        <div
+                          key={b.name}
+                          className="bg-white/95 rounded-[16px] p-3 border border-white shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className={`w-10 h-10 rounded-[12px] p-[2px] bg-gradient-to-br ${b.rim} shrink-0 shadow-xs`}>
+                              <div className={`w-full h-full rounded-[10px] bg-gradient-to-br ${b.iconBg} flex items-center justify-center`}>
+                                <BadgeIcon className={`w-5 h-5 ${b.color}`} />
+                              </div>
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-bold text-neutral-900 text-xs leading-tight">{b.name}</p>
+                              <span className="inline-block mt-0.5 text-[9px] font-extrabold text-[#5B7B5B] bg-[#F0F5F0] px-2 py-0.5 rounded-full">
+                                {b.rule}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-[10px] text-neutral-500 italic leading-snug border-t border-neutral-100 pt-1.5">
+                            "{b.quote}"
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 2: INTERACTIVE SCENARIO SIMULATOR */}
+          {activeTab === 'simulator' && (
+            <div className="space-y-4 animate-in fade-in duration-300">
+              <p className="text-[10px] sm:text-xs text-neutral-500 font-medium text-center">
+                Tap a test scenario below to see the exact <strong>3 badges</strong> unlocked:
+              </p>
+
+              {/* Scenario Selector Pills */}
+              <div className="grid grid-cols-3 gap-2">
+                {SCENARIOS.map((sc, idx) => (
+                  <button
+                    key={sc.label}
+                    type="button"
+                    onClick={() => setSelectedScenario(idx)}
+                    className={`p-2.5 sm:p-3 rounded-[16px] border-2 text-left transition-all cursor-pointer ${
+                      selectedScenario === idx
+                        ? 'border-[#5B7B5B] bg-[#F0F5F0]/80 shadow-sm scale-[1.02]'
+                        : 'border-neutral-200/80 bg-white hover:border-[#7C9A7B]/50'
+                    }`}
+                  >
+                    <p className="font-bold text-neutral-900 text-[11px] sm:text-xs">{sc.label}</p>
+                    <p className="text-[9px] text-neutral-500 font-medium mt-0.5 truncate">{sc.example}</p>
+                  </button>
+                ))}
+              </div>
+
+              {/* Live Result Preview Card */}
+              <div
+                key={selectedScenario}
+                className="bg-gradient-to-br from-white via-[#F9FBF9] to-[#F0F5F0] border border-[#5B7B5B]/25 rounded-[22px] p-4 sm:p-5 shadow-sm space-y-4 animate-guide-pop"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200/60 pb-3">
+                  <div>
+                    <span className="text-[9px] font-black uppercase tracking-widest text-[#5B7B5B]">
+                      Sample Test Result
+                    </span>
+                    <h4 className="font-serif font-bold text-neutral-900 text-sm sm:text-base">
+                      {currentScenario.example}
+                    </h4>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold bg-white border border-neutral-200 text-neutral-700 px-2.5 py-1 rounded-full">
+                      {currentScenario.accuracy}
+                    </span>
+                    <span className="text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1 rounded-full">
+                      {currentScenario.difficulty}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 3 Awarded Badges Showcase */}
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-4 pt-1">
+                  {currentScenario.awarded.map((badge, i) => {
+                    const BIcon = badge.icon;
+                    return (
+                      <div
+                        key={badge.name}
+                        style={{ animationDelay: `${i * 90}ms` }}
+                        className="bg-white rounded-[18px] p-3 border border-neutral-100 shadow-xs flex flex-col items-center text-center animate-guide-pop"
+                      >
+                        <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-[16px] p-[2.5px] bg-gradient-to-br ${badge.rim} shadow-md mb-2 animate-guide-float`}>
+                          <div className={`w-full h-full rounded-[13px] bg-gradient-to-br ${badge.bg} flex items-center justify-center`}>
+                            <BIcon className={`w-6 h-6 ${badge.color}`} />
+                          </div>
+                        </div>
+                        <span className="text-[8px] font-black uppercase tracking-wider text-[#5B7B5B] bg-[#F0F5F0] px-2 py-0.5 rounded-full mb-1">
+                          {badge.pillar}
+                        </span>
+                        <p className="font-extrabold text-neutral-900 text-[10px] sm:text-xs leading-tight">
+                          {badge.name}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: WORKFLOW & PHASE 2 MILESTONES */}
+          {activeTab === 'journey' && (
+            <div className="space-y-4 animate-in fade-in duration-300">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {WORKFLOW_STEPS.map((w) => (
+                  <div key={w.step} className="bg-white rounded-[18px] p-3.5 border border-neutral-100 shadow-xs flex items-start gap-3">
+                    <div className="w-7 h-7 rounded-full bg-[#5B7B5B] text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      {w.step}
+                    </div>
+                    <div>
+                      <h5 className="font-bold text-neutral-900 text-xs leading-snug">{w.title}</h5>
+                      <p className="text-[10px] text-neutral-500 font-medium leading-relaxed mt-0.5">{w.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Upcoming Milestone Badges */}
+              <div className="bg-amber-50/50 border border-amber-200/70 rounded-[18px] p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Bonus Milestone Badges
+                  </span>
+                  <span className="text-[9px] font-bold text-amber-700 bg-white px-2 py-0.5 rounded-full border border-amber-200">
+                    Streaks & Parent Awards
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {UPCOMING_BADGES.map((ub) => {
+                    const UIcon = ub.icon;
+                    return (
+                      <div key={ub.name} className="bg-white rounded-[12px] p-2 border border-amber-100 flex items-center gap-2">
+                        <UIcon className={`w-4 h-4 shrink-0 ${ub.color}`} />
+                        <span className="text-[10px] font-bold text-neutral-800 leading-tight">{ub.name}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer CTA */}
+        <div className="pt-3 mt-3 border-t border-neutral-200/70 flex items-center justify-between gap-3 shrink-0 relative z-10">
+          <p className="text-[10px] text-neutral-500 font-medium hidden sm:block">
+            Every test earns <strong>+10 Tree XP</strong> + <strong>3 Growth Badges</strong>.
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full sm:w-auto bg-neutral-900 hover:bg-[#5B7B5B] text-white px-5 py-2 rounded-[12px] text-xs font-bold transition-colors cursor-pointer"
+          >
+            Got It!
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 // Internal icon fallbacks
 function Calculator(props) {
   return (

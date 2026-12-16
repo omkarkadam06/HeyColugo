@@ -2980,39 +2980,48 @@ export default function ParentDashboard() {
               </p>
               <img src="/assets/Caracters/HappySeed.webp" alt="Mascot" className="absolute bottom-2 right-2 w-20 h-20 opacity-80" />
             </div> */}
+<div
+  className="animate-slide-up-fade xl:col-span-2 rounded-[20px] sm:rounded-[24px] bg-gradient-to-br from-orange-50/90 via-amber-50/50 to-white border border-orange-200/70 p-3.5 sm:p-5 shadow-sm flex flex-col justify-center gap-2 relative overflow-hidden"
+  style={{ animationDelay: '0.4s' }}
+>
+  {/* Soft ambient glow */}
+  <div className="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-orange-200/30 blur-2xl pointer-events-none" />
 
-            <div
-              className="animate-slide-up-fade bg-orange-50/40 xl:col-span-2 rounded-[24px] border border-orange-100 p-6 shadow-sm flex flex-col justify-between relative overflow-hidden"
-              style={{ animationDelay: '0.4s' }}
-            >
-              <div className="relative z-10 pr-16">
-                <div className="flex items-center gap-2 mb-2.5">
-                  <Star className="w-5 h-5 text-orange-400 fill-orange-200 shrink-0" />
-                  <h3 className="font-bold text-neutral-800 tracking-tight">This Week's Highlight</h3>
-                </div>
-                <p className="text-sm text-neutral-600 font-medium leading-relaxed">
-                  {getWeeklyHighlight()}
-                </p>
-              </div>
+  {/* Top Content */}
+  <div className="relative z-10 ">
+    <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+      <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-xs shrink-0">
+        <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white" />
+      </span>
+      <h3 className="text-xs sm:text-xs font-bold text-neutral-900 tracking-tight">
+        This Week's Highlight
+      </h3>
+    </div>
 
-              <div className="relative z-10 mt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowGiveBadgeModal(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 bg-white/90 hover:bg-white border border-orange-200 px-3.5 py-1.5 rounded-full shadow-2xs transition-all cursor-pointer group"
-                >
-                  <Heart className="w-3.5 h-3.5 text-orange-500 fill-orange-200" />
-                  <span>Send a Badge to {childName}</span>
-                  <span className="group-hover:translate-x-0.5 transition-transform">→</span>
-                </button>
-              </div>
+    <p className="text-[11px] sm:text-xs text-neutral-600 font-medium leading-snug sm:leading-relaxed">
+      {getWeeklyHighlight()}
+    </p>
+  </div>
 
-              <img
-                src="/assets/Caracters/HappySeed.webp"
-                alt="Mascot"
-                className="absolute bottom-2 right-2 w-20 h-20 opacity-80 pointer-events-none"
-              />
-            </div>
+  {/* Compact Action Button (sits tightly right below text) */}
+  <div className="relative z-10 flex items-center">
+    <button
+      type="button"
+      onClick={() => setShowGiveBadgeModal(true)}
+      className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-orange-700 bg-white hover:bg-orange-500 hover:text-white border border-orange-200/90 hover:border-orange-500 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full shadow-xs active:scale-95 transition-all cursor-pointer group"
+    >
+      <Heart className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-500 fill-orange-200 group-hover:text-white group-hover:fill-white/30 transition-colors shrink-0" />
+      <span>Send a Badge to {childName}</span>
+      <span className="group-hover:translate-x-0.5 transition-transform">→</span>
+    </button>
+  </div>
+
+  <img
+    src="/assets/Caracters/HappySeed.webp"
+    alt="Mascot"
+    className="absolute bottom-0 right-2 w-16 h-16 sm:w-20 sm:h-20 object-contain opacity-85 pointer-events-none"
+  />
+</div>
 
           </div>
 
@@ -3338,7 +3347,7 @@ export default function ParentDashboard() {
                     <span className="truncate">Parents ({parentBadges.length})</span>
                   </button>
 
-                  <button
+                  {/* <button
                     onClick={() => setActiveBadgeTab('teachers')}
                     className={`flex items-center justify-center gap-1 py-1.5 rounded-[9px] text-[8px] sm:text-[9px] font-bold transition-all ${activeBadgeTab === 'teachers'
                         ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm'
@@ -3347,7 +3356,7 @@ export default function ParentDashboard() {
                   >
                     <BookOpen className="w-2.5 h-2.5 shrink-0" />
                     <span className="truncate">Teachers ({teacherBadges.length})</span>
-                  </button>
+                  </button> */}
                 </div>
               </div>
 
@@ -3964,7 +3973,7 @@ export default function ParentDashboard() {
               </div>
 
               {/* SECTION 3: TEACHER RECOGNITION */}
-              <div className="bg-purple-50/40 rounded-[18px] p-3 border border-purple-100">
+              {/* <div className="bg-purple-50/40 rounded-[18px] p-3 border border-purple-100">
                 <h4 className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-purple-600 mb-3 flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" /> Teacher Recognition ({teacherBadges.length})
                 </h4>
@@ -3997,7 +4006,7 @@ export default function ParentDashboard() {
                 ) : (
                   <p className="text-xs text-neutral-400 italic">No teacher badges earned yet.</p>
                 )}
-              </div>
+              </div> */}
 
             </div>
           </div>
