@@ -711,16 +711,16 @@ export default function Register() {
         </form>
 
         {/* Social Login Divider */}
-        <div className="w-full max-w-md flex items-center my-6 sm:my-8 opacity-70">
+        {/* <div className="w-full max-w-md flex items-center my-6 sm:my-8 opacity-70">
           <div className="flex-grow border-t border-neutral-200"></div>
           <span className="px-3 sm:px-4 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-neutral-400">or continue with</span>
           <div className="flex-grow border-t border-neutral-200"></div>
-        </div>
+        </div> */}
 
         {/* 🌟 Social Buttons (Mobile Grid Layout) 🌟 */}
-        <div className="w-full max-w-md grid grid-cols-4 gap-2 sm:gap-4">
+        {/* <div className="w-full max-w-md grid grid-cols-4 gap-2 sm:gap-4">
           
-          {/* Google */}
+     
           <button type="button" className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-white border border-neutral-200 rounded-[16px] hover:border-[#5B7B5B]/30 hover:bg-neutral-50 hover:-translate-y-0.5 shadow-sm transition-all disabled:opacity-50">
             <svg className="w-5 h-5 sm:w-6 sm:h-6 mb-1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -729,19 +729,19 @@ export default function Register() {
               <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
             </svg>
             <span className="text-[9px] sm:text-[10px] text-neutral-600 font-bold">Google</span>
-          </button>
+          </button> */}
 
           {/* Facebook */}
-          <button type="button" className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-white border border-neutral-200 rounded-[16px] hover:border-[#5B7B5B]/30 hover:bg-neutral-50 hover:-translate-y-0.5 shadow-sm transition-all disabled:opacity-50">
+          {/* <button type="button" className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-white border border-neutral-200 rounded-[16px] hover:border-[#5B7B5B]/30 hover:bg-neutral-50 hover:-translate-y-0.5 shadow-sm transition-all disabled:opacity-50">
             <svg className="w-5 h-5 sm:w-6 sm:h-6 mb-1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2" />
               <path d="M16.671 15.542l.532-3.469h-3.328v-2.25c0-.949.465-1.874 1.956-1.874h1.514V5.006s-1.375-.235-2.686-.235c-2.74 0-4.533 1.662-4.533 4.669v2.633H7.078v3.469h3.047v8.385a12.09 12.09 0 003.75 0v-8.385h2.796z" fill="#ffffff" />
             </svg>
             <span className="text-[9px] sm:text-[10px] text-neutral-600 font-bold">Facebook</span>
-          </button>
+          </button> */}
 
           {/* Instagram */}
-          <button type="button" className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-white border border-neutral-200 rounded-[16px] hover:border-[#5B7B5B]/30 hover:bg-neutral-50 hover:-translate-y-0.5 shadow-sm transition-all disabled:opacity-50">
+          {/* <button type="button" className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-white border border-neutral-200 rounded-[16px] hover:border-[#5B7B5B]/30 hover:bg-neutral-50 hover:-translate-y-0.5 shadow-sm transition-all disabled:opacity-50">
             <svg className="w-5 h-5 sm:w-6 sm:h-6 mb-1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="24" height="24" rx="5.33" fill="url(#ig-grad)" />
               <path fillRule="evenodd" clipRule="evenodd" d="M12 7.73c-2.36 0-4.27 1.91-4.27 4.27S9.64 16.27 12 16.27 16.27 14.36 16.27 12 14.36 7.73 12 7.73zm0 7.01c-1.51 0-2.74-1.23-2.74-2.74S10.49 9.26 12 9.26s2.74 1.23 2.74 2.74-1.23 2.74-2.74 2.74zM16.53 7.47c0-.56.45-1.02 1.01-1.02.56 0 1.02.45 1.02 1.02s-.46 1.02-1.02 1.02c-.56 0-1.01-.46-1.01-1.02z" fill="#ffffff" />
@@ -761,17 +761,17 @@ export default function Register() {
               </defs>
             </svg>
             <span className="text-[9px] sm:text-[10px] text-neutral-600 font-bold">Instagram</span>
-          </button>
+          </button> */}
 
           {/* Apple */}
-          <button type="button" className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-white border border-neutral-200 rounded-[16px] hover:border-[#5B7B5B]/30 hover:bg-neutral-50 hover:-translate-y-0.5 shadow-sm transition-all text-neutral-900 disabled:opacity-50">
+          {/* <button type="button" className="flex flex-col items-center justify-center p-2.5 sm:p-3 bg-white border border-neutral-200 rounded-[16px] hover:border-[#5B7B5B]/30 hover:bg-neutral-50 hover:-translate-y-0.5 shadow-sm transition-all text-neutral-900 disabled:opacity-50">
             <svg className="w-5 h-5 sm:w-6 sm:h-6 mb-1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path d="M16.5 10.97c-.02-3.13 2.56-4.66 2.68-4.73-1.46-2.13-3.71-2.42-4.52-2.46-1.92-.19-3.75 1.13-4.72 1.13-.98 0-2.48-1.1-4.07-1.07-2.07.03-3.98 1.2-5.04 3.05-2.15 3.73-.55 9.24 1.54 12.27 1.02 1.48 2.22 3.12 3.82 3.06 1.54-.06 2.13-1.01 4-1.01 1.86 0 2.39 1.01 3.98.98 1.63-.03 2.65-1.48 3.65-2.95 1.16-1.69 1.64-3.32 1.67-3.41-.03-.01-3.21-1.23-3.21-4.86zM13.62 3.26c.85-1.03 1.41-2.46 1.26-3.89-1.22.05-2.73.81-3.6 1.85-.7.88-1.36 2.34-1.18 3.74 1.36.1 2.67-.67 3.52-1.7z" fill="currentColor" />
             </svg>
             <span className="text-[9px] sm:text-[10px] text-neutral-600 font-bold">Apple</span>
           </button>
 
-        </div>
+        </div> */}
 
         {/* Explore First Banner */}
         <Link to="/explore" className="w-full max-w-md mt-6 sm:mt-8 p-3.5 sm:p-4 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-[20px] flex items-center justify-between hover:shadow-md hover:-translate-y-0.5 transition-all group cursor-pointer shadow-sm">
